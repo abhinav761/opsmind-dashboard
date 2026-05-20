@@ -1,9 +1,19 @@
 import { ReactNode } from "react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
-import { Bell, Search, Command } from "lucide-react";
+import { Bell, Search, Command, LogOut, Settings as SettingsIcon, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useAuth } from "@/contexts/AuthContext";
+import { Link } from "react-router-dom";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 
 interface Props {
   children: ReactNode;
@@ -13,6 +23,16 @@ interface Props {
 }
 
 export function DashboardLayout({ children, title, subtitle, actions }: Props) {
+  const { user, signOut } = useAuth();
+
+  const displayName = user?.user_metadata?.display_name || user?.user_metadata?.full_name || user?.email || "User";
+  const initials = displayName
+    .split(" ")
+    .map((n: string) => n[0])
+    .join("")
+    .substring(0, 2)
+    .toUpperCase();
+
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full bg-background">
@@ -33,13 +53,55 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
                 </kbd>
               </div>
             </div>
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground relative">
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground relative mr-2">
               <Bell className="w-4 h-4" />
               <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-destructive" />
             </Button>
-            <div className="w-8 h-8 rounded-full bg-gradient-primary grid place-items-center text-[11px] font-bold text-primary-foreground">
-              AL
-            </div>
+            
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="outline-none focus:ring-2 focus:ring-primary/20 rounded-full shrink-0">
+                  {user?.user_metadata?.avatar_url ? (
+                    <img 
+                      src={user.user_metadata.avatar_url} 
+                      alt="Profile" 
+                      className="w-8 h-8 rounded-full object-cover border border-primary/20 hover:border-primary/40 transition-colors shadow-glow" 
+                    />
+                  ) : (
+                    <div className="w-8 h-8 rounded-full bg-gradient-primary grid place-items-center text-[11px] font-bold text-primary-foreground hover:opacity-90 transition-opacity shadow-glow">
+                      {initials}
+                    </div>
+                  )}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-56 mt-1 border-border bg-card/90 backdrop-blur-md" align="end" forceMount>
+                <DropdownMenuLabel className="font-normal">
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium leading-none text-foreground">
+                      {user?.user_metadata?.display_name || user?.user_metadata?.full_name || "User"}
+                    </p>
+                    <p className="text-xs leading-none text-muted-foreground">
+                      {user?.email}
+                    </p>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator className="bg-border/50" />
+                <DropdownMenuItem asChild>
+                  <Link to="/profile" className="w-full flex items-center gap-2 cursor-pointer text-muted-foreground hover:text-foreground">
+                    <UserIcon className="w-4 h-4" />
+                    <span>Edit profile</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator className="bg-border/50" />
+                <DropdownMenuItem 
+                  onClick={() => signOut()}
+                  className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer flex items-center gap-2"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Sign out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </header>
 
           <main className="flex-1 overflow-auto">

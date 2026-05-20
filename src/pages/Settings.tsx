@@ -1,7 +1,5 @@
 import { DashboardLayout } from "@/components/app/DashboardLayout";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Copy, Key, Plus, Trash2 } from "lucide-react";
@@ -17,7 +15,7 @@ export default function Settings() {
     <DashboardLayout title="Settings" subtitle="Manage profile, team, notifications, and API access">
       <div className="grid grid-cols-12 gap-4">
         <nav className="col-span-12 lg:col-span-3 space-y-1 sticky top-20">
-          {["Profile", "Team", "Notifications", "API tokens", "Billing"].map((s, i) => (
+          {["Team", "Notifications", "API tokens", "Billing"].map((s, i) => (
             <a key={s} href={`#${s.toLowerCase().replace(" ", "-")}`}
               className={`block px-3 py-2 rounded-md text-sm transition-colors ${i === 0 ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-muted/30"}`}>
               {s}
@@ -26,18 +24,6 @@ export default function Settings() {
         </nav>
 
         <div className="col-span-12 lg:col-span-9 space-y-6">
-          {/* Profile */}
-          <Section id="profile" title="Profile" desc="Your public identity in OpsMind">
-            <div className="grid md:grid-cols-2 gap-4">
-              <Field label="Display name" defaultValue="Anton Lin" />
-              <Field label="Email" defaultValue="anton@opsmind.io" type="email" />
-              <Field label="Role" defaultValue="Engineering lead" />
-              <Field label="Timezone" defaultValue="UTC−5 / America/New_York" />
-            </div>
-            <div className="flex justify-end mt-4">
-              <Button size="sm" className="bg-gradient-primary text-primary-foreground">Save changes</Button>
-            </div>
-          </Section>
 
           <Section id="notifications" title="Notifications" desc="Choose which events reach you">
             <div className="divide-y divide-border/50">
@@ -101,11 +87,11 @@ function Section({ id, title, desc, action, children }: { id: string; title: str
   );
 }
 
-function Field({ label, defaultValue, type = "text" }: { label: string; defaultValue?: string; type?: string }) {
+function Field({ label, defaultValue, type = "text", disabled = false }: { label: string; defaultValue?: string; type?: string; disabled?: boolean }) {
   return (
     <div className="space-y-1.5">
       <Label className="text-xs text-muted-foreground">{label}</Label>
-      <Input defaultValue={defaultValue} type={type} className="bg-muted/30 border-border" />
+      <Input defaultValue={defaultValue} type={type} disabled={disabled} className="bg-muted/30 border-border disabled:opacity-60 disabled:cursor-not-allowed" />
     </div>
   );
 }
