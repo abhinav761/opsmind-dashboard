@@ -21,9 +21,9 @@ export default function ActivityPage() {
     paused,
     onMessage: (msg) => {
       if (msg.type === "log") {
-        setEntries((p) => [{ kind: "log", ...msg.payload }, ...p].slice(0, 200));
+        setEntries((p) => [{ kind: "log" as const, ...msg.payload }, ...p].slice(0, 200));
       } else if (msg.type === "deploy") {
-        setEntries((p) => [{ kind: "deploy", ...msg.payload }, ...p].slice(0, 200));
+        setEntries((p) => [{ kind: "deploy" as const, ...msg.payload }, ...p].slice(0, 200));
       }
     },
   });
