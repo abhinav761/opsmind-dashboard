@@ -29,11 +29,21 @@ export type TelemetryDeploy = {
   at: string;
 };
 
+export type TelemetryIncident = {
+  id: string;
+  title: string;
+  severity: "sev1" | "sev2" | "sev3";
+  status: "open" | "ack" | "resolved";
+  service: string;
+  at: string;
+};
+
 export type TelemetryMessage =
   | { type: "hello"; payload: { services: string[]; ts: number }; at: string }
   | { type: "metric"; payload: TelemetryMetric; at: string }
   | { type: "log"; payload: TelemetryLog; at: string }
-  | { type: "deploy"; payload: TelemetryDeploy; at: string };
+  | { type: "deploy"; payload: TelemetryDeploy; at: string }
+  | { type: "incident"; payload: TelemetryIncident; at: string };
 
 export type ConnState = "connecting" | "open" | "closed" | "error";
 

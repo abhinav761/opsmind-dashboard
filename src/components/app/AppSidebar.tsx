@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, FolderKanban, Network, Activity,
   BarChart3, Settings, Zap, Sparkles,
@@ -32,7 +32,9 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <SidebarHeader className="border-b border-sidebar-border h-14 px-3 flex items-center justify-center">
-        {collapsed ? <Logo withText={false} /> : <Logo />}
+        <Link to="/" className="w-full flex justify-center hover:opacity-80 transition-opacity">
+          {collapsed ? <Logo withText={false} /> : <Logo />}
+        </Link>
       </SidebarHeader>
 
       <SidebarContent className="px-2 py-4">

@@ -43,3 +43,8 @@ Thumbs.db
 
 # Misc
 *.local
+
+# Gemini & Supabase local directories
+.gemini/
+.supabase/
+supabase/.temp/

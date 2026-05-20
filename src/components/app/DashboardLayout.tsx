@@ -1,11 +1,14 @@
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
-import { Bell, Search, Command, LogOut, Settings as SettingsIcon, User as UserIcon } from "lucide-react";
+import { 
+  Bell, Search, Command, LogOut, Settings as SettingsIcon, User as UserIcon,
+  LayoutDashboard, FolderKanban, Network, Activity, BarChart3, AlertTriangle
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -14,6 +17,20 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
+import { supabase } from "@/lib/supabase";
+import { toast } from "sonner";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import { services } from "@/lib/mock";
+import {
+  CommandDialog,
+  CommandInput,
+  CommandList,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+  CommandSeparator,
+} from "@/components/ui/command";
 
 interface Props {
   children: ReactNode;
@@ -24,6 +41,62 @@ interface Props {
 
 export function DashboardLayout({ children, title, subtitle, actions }: Props) {
   const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [incidents, setIncidents] = useState<any[]>([]);
+  const [open, setOpen] = useState(false);
+  const [headerService, setHeaderService] = useState("all");
+
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setOpen((open) => !open);
+      }
+    };
+    document.addEventListener("keydown", down);
+    return () => document.removeEventListener("keydown", down);
+  }, []);
+
+  useEffect(() => {
+    const fetchIncidents = async () => {
+      const { data } = await supabase
+        .from("telemetry_incidents")
+        .select("*")
+        .order("at", { ascending: false });
+      if (data) setIncidents(data);
+    };
+
+    fetchIncidents();
+
+    const channel = supabase
+      .channel("layout-incidents-realtime")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "telemetry_incidents" },
+        (payload) => {
+          const newInc = payload.new as any;
+          const oldInc = payload.old as any;
+          
+          setIncidents((prev) => {
+            const data = newInc || oldInc;
+            if (!data) return prev;
+            
+            const idx = prev.findIndex((i) => i.id === data.id);
+            if (idx > -1) {
+              const next = [...prev];
+              next[idx] = data;
+              return next;
+            }
+            return [data, ...prev];
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      channel.unsubscribe();
+    };
+  }, []);
 
   const displayName = user?.user_metadata?.display_name || user?.user_metadata?.full_name || user?.email || "User";
   const initials = displayName
@@ -44,19 +117,127 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
               <span className="pulse-dot inline-block w-1.5 h-1.5 rounded-full bg-primary text-primary" />
               <span>all systems operational</span>
             </div>
-            <div className="flex-1 max-w-md mx-auto hidden lg:block">
-              <div className="relative">
+            <div className="flex-grow max-w-lg mx-auto hidden lg:flex items-center gap-2">
+              {/* Service/Application selector button */}
+              <select
+                value={headerService}
+                onChange={(e) => {
+                  const s = e.target.value;
+                  setHeaderService(s);
+                  if (s !== "all") {
+                    toast.info(`Filtering view to ${s}`);
+                  }
+                }}
+                className="h-8 px-2.5 rounded-md border border-border bg-muted/40 text-xs font-mono text-foreground transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              >
+                <option value="all" className="bg-background text-foreground">All applications</option>
+                <option value="api-core" className="bg-background text-foreground">api-core</option>
+                <option value="edge-gateway" className="bg-background text-foreground">edge-gateway</option>
+                <option value="auth-service" className="bg-background text-foreground">auth-service</option>
+                <option value="event-bus" className="bg-background text-foreground">event-bus</option>
+                <option value="metrics-ingest" className="bg-background text-foreground">metrics-ingest</option>
+                <option value="postgres-primary" className="bg-background text-foreground">postgres-primary</option>
+                <option value="redis-cluster" className="bg-background text-foreground">redis-cluster</option>
+                <option value="anomaly-detector" className="bg-background text-foreground">anomaly-detector</option>
+              </select>
+
+              <div 
+                className="relative flex-grow cursor-pointer"
+                onClick={() => setOpen(true)}
+              >
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-                <Input placeholder="Search services, deploys, logs..." className="pl-9 pr-12 h-8 bg-muted/40 border-border text-sm" />
+                <Input 
+                  placeholder="Search services, deploys, logs..." 
+                  className="pl-9 pr-12 h-8 bg-muted/40 border-border text-sm cursor-pointer select-none" 
+                  readOnly 
+                />
                 <kbd className="absolute right-2 top-1/2 -translate-y-1/2 hidden md:inline-flex items-center gap-0.5 text-[10px] font-mono text-muted-foreground border border-border rounded px-1.5 py-0.5">
                   <Command className="w-2.5 h-2.5" />K
                 </kbd>
               </div>
             </div>
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground relative mr-2">
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-destructive" />
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground relative mr-2">
+                  <Bell className="w-4 h-4" />
+                  {incidents.filter((i) => i.status !== "resolved").length > 0 && (
+                    <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-destructive animate-pulse" />
+                  )}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-80 mt-1 border-border bg-card/90 backdrop-blur-md" align="end" forceMount>
+                <DropdownMenuLabel className="font-display font-semibold flex items-center justify-between text-xs py-2 px-3 text-foreground">
+                  <span>Active incidents ({incidents.filter((i) => i.status !== "resolved").length})</span>
+                  {incidents.filter((i) => i.status !== "resolved").length > 0 && (
+                    <Badge variant="destructive" className="text-[9px] uppercase scale-90">critical</Badge>
+                  )}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator className="bg-border/50" />
+                <div className="max-h-64 overflow-y-auto divide-y divide-border/30">
+                  {incidents.filter((i) => i.status !== "resolved").length === 0 ? (
+                    <div className="text-center py-6 text-xs text-muted-foreground font-mono">
+                      No active incidents
+                    </div>
+                  ) : (
+                    incidents.filter((i) => i.status !== "resolved").map((inc) => (
+                      <div 
+                        key={inc.id} 
+                        className="p-3 text-xs flex flex-col gap-1.5 hover:bg-muted/20 cursor-pointer"
+                        onClick={() => {
+                          if (window.location.pathname !== "/dashboard") {
+                            navigate(`/dashboard?highlightIncident=${inc.id}`);
+                          } else {
+                            const el = document.getElementById(`incident-${inc.id}`);
+                            if (el) {
+                              el.scrollIntoView({ behavior: "smooth", block: "center" });
+                              el.classList.add("ring-2", "ring-primary", "animate-pulse");
+                              setTimeout(() => {
+                                el.classList.remove("ring-2", "ring-primary", "animate-pulse");
+                              }, 3000);
+                            }
+                          }
+                        }}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[10px] text-muted-foreground uppercase flex items-center gap-1">
+                            <span className={cn(
+                              "w-1.5 h-1.5 rounded-full",
+                              inc.severity === "sev1" ? "bg-destructive" : inc.severity === "sev2" ? "bg-warning" : "bg-muted-foreground"
+                            )} />
+                            {inc.severity} · {inc.service}
+                          </span>
+                          <span className="text-[9px] text-muted-foreground font-mono">
+                            {Math.max(0, Math.round((Date.now() - new Date(inc.at).getTime()) / 60000))}m ago
+                          </span>
+                        </div>
+                        <p className="font-medium text-foreground/90 truncate">{inc.title}</p>
+                        <div className="flex justify-end gap-1.5 pt-1">
+                          <button
+                            onClick={async (e) => {
+                              e.stopPropagation();
+                              try {
+                                const nextStatus = inc.status === "open" ? "ack" : "resolved";
+                                const { error } = await supabase
+                                  .from("telemetry_incidents")
+                                  .update({ status: nextStatus })
+                                  .eq("id", inc.id);
+                                if (error) throw error;
+                                toast.success(`Incident ${nextStatus === "ack" ? "acknowledged" : "resolved"}`);
+                              } catch (err: any) {
+                                toast.error(err.message || "Failed to update incident");
+                              }
+                            }}
+                            className="px-2 py-0.5 rounded bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 text-[9px] font-mono uppercase transition-colors"
+                          >
+                            {inc.status === "open" ? "Acknowledge" : "Resolve"}
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </DropdownMenuContent>
+            </DropdownMenu>
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -118,6 +299,91 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
           </main>
         </div>
       </div>
+
+      <CommandDialog open={open} onOpenChange={setOpen}>
+        <CommandInput placeholder="Type a command or search..." />
+        <CommandList className="bg-card border-border">
+          <CommandEmpty>No results found.</CommandEmpty>
+          
+          <CommandGroup heading="Navigation">
+            <CommandItem onSelect={() => { navigate("/dashboard"); setOpen(false); }}>
+              <LayoutDashboard className="mr-2 h-4 w-4" />
+              <span>Go to Dashboard</span>
+            </CommandItem>
+            <CommandItem onSelect={() => { navigate("/projects"); setOpen(false); }}>
+              <FolderKanban className="mr-2 h-4 w-4" />
+              <span>Go to Projects</span>
+            </CommandItem>
+            <CommandItem onSelect={() => { navigate("/architecture"); setOpen(false); }}>
+              <Network className="mr-2 h-4 w-4" />
+              <span>Go to Architecture Map</span>
+            </CommandItem>
+            <CommandItem onSelect={() => { navigate("/activity"); setOpen(false); }}>
+              <Activity className="mr-2 h-4 w-4" />
+              <span>Go to Activity Log</span>
+            </CommandItem>
+            <CommandItem onSelect={() => { navigate("/analytics"); setOpen(false); }}>
+              <BarChart3 className="mr-2 h-4 w-4" />
+              <span>Go to Analytics & Intelligence</span>
+            </CommandItem>
+          </CommandGroup>
+
+          <CommandSeparator />
+
+          <CommandGroup heading="Services / Applications">
+            {services
+              .filter(s => headerService === "all" || s.name === headerService)
+              .map((s) => (
+                <CommandItem 
+                  key={s.id} 
+                  onSelect={() => {
+                    navigate(`/activity?service=${s.name}`);
+                    setOpen(false);
+                  }}
+                  className="cursor-pointer"
+                >
+                  <span className={cn(
+                    "w-2 h-2 rounded-full mr-2",
+                    s.status === "healthy" ? "bg-primary" : s.status === "degraded" ? "bg-warning" : "bg-destructive"
+                  )} />
+                  <span className="font-mono text-xs">{s.name}</span>
+                  <span className="ml-auto text-[10px] text-muted-foreground uppercase font-mono">{s.status}</span>
+                </CommandItem>
+              ))}
+          </CommandGroup>
+
+          <CommandSeparator />
+
+          <CommandGroup heading="Active Incidents">
+            {incidents
+              .filter((i) => i.status !== "resolved" && (headerService === "all" || i.service === headerService))
+              .map((inc) => (
+                <CommandItem 
+                  key={inc.id}
+                  onSelect={async () => {
+                    try {
+                      const nextStatus = inc.status === "open" ? "ack" : "resolved";
+                      const { error } = await supabase
+                        .from("telemetry_incidents")
+                        .update({ status: nextStatus })
+                        .eq("id", inc.id);
+                      if (error) throw error;
+                      toast.success(`Incident ${nextStatus === "ack" ? "acknowledged" : "resolved"}`);
+                      setOpen(false);
+                    } catch (err: any) {
+                      toast.error("Failed to update incident");
+                    }
+                  }}
+                  className="cursor-pointer"
+                >
+                  <AlertTriangle className="mr-2 h-4 w-4 text-warning shrink-0" />
+                  <span className="truncate text-xs">{inc.title}</span>
+                  <span className="ml-auto font-mono text-[9px] uppercase border border-border rounded px-1.5 py-0.5">{inc.severity}</span>
+                </CommandItem>
+              ))}
+          </CommandGroup>
+        </CommandList>
+      </CommandDialog>
     </SidebarProvider>
   );
 }

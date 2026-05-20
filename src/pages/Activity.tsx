@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { DashboardLayout } from "@/components/app/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +18,14 @@ export default function ActivityPage() {
   const [search, setSearch] = useState("");
   const [entries, setEntries] = useState<Entry[]>([]);
 
+  const [searchParams, setSearchParams] = useSearchParams();
+  const serviceParam = searchParams.get("service") || "all";
+  const [selectedService, setSelectedService] = useState<string>(serviceParam);
+
+  useEffect(() => {
+    setSelectedService(serviceParam);
+  }, [serviceParam]);
+
   const { state: wsState } = useTelemetryStream({
     paused,
     onMessage: (msg) => {
@@ -29,6 +38,7 @@ export default function ActivityPage() {
   });
 
   const filtered = useMemo(() => entries.filter((e) => {
+    if (selectedService !== "all" && e.service !== selectedService) return false;
     if (filter === "error" && !(e.kind === "log" && e.level === "error")) return false;
     if (filter === "warn" && !(e.kind === "log" && e.level === "warn")) return false;
     if (filter === "deploy" && e.kind !== "deploy") return false;
@@ -37,7 +47,7 @@ export default function ActivityPage() {
       if (!hay.toLowerCase().includes(search.toLowerCase())) return false;
     }
     return true;
-  }), [entries, filter, search]);
+  }), [entries, filter, search, selectedService]);
 
   return (
     <DashboardLayout
@@ -57,6 +67,33 @@ export default function ActivityPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search events, services, messages..." className="pl-9 h-9 bg-muted/30 font-mono text-xs" />
         </div>
+
+        {/* Service Selector Dropdown */}
+        <select
+          value={selectedService}
+          onChange={(e) => {
+            const val = e.target.value;
+            setSelectedService(val);
+            if (val === "all") {
+              searchParams.delete("service");
+            } else {
+              searchParams.set("service", val);
+            }
+            setSearchParams(searchParams);
+          }}
+          className="h-9 px-3 py-1 rounded-md border border-border bg-background text-xs font-mono transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        >
+          <option value="all">All applications</option>
+          <option value="api-core">api-core</option>
+          <option value="edge-gateway">edge-gateway</option>
+          <option value="auth-service">auth-service</option>
+          <option value="event-bus">event-bus</option>
+          <option value="metrics-ingest">metrics-ingest</option>
+          <option value="postgres-primary">postgres-primary</option>
+          <option value="redis-cluster">redis-cluster</option>
+          <option value="anomaly-detector">anomaly-detector</option>
+        </select>
+
         <div className="flex gap-1 p-1 rounded-md bg-muted/30 border border-border">
           {(["all", "error", "warn", "deploy"] as const).map((f) => (
             <button key={f} onClick={() => setFilter(f)}

@@ -1,64 +1,19 @@
-// OpsMind telemetry-stream
-// WebSocket edge function that pushes synthetic-but-realistic
-// metrics, logs and deploy events to any connected client.
-//
-// Wire format: each message is a JSON object: { type, payload, at }
-//   type: "metric" | "log" | "deploy" | "hello"
+// @ts-nocheck
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.8";
+
+declare const Deno: any;
 
 const SERVICES = [
   "edge-gateway", "api-core", "auth-service", "event-bus",
   "metrics-ingest", "postgres-primary", "redis-cluster", "anomaly-detector",
 ];
-const AUTHORS = ["a.lin", "kshah", "rmorales", "jdoe", "bot/ci"];
-const MESSAGES = [
-  "request handled", "cache miss for key user:482",
-  "rate limit exceeded for ip 10.0.4.7", "db connection pool saturated",
-  "deploy hook received", "circuit breaker tripped on events-bus",
-  "graceful shutdown initiated", "background job completed in 1.4s",
-  "auth token refreshed", "memory pressure: 78%",
-];
-const ENVS = ["prod", "staging", "dev"] as const;
-const pick = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
 
-function genLog() {
-  const r = Math.random();
-  const level = r < 0.06 ? "error" : r < 0.18 ? "warn" : r < 0.30 ? "debug" : "info";
-  return {
-    id: crypto.randomUUID(),
-    level,
-    service: pick(SERVICES),
-    message: pick(MESSAGES),
-    at: new Date().toISOString(),
-  };
-}
+const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 
-function genMetric() {
-  return {
-    at: new Date().toISOString(),
-    rps: Math.round(700 + Math.random() * 600),
-    latency: Math.max(20, Math.round(70 + Math.random() * 50)),
-    cpu: Math.round(30 + Math.random() * 35),
-    mem: Math.round(50 + Math.random() * 25),
-    net: Math.round(15 + Math.random() * 30),
-    errorRate: Math.max(0, +(Math.random() * 2).toFixed(2)),
-  };
-}
+const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-function genDeploy() {
-  const r = Math.random();
-  return {
-    id: crypto.randomUUID(),
-    service: pick(SERVICES),
-    sha: Math.random().toString(16).slice(2, 9),
-    author: pick(AUTHORS),
-    status: r < 0.08 ? "failed" : r < 0.18 ? "running" : "success",
-    env: pick(ENVS),
-    duration: Math.round(40 + Math.random() * 220),
-    at: new Date().toISOString(),
-  };
-}
-
-Deno.serve((req) => {
+Deno.serve(async (req: Request) => {
   const upgrade = req.headers.get("upgrade") || "";
   if (upgrade.toLowerCase() !== "websocket") {
     return new Response(
@@ -68,39 +23,198 @@ Deno.serve((req) => {
   }
 
   const { socket, response } = Deno.upgradeWebSocket(req);
-  const timers: number[] = [];
 
-  socket.onopen = () => {
+  socket.onopen = async () => {
+    // Send hello message to announce service metadata
     socket.send(JSON.stringify({
       type: "hello",
       payload: { services: SERVICES, ts: Date.now() },
       at: new Date().toISOString(),
     }));
 
-    // High-frequency metrics tick (every 2s)
-    timers.push(setInterval(() => {
-      if (socket.readyState !== WebSocket.OPEN) return;
-      socket.send(JSON.stringify({ type: "metric", payload: genMetric(), at: new Date().toISOString() }));
-    }, 2000));
+    // Fetch initial historical logs
+    try {
+      const { data: logs } = await supabase
+        .from("telemetry_logs")
+        .select("*")
+        .order("at", { ascending: false })
+        .limit(24);
 
-    // Log stream (~every 1.2s with jitter)
-    timers.push(setInterval(() => {
-      if (socket.readyState !== WebSocket.OPEN) return;
-      socket.send(JSON.stringify({ type: "log", payload: genLog(), at: new Date().toISOString() }));
-    }, 1200));
-
-    // Deploys (occasional, every ~8s)
-    timers.push(setInterval(() => {
-      if (socket.readyState !== WebSocket.OPEN) return;
-      if (Math.random() < 0.55) {
-        socket.send(JSON.stringify({ type: "deploy", payload: genDeploy(), at: new Date().toISOString() }));
+      if (logs) {
+        // Send oldest first so they render correctly in sequence
+        for (const log of [...logs].reverse()) {
+          socket.send(JSON.stringify({
+            type: "log",
+            payload: {
+              id: log.id,
+              level: log.level,
+              service: log.service,
+              message: log.message,
+              at: log.at,
+            },
+            at: log.at,
+          }));
+        }
       }
-    }, 8000));
-  };
+    } catch (err) {
+      console.error("Failed to fetch initial logs:", err);
+    }
 
-  const cleanup = () => timers.forEach((t) => clearInterval(t));
-  socket.onclose = cleanup;
-  socket.onerror = cleanup;
+    // Fetch initial historical deploys
+    try {
+      const { data: deploys } = await supabase
+        .from("telemetry_deploys")
+        .select("*")
+        .order("at", { ascending: false })
+        .limit(8);
+
+      if (deploys) {
+        for (const deploy of [...deploys].reverse()) {
+          socket.send(JSON.stringify({
+            type: "deploy",
+            payload: {
+              id: deploy.id,
+              service: deploy.service,
+              sha: deploy.sha,
+              author: deploy.author,
+              status: deploy.status,
+              env: deploy.env,
+              duration: deploy.duration,
+              at: deploy.at,
+            },
+            at: deploy.at,
+          }));
+        }
+      }
+    } catch (err) {
+      console.error("Failed to fetch initial deploys:", err);
+    }
+
+    // Fetch initial active/all incidents
+    try {
+      const { data: incidents } = await supabase
+        .from("telemetry_incidents")
+        .select("*")
+        .order("at", { ascending: false })
+        .limit(20);
+
+      if (incidents) {
+        for (const inc of [...incidents].reverse()) {
+          socket.send(JSON.stringify({
+            type: "incident",
+            payload: {
+              id: inc.id,
+              title: inc.title,
+              severity: inc.severity,
+              status: inc.status,
+              service: inc.service,
+              at: inc.at,
+            },
+            at: inc.at,
+          }));
+        }
+      }
+    } catch (err) {
+      console.error("Failed to fetch initial incidents:", err);
+    }
+
+    // Subscribe to database changes
+    const channel = supabase
+      .channel(`realtime-telemetry-${crypto.randomUUID()}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "telemetry_metrics" },
+        (payload) => {
+          if (socket.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify({
+              type: "metric",
+              payload: {
+                at: payload.new.at,
+                rps: payload.new.rps,
+                latency: payload.new.latency,
+                cpu: payload.new.cpu,
+                mem: payload.new.mem,
+                net: payload.new.net,
+                errorRate: Number(payload.new.error_rate),
+              },
+              at: payload.new.at,
+            }));
+          }
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "telemetry_logs" },
+        (payload) => {
+          if (socket.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify({
+              type: "log",
+              payload: {
+                id: payload.new.id,
+                level: payload.new.level,
+                service: payload.new.service,
+                message: payload.new.message,
+                at: payload.new.at,
+              },
+              at: payload.new.at,
+            }));
+          }
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "telemetry_deploys" },
+        (payload) => {
+          if (socket.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify({
+              type: "deploy",
+              payload: {
+                id: payload.new.id,
+                service: payload.new.service,
+                sha: payload.new.sha,
+                author: payload.new.author,
+                status: payload.new.status,
+                env: payload.new.env,
+                duration: payload.new.duration,
+                at: payload.new.at,
+              },
+              at: payload.new.at,
+            }));
+          }
+        }
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "telemetry_incidents" },
+        (payload) => {
+          if (socket.readyState === WebSocket.OPEN) {
+            const data = payload.new || payload.old;
+            if (data) {
+              socket.send(JSON.stringify({
+                type: "incident",
+                payload: {
+                  id: data.id,
+                  title: data.title,
+                  severity: data.severity,
+                  status: data.status,
+                  service: data.service,
+                  at: data.at,
+                },
+                at: data.at,
+              }));
+            }
+          }
+        }
+      )
+      .subscribe();
+
+    const cleanup = () => {
+      channel.unsubscribe();
+    };
+
+    socket.onclose = cleanup;
+    socket.onerror = cleanup;
+  };
 
   return response;
 });

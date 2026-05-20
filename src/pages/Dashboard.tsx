@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { DashboardLayout } from "@/components/app/DashboardLayout";
 import { MetricCard } from "@/components/app/MetricCard";
 import { Activity, AlertTriangle, Clock, Cpu, GitCommit, Rocket, ShieldCheck, Zap } from "lucide-react";
@@ -6,9 +7,18 @@ import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, Respons
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { StatusDot } from "@/components/app/StatusDot";
-import { genSeries, incidents, services } from "@/lib/mock";
-import { useTelemetryStream, type TelemetryDeploy, type TelemetryLog } from "@/hooks/useTelemetryStream";
+import { genSeries, services } from "@/lib/mock";
+import { useTelemetryStream, type TelemetryDeploy, type TelemetryLog, type TelemetryIncident } from "@/hooks/useTelemetryStream";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/lib/supabase";
+import { toast } from "sonner";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
 
 const chartTooltip = {
   contentStyle: {
@@ -22,13 +32,124 @@ const chartTooltip = {
 };
 
 export default function Dashboard() {
-  const [requests] = useState(() => genSeries(40, 800, 200));
-  const [latency, setLatency] = useState(() => genSeries(40, 78, 28));
-  const [resources, setResources] = useState(() => genSeries(24, 50, 20).map((p) => ({ t: p.t, cpu: p.value, mem: 55, net: 25 })));
+  const [searchParams] = useSearchParams();
+  const highlightId = searchParams.get("highlightIncident");
+
+  const [timeRange, setTimeRange] = useState<"15m" | "1h" | "6h" | "24h" | "7d">("1h");
+  const [latencyData, setLatencyData] = useState<any[]>([]);
+  const [resourcesData, setResourcesData] = useState<any[]>([]);
+
+  const requests = useMemo(() => {
+    switch (timeRange) {
+      case "15m": return genSeries(15, 780, 150);
+      case "6h": return genSeries(60, 820, 250);
+      case "24h": return genSeries(24, 900, 300);
+      case "7d": return genSeries(7, 1200, 400);
+      case "1h":
+      default:
+        return genSeries(40, 800, 200);
+    }
+  }, [timeRange]);
+
+  useEffect(() => {
+    let points = 40;
+    let baseVal = 78;
+    if (timeRange === "15m") { points = 15; baseVal = 62; }
+    else if (timeRange === "6h") { points = 60; baseVal = 85; }
+    else if (timeRange === "24h") { points = 24; baseVal = 92; }
+    else if (timeRange === "7d") { points = 7; baseVal = 110; }
+    
+    setLatencyData(genSeries(points, baseVal, 28));
+    setResourcesData(genSeries(points, 50, 20).map((p) => ({ t: p.t, cpu: p.value, mem: 55, net: 25 })));
+  }, [timeRange]);
+
+  useEffect(() => {
+    if (highlightId) {
+      setTimeout(() => {
+        const el = document.getElementById(`incident-${highlightId}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.classList.add("ring-2", "ring-primary", "animate-pulse");
+          setTimeout(() => {
+            el.classList.remove("ring-2", "ring-primary", "animate-pulse");
+          }, 3000);
+        }
+      }, 500);
+    }
+  }, [highlightId]);
+
   const [logs, setLogs] = useState<TelemetryLog[]>([]);
   const [deploys, setDeploys] = useState<TelemetryDeploy[]>([]);
+  const [incidents, setIncidents] = useState<TelemetryIncident[]>([]);
   const [liveMetric, setLiveMetric] = useState<{ rps: number; latency: number; errorRate: number } | null>(null);
   const tickRef = useRef(0);
+
+  const [deployOpen, setDeployOpen] = useState(false);
+  const [deployService, setDeployService] = useState("api-core");
+  const [deployEnv, setDeployEnv] = useState<"prod" | "staging" | "dev">("prod");
+  const [isDeploying, setIsDeploying] = useState(false);
+
+  const [pipelineOpen, setPipelineOpen] = useState(false);
+  const [selectedPipelineDeployId, setSelectedPipelineDeployId] = useState<string | null>(null);
+  const [, setRerenderTrigger] = useState(0);
+
+  useEffect(() => {
+    if (!pipelineOpen) return;
+    const interval = setInterval(() => {
+      setRerenderTrigger((prev) => prev + 1);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [pipelineOpen]);
+
+  const handleDeploySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsDeploying(true);
+    try {
+      const sha = Math.random().toString(16).slice(2, 9);
+      // Insert new deployment row in running status
+      const { data, error } = await supabase
+        .from("telemetry_deploys")
+        .insert({
+          service: deployService,
+          sha,
+          author: "bot/console",
+          status: "running",
+          env: deployEnv,
+          duration: 0,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      toast.success(`Deployment started for ${deployService} (${sha})`);
+      setDeployOpen(false);
+
+      // Simulate build/deploy completion after 4 seconds
+      setTimeout(async () => {
+        const finalStatus = Math.random() < 0.08 ? "failed" : "success";
+        const finalDuration = Math.round(40 + Math.random() * 180);
+        await supabase
+          .from("telemetry_deploys")
+          .update({
+            status: finalStatus,
+            duration: finalDuration,
+          })
+          .eq("id", data.id);
+        
+        if (finalStatus === "success") {
+          toast.success(`Deployment of ${deployService} (${sha}) succeeded!`);
+        } else {
+          toast.error(`Deployment of ${deployService} (${sha}) failed.`);
+        }
+      }, 4000);
+
+    } catch (err: any) {
+      toast.error(err.message || "Failed to launch deploy");
+    } finally {
+      setIsDeploying(false);
+    }
+  };
 
   const { state: wsState } = useTelemetryStream({
     onMessage: (msg) => {
@@ -39,13 +160,25 @@ export default function Dashboard() {
         // Throttle chart updates to ~every other tick to keep them readable
         tickRef.current++;
         if (tickRef.current % 1 === 0) {
-          setLatency((p) => [...p.slice(1), { t: tLabel, value: m.latency }]);
-          setResources((p) => [...p.slice(1), { t: tLabel, cpu: m.cpu, mem: m.mem, net: m.net }]);
+          const maxPoints = timeRange === "15m" ? 15 : timeRange === "6h" ? 60 : timeRange === "24h" ? 24 : timeRange === "7d" ? 7 : 40;
+          setLatencyData((p) => [...p, { t: tLabel, value: m.latency }].slice(-maxPoints));
+          setResourcesData((p) => [...p, { t: tLabel, cpu: m.cpu, mem: m.mem, net: m.net }].slice(-maxPoints));
         }
       } else if (msg.type === "log") {
         setLogs((p) => [msg.payload, ...p].slice(0, 24));
       } else if (msg.type === "deploy") {
         setDeploys((p) => [msg.payload, ...p].slice(0, 8));
+      } else if (msg.type === "incident") {
+        const newInc = msg.payload;
+        setIncidents((p) => {
+          const idx = p.findIndex((i) => i.id === newInc.id);
+          if (idx > -1) {
+            const next = [...p];
+            next[idx] = newInc;
+            return next;
+          }
+          return [newInc, ...p];
+        });
       }
     },
   });
@@ -72,8 +205,85 @@ export default function Dashboard() {
               wsState === "connecting" ? "bg-warning text-warning" : "bg-destructive text-destructive")} />
             {wsState === "open" ? "LIVE · WS" : wsState === "connecting" ? "CONNECTING" : "OFFLINE"}
           </Badge>
-          <Button variant="outline" size="sm" className="h-8 font-mono text-xs">Last 1h</Button>
-          <Button size="sm" className="h-8 bg-gradient-primary text-primary-foreground"><Rocket className="w-3.5 h-3.5 mr-1.5" />New deploy</Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="h-8 font-mono text-xs gap-1.5 min-w-[90px]">
+                <Clock className="w-3.5 h-3.5" />
+                <span>Last {timeRange}</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-36 bg-card/90 backdrop-blur-md border-border">
+              {(["15m", "1h", "6h", "24h", "7d"] as const).map((r) => (
+                <DropdownMenuItem 
+                  key={r} 
+                  onClick={() => setTimeRange(r)}
+                  className={cn(
+                    "font-mono text-xs cursor-pointer",
+                    timeRange === r && "bg-primary/10 text-primary focus:bg-primary/10 focus:text-primary"
+                  )}
+                >
+                  Last {r}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Dialog open={deployOpen} onOpenChange={setDeployOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" className="h-8 bg-gradient-primary text-primary-foreground">
+                <Rocket className="w-3.5 h-3.5 mr-1.5" />New deploy
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="border-border bg-card/95 backdrop-blur-md max-w-sm">
+              <DialogHeader>
+                <DialogTitle className="font-display text-lg">Trigger Deployment</DialogTitle>
+                <DialogDescription>
+                  Start a new rolling deployment on your active cluster.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleDeploySubmit} className="space-y-4 mt-2">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-mono uppercase text-muted-foreground">Service</label>
+                  <select 
+                    value={deployService}
+                    onChange={(e) => setDeployService(e.target.value)}
+                    className="w-full h-9 rounded-md border border-border bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  >
+                    <option value="api-core">api-core</option>
+                    <option value="edge-gateway">edge-gateway</option>
+                    <option value="auth-service">auth-service</option>
+                    <option value="event-bus">event-bus</option>
+                    <option value="metrics-ingest">metrics-ingest</option>
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-mono uppercase text-muted-foreground">Environment</label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(["prod", "staging", "dev"] as const).map((e) => (
+                      <button
+                        key={e}
+                        type="button"
+                        onClick={() => setDeployEnv(e)}
+                        className={cn(
+                          "py-1.5 rounded-md border text-xs font-mono uppercase transition-all",
+                          deployEnv === e 
+                            ? "border-primary bg-primary/10 text-primary" 
+                            : "border-border hover:bg-muted text-muted-foreground"
+                        )}
+                      >
+                        {e}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <Button type="button" variant="outline" size="sm" onClick={() => setDeployOpen(false)}>Cancel</Button>
+                  <Button type="submit" size="sm" className="bg-gradient-primary text-primary-foreground" disabled={isDeploying}>
+                    {isDeploying ? "Deploying..." : "Launch"}
+                  </Button>
+                </div>
+              </form>
+            </DialogContent>
+          </Dialog>
         </>
       }
     >
@@ -127,7 +337,11 @@ export default function Dashboard() {
           </div>
           <div className="space-y-3">
             {incidents.map((inc) => (
-              <div key={inc.id} className="border border-border rounded-md p-3 hover:bg-muted/30 transition-colors cursor-pointer">
+              <div 
+                key={inc.id} 
+                id={`incident-${inc.id}`}
+                className="border border-border rounded-md p-3 hover:bg-muted/30 transition-colors cursor-pointer transition-all duration-300"
+              >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
@@ -139,7 +353,7 @@ export default function Dashboard() {
                     <div className="flex items-center gap-2 mt-1.5 text-[10px] text-muted-foreground font-mono">
                       <span>{inc.service}</span>
                       <span>·</span>
-                      <span>{Math.round((Date.now() - inc.at.getTime()) / 60000)}m ago</span>
+                      <span>{Math.max(0, Math.round((Date.now() - new Date(inc.at).getTime()) / 60000))}m ago</span>
                     </div>
                   </div>
                   <Badge variant={inc.status === "open" ? "destructive" : inc.status === "ack" ? "outline" : "secondary"} className="text-[9px] uppercase">{inc.status}</Badge>
@@ -160,7 +374,7 @@ export default function Dashboard() {
           </div>
           <div className="h-40">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={latency} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
+              <LineChart data={latencyData} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
                 <XAxis dataKey="t" stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} interval={6} />
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} />
@@ -183,7 +397,7 @@ export default function Dashboard() {
           </div>
           <div className="h-40">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={resources} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
+              <AreaChart data={resourcesData} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
                 <XAxis dataKey="t" stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} interval={4} />
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} />
@@ -293,11 +507,28 @@ export default function Dashboard() {
               <h3 className="font-display font-semibold flex items-center gap-2"><GitCommit className="w-4 h-4 text-primary" /> Recent deployments</h3>
               <p className="text-xs text-muted-foreground mt-0.5">Across all environments</p>
             </div>
-            <Button variant="outline" size="sm" className="h-8 text-xs">View pipeline</Button>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="h-8 text-xs font-mono"
+              onClick={() => {
+                setSelectedPipelineDeployId(deploys[0]?.id || null);
+                setPipelineOpen(true);
+              }}
+            >
+              View pipeline
+            </Button>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {deploys.slice(0, 4).map((d) => (
-              <div key={d.id} className="border border-border rounded-md p-3 hover:border-primary/30 transition-colors">
+              <div 
+                key={d.id} 
+                className="border border-border rounded-md p-3 hover:border-primary/40 cursor-pointer transition-colors"
+                onClick={() => {
+                  setSelectedPipelineDeployId(d.id);
+                  setPipelineOpen(true);
+                }}
+              >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium">{d.service}</span>
                   <Badge variant={d.status === "failed" ? "destructive" : d.status === "running" ? "outline" : "secondary"} className="text-[9px] uppercase">
@@ -319,8 +550,261 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
+
+      {/* Pipeline Visualizer Dialog */}
+      <Dialog open={pipelineOpen} onOpenChange={setPipelineOpen}>
+        <DialogContent className="border-border bg-card/95 backdrop-blur-md max-w-2xl">
+          {(() => {
+            const selectedDeploy = deploys.find((d) => d.id === selectedPipelineDeployId) || deploys[0];
+            if (!selectedDeploy) {
+              return (
+                <div className="text-center py-8 font-mono text-xs text-muted-foreground">
+                  No active deployments found. Launch a deployment first.
+                </div>
+              );
+            }
+
+            let buildState: "pending" | "running" | "success" | "failed" = "pending";
+            let testState: "pending" | "running" | "success" | "failed" = "pending";
+            let deployState: "pending" | "running" | "success" | "failed" = "pending";
+
+            const elapsedMs = Date.now() - new Date(selectedDeploy.at).getTime();
+            const elapsedSec = Math.max(0, Math.round(elapsedMs / 1000));
+
+            if (selectedDeploy.status === "running") {
+              if (elapsedSec < 2) {
+                buildState = "running";
+              } else if (elapsedSec < 4) {
+                buildState = "success";
+                testState = "running";
+              } else {
+                buildState = "success";
+                testState = "success";
+                deployState = "running";
+              }
+            } else if (selectedDeploy.status === "success") {
+              buildState = "success";
+              testState = "success";
+              deployState = "success";
+            } else if (selectedDeploy.status === "failed") {
+              // Deterministically decide if the build step or test step failed
+              const isBuildFailure = selectedDeploy.duration % 2 === 0;
+              if (isBuildFailure) {
+                buildState = "failed";
+                testState = "pending";
+                deployState = "failed";
+              } else {
+                buildState = "success";
+                testState = "failed";
+                deployState = "failed";
+              }
+            }
+
+            const pLogs = getPipelineLogs(selectedDeploy);
+
+            return (
+              <>
+                <DialogHeader>
+                  <div className="flex items-center justify-between gap-4 mr-6">
+                    <DialogTitle className="font-display text-lg flex items-center gap-2">
+                      <GitCommit className="w-5 h-5 text-primary" />
+                      Pipeline: {selectedDeploy.service}
+                    </DialogTitle>
+                    <Badge variant={selectedDeploy.status === "failed" ? "destructive" : selectedDeploy.status === "running" ? "outline" : "secondary"} className="uppercase text-[9px] font-mono">
+                      {selectedDeploy.status}
+                    </Badge>
+                  </div>
+                  <DialogDescription className="text-xs font-mono">
+                    SHA: <span className="text-primary">{selectedDeploy.sha}</span> · Env: <span className="text-foreground">{selectedDeploy.env}</span> · Triggered by: <span className="text-foreground">{selectedDeploy.author}</span>
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="grid md:grid-cols-5 gap-6 mt-4">
+                  {/* Visual timeline */}
+                  <div className="md:col-span-2 space-y-5 relative before:absolute before:left-3 before:top-2 before:bottom-2 before:w-[2px] before:bg-border/60">
+                    {/* Stage 1: Checkout */}
+                    <div className="flex items-start gap-3 relative z-10">
+                      <div className="w-6 h-6 rounded-full bg-primary/20 border border-primary text-primary flex items-center justify-center text-[10px] font-bold shrink-0">
+                        ✓
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold text-foreground/90">Source & Checkout</p>
+                        <p className="text-[10px] text-muted-foreground font-mono">Git checkout successful</p>
+                      </div>
+                    </div>
+
+                    {/* Stage 2: Docker Build */}
+                    <div className="flex items-start gap-3 relative z-10">
+                      <div className={cn(
+                        "w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border shrink-0 transition-colors duration-300",
+                        buildState === "success" && "bg-primary/20 border-primary text-primary",
+                        buildState === "running" && "bg-warning/20 border-warning text-warning animate-pulse",
+                        buildState === "failed" && "bg-destructive/20 border-destructive text-destructive",
+                        buildState === "pending" && "bg-muted border-border text-muted-foreground"
+                      )}>
+                        {buildState === "success" ? "✓" : buildState === "running" ? "●" : buildState === "failed" ? "✗" : "2"}
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold text-foreground/90">Docker Container Build</p>
+                        <p className="text-[10px] text-muted-foreground font-mono">
+                          {buildState === "success" ? "Image compiled & pushed" : buildState === "running" ? "Compiling image..." : buildState === "failed" ? "Compilation failed" : "Pending build"}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Stage 3: Integration Tests */}
+                    <div className="flex items-start gap-3 relative z-10">
+                      <div className={cn(
+                        "w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border shrink-0 transition-colors duration-300",
+                        testState === "success" && "bg-primary/20 border-primary text-primary",
+                        testState === "running" && "bg-warning/20 border-warning text-warning animate-pulse",
+                        testState === "failed" && "bg-destructive/20 border-destructive text-destructive",
+                        testState === "pending" && "bg-muted border-border text-muted-foreground"
+                      )}>
+                        {testState === "success" ? "✓" : testState === "running" ? "●" : testState === "failed" ? "✗" : "3"}
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold text-foreground/90">Integration Testing</p>
+                        <p className="text-[10px] text-muted-foreground font-mono">
+                          {testState === "success" ? "All test suites passed" : testState === "running" ? "Running vitest suites..." : testState === "failed" ? "Failed auth controllers" : "Pending test run"}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Stage 4: Rollout Deploy */}
+                    <div className="flex items-start gap-3 relative z-10">
+                      <div className={cn(
+                        "w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border shrink-0 transition-colors duration-300",
+                        deployState === "success" && "bg-primary/20 border-primary text-primary",
+                        deployState === "running" && "bg-warning/20 border-warning text-warning animate-pulse",
+                        deployState === "failed" && "bg-destructive/20 border-destructive text-destructive",
+                        deployState === "pending" && "bg-muted border-border text-muted-foreground"
+                      )}>
+                        {deployState === "success" ? "✓" : deployState === "running" ? "●" : deployState === "failed" ? "✗" : "4"}
+                      </div>
+                      <div>
+                        <p className="text-xs font-semibold text-foreground/90">Rollout Release</p>
+                        <p className="text-[10px] text-muted-foreground font-mono">
+                          {deployState === "success" ? `Rollout complete to ${selectedDeploy.env}` : deployState === "running" ? `Promoting to ${selectedDeploy.env}...` : deployState === "failed" ? "Release aborted" : "Pending deployment"}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Terminal console */}
+                  <div className="md:col-span-3 bg-black/90 rounded-md border border-border p-3 font-mono text-[10px] text-slate-300 h-64 overflow-y-auto flex flex-col gap-1 shadow-inner select-text">
+                    <div className="text-[9px] text-muted-foreground border-b border-border/40 pb-1 mb-1.5 flex justify-between uppercase">
+                      <span>Console output</span>
+                      <span>{selectedDeploy.status}</span>
+                    </div>
+                    {pLogs.map((logLine, idx) => {
+                      let lineClass = "text-slate-300";
+                      if (logLine.includes("[STAGE:") || logLine.includes("[SYSTEM]")) {
+                        lineClass = "text-primary/95 font-semibold";
+                      } else if (logLine.includes("Error:") || logLine.includes("FAIL") || logLine.includes("failed")) {
+                        lineClass = "text-destructive font-semibold";
+                      } else if (logLine.includes("PASS") || logLine.includes("passed") || logLine.includes("successfully!")) {
+                        lineClass = "text-emerald-400 font-semibold";
+                      } else if (logLine.includes("[BUILD]") || logLine.includes("[TEST]") || logLine.includes("[DEPLOY]")) {
+                        lineClass = "text-slate-400";
+                      }
+                      return (
+                        <div key={idx} className={cn("leading-tight shrink-0", lineClass)}>
+                          {logLine}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </>
+            );
+          })()}
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
+}
+
+function getPipelineLogs(deploy: TelemetryDeploy) {
+  const logs = [];
+  logs.push(`[SYSTEM] Initializing pipeline run for ${deploy.service}...`);
+  logs.push(`[SYSTEM] Cloning repository state for commit ${deploy.sha}...`);
+  logs.push(`[SYSTEM] Triggered by author: ${deploy.author}`);
+  logs.push(`[STAGE: SOURCE] Git checkout successful. Branch: main.`);
+
+  const elapsedMs = Date.now() - new Date(deploy.at).getTime();
+  const elapsedSec = Math.max(0, Math.round(elapsedMs / 1000));
+
+  const isBuildFailure = deploy.status === "failed" && deploy.duration % 2 === 0;
+
+  if (deploy.status === "running") {
+    if (elapsedSec < 2) {
+      logs.push(`[STAGE: BUILD] Starting docker image compilation...`);
+      logs.push(`[BUILD] npm install --frozen-lockfile`);
+      logs.push(`[BUILD] > vite build`);
+      logs.push(`[BUILD] transforming modules (45%)...`);
+    } else if (elapsedSec < 4) {
+      logs.push(`[STAGE: BUILD] Starting docker image compilation...`);
+      logs.push(`[BUILD] npm install --frozen-lockfile`);
+      logs.push(`[BUILD] > vite build`);
+      logs.push(`[BUILD] built in 1.48s.`);
+      logs.push(`[STAGE: BUILD] Docker image pushed successfully to ECR.`);
+      logs.push(`[STAGE: TEST] Running test suites (vitest)...`);
+      logs.push(`[TEST] PASS  src/pages/__tests__/Dashboard.test.tsx`);
+      logs.push(`[TEST] PASS  src/components/__tests__/Layout.test.tsx`);
+      logs.push(`[TEST] Running regression checklist...`);
+    } else {
+      logs.push(`[STAGE: BUILD] Starting docker image compilation...`);
+      logs.push(`[BUILD] npm install --frozen-lockfile`);
+      logs.push(`[BUILD] > vite build`);
+      logs.push(`[BUILD] built in 1.48s.`);
+      logs.push(`[STAGE: BUILD] Docker image pushed successfully to ECR.`);
+      logs.push(`[STAGE: TEST] Running test suites (vitest)...`);
+      logs.push(`[TEST] PASS  src/pages/__tests__/Dashboard.test.tsx`);
+      logs.push(`[TEST] PASS  src/components/__tests__/Layout.test.tsx`);
+      logs.push(`[TEST] All 42 unit tests passed successfully.`);
+      logs.push(`[STAGE: DEPLOY] Promoting container rollout to staging/production clusters...`);
+      logs.push(`[DEPLOY] K8s rolling update initiated. Replicas: 3.`);
+    }
+  } else if (deploy.status === "success") {
+    logs.push(`[STAGE: BUILD] Starting docker image compilation...`);
+    logs.push(`[BUILD] npm install --frozen-lockfile`);
+    logs.push(`[BUILD] > vite build`);
+    logs.push(`[BUILD] built in 1.48s.`);
+    logs.push(`[STAGE: BUILD] Docker image pushed successfully to ECR.`);
+    logs.push(`[STAGE: TEST] Running test suites (vitest)...`);
+    logs.push(`[TEST] PASS  src/pages/__tests__/Dashboard.test.tsx`);
+    logs.push(`[TEST] PASS  src/components/__tests__/Layout.test.tsx`);
+    logs.push(`[TEST] All 42 unit tests passed successfully.`);
+    logs.push(`[STAGE: DEPLOY] Promoting container rollout to staging/production clusters...`);
+    logs.push(`[DEPLOY] K8s rolling update initiated. Replicas: 3.`);
+    logs.push(`[DEPLOY] Health check passed for pod opsmind-${deploy.service}-7f6d.`);
+    logs.push(`[DEPLOY] Rollout completed successfully in ${deploy.duration}s!`);
+  } else if (deploy.status === "failed") {
+    if (isBuildFailure) {
+      logs.push(`[STAGE: BUILD] Starting docker image compilation...`);
+      logs.push(`[BUILD] npm install --frozen-lockfile`);
+      logs.push(`[BUILD] > vite build`);
+      logs.push(`[BUILD] Error: Command failed with exit code 1: tsc`);
+      logs.push(`[BUILD] src/pages/Dashboard.tsx:554:13 - error TS2367: This comparison appears to be unintentional.`);
+      logs.push(`[STAGE: BUILD] Docker image compilation failed. Aborting pipeline.`);
+      logs.push(`[STAGE: DEPLOY] Release aborted.`);
+    } else {
+      logs.push(`[STAGE: BUILD] Starting docker image compilation...`);
+      logs.push(`[BUILD] npm install --frozen-lockfile`);
+      logs.push(`[BUILD] > vite build`);
+      logs.push(`[BUILD] built in 1.48s.`);
+      logs.push(`[STAGE: BUILD] Docker image pushed successfully to ECR.`);
+      logs.push(`[STAGE: TEST] Running test suites (vitest)...`);
+      logs.push(`[TEST] FAIL  src/pages/__tests__/Dashboard.test.tsx`);
+      logs.push(`[TEST]   • Dashboard > new-deploy > should require credentials`);
+      logs.push(`[TEST]   Error: expected 200, got 500 server error.`);
+      logs.push(`[STAGE: TEST] Test run failed. Aborting pipeline rollout.`);
+      logs.push(`[STAGE: DEPLOY] Rollback initiated. Deploy aborted.`);
+    }
+  }
+
+  return logs;
 }
 
 function Legend({ dot, label }: { dot: string; label: string }) {
