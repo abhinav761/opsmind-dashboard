@@ -265,7 +265,7 @@ export default function Dashboard() {
           <div className="flex-1 overflow-auto font-mono text-[11px] divide-y divide-border/40">
             {logs.map((l) => (
               <div key={l.id} className="px-5 py-2 hover:bg-muted/30 transition-colors flex items-start gap-3 animate-in-up">
-                <span className="text-muted-foreground/60 shrink-0">{l.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
+                <span className="text-muted-foreground/60 shrink-0">{new Date(l.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
                 <span className={cn("uppercase font-semibold w-10 shrink-0",
                   l.level === "error" && "text-destructive",
                   l.level === "warn" && "text-warning",
@@ -304,7 +304,7 @@ export default function Dashboard() {
                   <span>{d.author}</span>
                 </div>
                 <div className="mt-1 text-[10px] text-muted-foreground font-mono">
-                  {Math.round((Date.now() - d.at.getTime()) / 60000)}m ago · {d.duration}s
+                  {Math.max(0, Math.round((Date.now() - new Date(d.at).getTime()) / 60000))}m ago · {d.duration}s
                 </div>
               </div>
             ))}
