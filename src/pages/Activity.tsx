@@ -1,37 +1,32 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { DashboardLayout } from "@/components/app/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { genDeploy, genLog, type LogEvent, type DeployEvent } from "@/lib/mock";
+import { useTelemetryStream, type TelemetryLog, type TelemetryDeploy } from "@/hooks/useTelemetryStream";
 import { AlertTriangle, Filter, GitCommit, Pause, Play, Search, ServerCrash } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Entry =
-  | ({ kind: "log" } & LogEvent)
-  | ({ kind: "deploy" } & DeployEvent);
+  | ({ kind: "log" } & TelemetryLog)
+  | ({ kind: "deploy" } & TelemetryDeploy);
 
 export default function ActivityPage() {
   const [paused, setPaused] = useState(false);
   const [filter, setFilter] = useState<"all" | "error" | "deploy" | "warn">("all");
   const [search, setSearch] = useState("");
-  const [entries, setEntries] = useState<Entry[]>(() => {
-    const seed: Entry[] = [];
-    for (let i = 0; i < 30; i++) seed.push({ kind: "log", ...genLog(new Date(Date.now() - i * 30000)) });
-    for (let i = 0; i < 6; i++) seed.push({ kind: "deploy", ...genDeploy(new Date(Date.now() - i * 200000)) });
-    return seed.sort((a, b) => +b.at - +a.at);
-  });
+  const [entries, setEntries] = useState<Entry[]>([]);
 
-  useEffect(() => {
-    if (paused) return;
-    const t = setInterval(() => {
-      const next: Entry = Math.random() < 0.15
-        ? { kind: "deploy", ...genDeploy() }
-        : { kind: "log", ...genLog() };
-      setEntries((p) => [next, ...p].slice(0, 200));
-    }, 1500);
-    return () => clearInterval(t);
-  }, [paused]);
+  const { state: wsState } = useTelemetryStream({
+    paused,
+    onMessage: (msg) => {
+      if (msg.type === "log") {
+        setEntries((p) => [{ kind: "log" as const, ...msg.payload }, ...p].slice(0, 200));
+      } else if (msg.type === "deploy") {
+        setEntries((p) => [{ kind: "deploy" as const, ...msg.payload }, ...p].slice(0, 200));
+      }
+    },
+  });
 
   const filtered = useMemo(() => entries.filter((e) => {
     if (filter === "error" && !(e.kind === "log" && e.level === "error")) return false;
@@ -47,7 +42,7 @@ export default function ActivityPage() {
   return (
     <DashboardLayout
       title="Activity"
-      subtitle="Realtime log + event timeline across your fleet"
+      subtitle="Realtime log + event timeline streamed over WebSocket"
       actions={
         <>
           <Button variant="outline" size="sm" onClick={() => setPaused(!paused)} className="h-8 text-xs">
@@ -75,13 +70,22 @@ export default function ActivityPage() {
 
       <div className="card-surface rounded-lg overflow-hidden">
         <div className="border-b border-border px-5 py-3 flex items-center justify-between">
-          <div className="text-xs font-mono text-muted-foreground">{filtered.length} events</div>
-          <Badge variant="outline" className={cn("text-[10px] font-mono", !paused && "border-primary/40 text-primary")}>
-            {!paused && <span className="pulse-dot w-1.5 h-1.5 rounded-full bg-primary text-primary mr-1.5 inline-block" />}
-            {paused ? "PAUSED" : "STREAMING"}
+          <div className="text-xs font-mono text-muted-foreground">
+            {filtered.length} events · ws <span className={cn(
+              wsState === "open" ? "text-primary" : wsState === "connecting" ? "text-warning" : "text-destructive",
+            )}>{wsState}</span>
+          </div>
+          <Badge variant="outline" className={cn("text-[10px] font-mono", !paused && wsState === "open" && "border-primary/40 text-primary")}>
+            {!paused && wsState === "open" && <span className="pulse-dot w-1.5 h-1.5 rounded-full bg-primary text-primary mr-1.5 inline-block" />}
+            {paused ? "PAUSED" : wsState === "open" ? "STREAMING" : wsState.toUpperCase()}
           </Badge>
         </div>
         <div className="divide-y divide-border/40 max-h-[60vh] overflow-auto">
+          {filtered.length === 0 && (
+            <div className="px-5 py-10 text-center text-xs text-muted-foreground font-mono">
+              {wsState === "open" ? "waiting for events…" : "establishing websocket connection…"}
+            </div>
+          )}
           {filtered.map((e) => (
             <TimelineRow key={e.id} entry={e} />
           ))}
@@ -92,7 +96,7 @@ export default function ActivityPage() {
 }
 
 function TimelineRow({ entry }: { entry: Entry }) {
-  const time = entry.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const time = new Date(entry.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   if (entry.kind === "deploy") {
     return (
       <div className="px-5 py-3 flex items-start gap-4 hover:bg-muted/20 font-mono text-xs animate-in-up">

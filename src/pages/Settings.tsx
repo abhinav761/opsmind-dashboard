@@ -87,11 +87,3 @@ function Section({ id, title, desc, action, children }: { id: string; title: str
   );
 }
 
-function Field({ label, defaultValue, type = "text", disabled = false }: { label: string; defaultValue?: string; type?: string; disabled?: boolean }) {
-  return (
-    <div className="space-y-1.5">
-      <Label className="text-xs text-muted-foreground">{label}</Label>
-      <Input defaultValue={defaultValue} type={type} disabled={disabled} className="bg-muted/30 border-border disabled:opacity-60 disabled:cursor-not-allowed" />
-    </div>
-  );
-}

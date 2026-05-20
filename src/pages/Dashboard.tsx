@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DashboardLayout } from "@/components/app/DashboardLayout";
 import { MetricCard } from "@/components/app/MetricCard";
 import { Activity, AlertTriangle, Clock, Cpu, GitCommit, Rocket, ShieldCheck, Zap } from "lucide-react";
@@ -6,7 +6,8 @@ import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, Respons
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { StatusDot } from "@/components/app/StatusDot";
-import { genDeploy, genLog, genMultiSeries, genSeries, incidents, services, type DeployEvent, type LogEvent } from "@/lib/mock";
+import { genSeries, incidents, services } from "@/lib/mock";
+import { useTelemetryStream, type TelemetryDeploy, type TelemetryLog } from "@/hooks/useTelemetryStream";
 import { cn } from "@/lib/utils";
 
 const chartTooltip = {
@@ -23,31 +24,31 @@ const chartTooltip = {
 export default function Dashboard() {
   const [requests] = useState(() => genSeries(40, 800, 200));
   const [latency, setLatency] = useState(() => genSeries(40, 78, 28));
-  const [resources, setResources] = useState(() => genMultiSeries(24));
-  const [logs, setLogs] = useState<LogEvent[]>(() => Array.from({ length: 18 }, () => genLog(new Date(Date.now() - Math.random() * 60000))));
-  const [deploys, setDeploys] = useState<DeployEvent[]>(() =>
-    Array.from({ length: 6 }, (_, i) => genDeploy(new Date(Date.now() - i * 1000 * 60 * 17)))
-  );
+  const [resources, setResources] = useState(() => genSeries(24, 50, 20).map((p) => ({ t: p.t, cpu: p.value, mem: 55, net: 25 })));
+  const [logs, setLogs] = useState<TelemetryLog[]>([]);
+  const [deploys, setDeploys] = useState<TelemetryDeploy[]>([]);
+  const [liveMetric, setLiveMetric] = useState<{ rps: number; latency: number; errorRate: number } | null>(null);
+  const tickRef = useRef(0);
 
-  // simulated realtime stream
-  useEffect(() => {
-    const logTimer = setInterval(() => {
-      setLogs((prev) => [genLog(), ...prev].slice(0, 24));
-    }, 1800);
-    const metricTimer = setInterval(() => {
-      setLatency((prev) => [...prev.slice(1), { t: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), value: Math.max(20, Math.round(70 + Math.random() * 40)) }]);
-      setResources((prev) => [...prev.slice(1), {
-        t: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        cpu: Math.round(30 + Math.random() * 30),
-        mem: Math.round(50 + Math.random() * 20),
-        net: Math.round(15 + Math.random() * 25),
-      }]);
-    }, 2500);
-    const deployTimer = setInterval(() => {
-      if (Math.random() < 0.35) setDeploys((p) => [genDeploy(), ...p].slice(0, 8));
-    }, 6000);
-    return () => { clearInterval(logTimer); clearInterval(metricTimer); clearInterval(deployTimer); };
-  }, []);
+  const { state: wsState } = useTelemetryStream({
+    onMessage: (msg) => {
+      const tLabel = new Date(msg.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      if (msg.type === "metric") {
+        const m = msg.payload;
+        setLiveMetric({ rps: m.rps, latency: m.latency, errorRate: m.errorRate });
+        // Throttle chart updates to ~every other tick to keep them readable
+        tickRef.current++;
+        if (tickRef.current % 1 === 0) {
+          setLatency((p) => [...p.slice(1), { t: tLabel, value: m.latency }]);
+          setResources((p) => [...p.slice(1), { t: tLabel, cpu: m.cpu, mem: m.mem, net: m.net }]);
+        }
+      } else if (msg.type === "log") {
+        setLogs((p) => [msg.payload, ...p].slice(0, 24));
+      } else if (msg.type === "deploy") {
+        setDeploys((p) => [msg.payload, ...p].slice(0, 8));
+      }
+    },
+  });
 
   const errorBars = useMemo(() => Array.from({ length: 14 }).map((_, i) => ({
     d: `d${i + 1}`,
@@ -60,8 +61,16 @@ export default function Dashboard() {
       subtitle="Realtime health across your engineering fleet"
       actions={
         <>
-          <Badge variant="outline" className="border-primary/40 text-primary bg-primary/5 font-mono text-[10px]">
-            <span className="pulse-dot w-1.5 h-1.5 rounded-full bg-primary text-primary mr-1.5" /> LIVE
+          <Badge variant="outline" className={cn(
+            "font-mono text-[10px]",
+            wsState === "open" ? "border-primary/40 text-primary bg-primary/5" :
+            wsState === "connecting" ? "border-warning/40 text-warning bg-warning/5" :
+            "border-destructive/40 text-destructive bg-destructive/5",
+          )}>
+            <span className={cn("pulse-dot w-1.5 h-1.5 rounded-full mr-1.5",
+              wsState === "open" ? "bg-primary text-primary" :
+              wsState === "connecting" ? "bg-warning text-warning" : "bg-destructive text-destructive")} />
+            {wsState === "open" ? "LIVE · WS" : wsState === "connecting" ? "CONNECTING" : "OFFLINE"}
           </Badge>
           <Button variant="outline" size="sm" className="h-8 font-mono text-xs">Last 1h</Button>
           <Button size="sm" className="h-8 bg-gradient-primary text-primary-foreground"><Rocket className="w-3.5 h-3.5 mr-1.5" />New deploy</Button>
@@ -72,8 +81,8 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard label="Uptime (30d)" value="99.97%" delta={0.02} icon={ShieldCheck} sub="SLO target 99.9%" />
         <MetricCard label="Active services" value="14" delta={7.7} icon={Cpu} sub="2 degraded · 1 down" />
-        <MetricCard label="Requests / sec" value="12.4k" delta={3.2} icon={Activity} sub="across 4 regions" />
-        <MetricCard label="p95 latency" value="78ms" delta={-4.1} deltaGood="down" icon={Clock} sub="api-core · us-east-1" />
+        <MetricCard label="Requests / sec" value={liveMetric ? `${(liveMetric.rps / 1000).toFixed(1)}k` : "—"} delta={3.2} icon={Activity} sub="live · ws stream" />
+        <MetricCard label="p95 latency" value={liveMetric ? `${liveMetric.latency}ms` : "—"} delta={-4.1} deltaGood="down" icon={Clock} sub="api-core · us-east-1" />
       </div>
 
       {/* main grid */}
@@ -264,7 +273,7 @@ export default function Dashboard() {
           <div className="flex-1 overflow-auto font-mono text-[11px] divide-y divide-border/40">
             {logs.map((l) => (
               <div key={l.id} className="px-5 py-2 hover:bg-muted/30 transition-colors flex items-start gap-3 animate-in-up">
-                <span className="text-muted-foreground/60 shrink-0">{l.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
+                <span className="text-muted-foreground/60 shrink-0">{new Date(l.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
                 <span className={cn("uppercase font-semibold w-10 shrink-0",
                   l.level === "error" && "text-destructive",
                   l.level === "warn" && "text-warning",
@@ -303,7 +312,7 @@ export default function Dashboard() {
                   <span>{d.author}</span>
                 </div>
                 <div className="mt-1 text-[10px] text-muted-foreground font-mono">
-                  {Math.round((Date.now() - d.at.getTime()) / 60000)}m ago · {d.duration}s
+                  {Math.max(0, Math.round((Date.now() - new Date(d.at).getTime()) / 60000))}m ago · {d.duration}s
                 </div>
               </div>
             ))}
