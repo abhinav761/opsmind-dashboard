@@ -24,31 +24,31 @@ const chartTooltip = {
 export default function Dashboard() {
   const [requests] = useState(() => genSeries(40, 800, 200));
   const [latency, setLatency] = useState(() => genSeries(40, 78, 28));
-  const [resources, setResources] = useState(() => genMultiSeries(24));
-  const [logs, setLogs] = useState<LogEvent[]>(() => Array.from({ length: 18 }, () => genLog(new Date(Date.now() - Math.random() * 60000))));
-  const [deploys, setDeploys] = useState<DeployEvent[]>(() =>
-    Array.from({ length: 6 }, (_, i) => genDeploy(new Date(Date.now() - i * 1000 * 60 * 17)))
-  );
+  const [resources, setResources] = useState(() => genSeries(24, 50, 20).map((p) => ({ t: p.t, cpu: p.value, mem: 55, net: 25 })));
+  const [logs, setLogs] = useState<TelemetryLog[]>([]);
+  const [deploys, setDeploys] = useState<TelemetryDeploy[]>([]);
+  const [liveMetric, setLiveMetric] = useState<{ rps: number; latency: number; errorRate: number } | null>(null);
+  const tickRef = useRef(0);
 
-  // simulated realtime stream
-  useEffect(() => {
-    const logTimer = setInterval(() => {
-      setLogs((prev) => [genLog(), ...prev].slice(0, 24));
-    }, 1800);
-    const metricTimer = setInterval(() => {
-      setLatency((prev) => [...prev.slice(1), { t: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), value: Math.max(20, Math.round(70 + Math.random() * 40)) }]);
-      setResources((prev) => [...prev.slice(1), {
-        t: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        cpu: Math.round(30 + Math.random() * 30),
-        mem: Math.round(50 + Math.random() * 20),
-        net: Math.round(15 + Math.random() * 25),
-      }]);
-    }, 2500);
-    const deployTimer = setInterval(() => {
-      if (Math.random() < 0.35) setDeploys((p) => [genDeploy(), ...p].slice(0, 8));
-    }, 6000);
-    return () => { clearInterval(logTimer); clearInterval(metricTimer); clearInterval(deployTimer); };
-  }, []);
+  const { state: wsState } = useTelemetryStream({
+    onMessage: (msg) => {
+      const tLabel = new Date(msg.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      if (msg.type === "metric") {
+        const m = msg.payload;
+        setLiveMetric({ rps: m.rps, latency: m.latency, errorRate: m.errorRate });
+        // Throttle chart updates to ~every other tick to keep them readable
+        tickRef.current++;
+        if (tickRef.current % 1 === 0) {
+          setLatency((p) => [...p.slice(1), { t: tLabel, value: m.latency }]);
+          setResources((p) => [...p.slice(1), { t: tLabel, cpu: m.cpu, mem: m.mem, net: m.net }]);
+        }
+      } else if (msg.type === "log") {
+        setLogs((p) => [msg.payload, ...p].slice(0, 24));
+      } else if (msg.type === "deploy") {
+        setDeploys((p) => [msg.payload, ...p].slice(0, 8));
+      }
+    },
+  });
 
   const errorBars = useMemo(() => Array.from({ length: 14 }).map((_, i) => ({
     d: `d${i + 1}`,
