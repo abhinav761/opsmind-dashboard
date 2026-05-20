@@ -61,8 +61,16 @@ export default function Dashboard() {
       subtitle="Realtime health across your engineering fleet"
       actions={
         <>
-          <Badge variant="outline" className="border-primary/40 text-primary bg-primary/5 font-mono text-[10px]">
-            <span className="pulse-dot w-1.5 h-1.5 rounded-full bg-primary text-primary mr-1.5" /> LIVE
+          <Badge variant="outline" className={cn(
+            "font-mono text-[10px]",
+            wsState === "open" ? "border-primary/40 text-primary bg-primary/5" :
+            wsState === "connecting" ? "border-warning/40 text-warning bg-warning/5" :
+            "border-destructive/40 text-destructive bg-destructive/5",
+          )}>
+            <span className={cn("pulse-dot w-1.5 h-1.5 rounded-full mr-1.5",
+              wsState === "open" ? "bg-primary text-primary" :
+              wsState === "connecting" ? "bg-warning text-warning" : "bg-destructive text-destructive")} />
+            {wsState === "open" ? "LIVE · WS" : wsState === "connecting" ? "CONNECTING" : "OFFLINE"}
           </Badge>
           <Button variant="outline" size="sm" className="h-8 font-mono text-xs">Last 1h</Button>
           <Button size="sm" className="h-8 bg-gradient-primary text-primary-foreground"><Rocket className="w-3.5 h-3.5 mr-1.5" />New deploy</Button>
@@ -73,8 +81,8 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard label="Uptime (30d)" value="99.97%" delta={0.02} icon={ShieldCheck} sub="SLO target 99.9%" />
         <MetricCard label="Active services" value="14" delta={7.7} icon={Cpu} sub="2 degraded · 1 down" />
-        <MetricCard label="Requests / sec" value="12.4k" delta={3.2} icon={Activity} sub="across 4 regions" />
-        <MetricCard label="p95 latency" value="78ms" delta={-4.1} deltaGood="down" icon={Clock} sub="api-core · us-east-1" />
+        <MetricCard label="Requests / sec" value={liveMetric ? `${(liveMetric.rps / 1000).toFixed(1)}k` : "—"} delta={3.2} icon={Activity} sub="live · ws stream" />
+        <MetricCard label="p95 latency" value={liveMetric ? `${liveMetric.latency}ms` : "—"} delta={-4.1} deltaGood="down" icon={Clock} sub="api-core · us-east-1" />
       </div>
 
       {/* main grid */}
