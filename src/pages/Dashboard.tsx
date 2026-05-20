@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { DashboardLayout } from "@/components/app/DashboardLayout";
 import { MetricCard } from "@/components/app/MetricCard";
 import { Activity, AlertTriangle, Clock, Cpu, GitCommit, Rocket, ShieldCheck, Zap } from "lucide-react";
@@ -6,7 +6,8 @@ import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, Respons
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { StatusDot } from "@/components/app/StatusDot";
-import { genDeploy, genLog, genMultiSeries, genSeries, incidents, services, type DeployEvent, type LogEvent } from "@/lib/mock";
+import { genSeries, incidents, services } from "@/lib/mock";
+import { useTelemetryStream, type TelemetryDeploy, type TelemetryLog } from "@/hooks/useTelemetryStream";
 import { cn } from "@/lib/utils";
 
 const chartTooltip = {
