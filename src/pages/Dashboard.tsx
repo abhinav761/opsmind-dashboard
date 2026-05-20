@@ -302,11 +302,29 @@ export default function Dashboard() {
           <div className="flex items-start justify-between mb-4">
             <div>
               <h3 className="font-display font-semibold">Request volume</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">Edge gateway · last 40 minutes</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Edge gateway · last {
+                  timeRange === "15m" ? "15 minutes" :
+                  timeRange === "1h" ? "60 minutes" :
+                  timeRange === "6h" ? "6 hours" :
+                  timeRange === "24h" ? "24 hours" : "7 days"
+                }
+              </p>
             </div>
             <div className="flex gap-1 text-[10px] font-mono">
-              {["1H", "6H", "24H", "7D"].map((p, i) => (
-                <button key={p} className={cn("px-2 py-1 rounded border border-transparent", i === 0 && "border-border bg-muted/50 text-foreground", i !== 0 && "text-muted-foreground hover:text-foreground")}>{p}</button>
+              {(["15m", "1h", "6h", "24h", "7d"] as const).map((r) => (
+                <button 
+                  key={r} 
+                  onClick={() => setTimeRange(r)}
+                  className={cn(
+                    "px-2 py-1 rounded border transition-all uppercase", 
+                    timeRange === r 
+                      ? "border-primary/30 bg-primary/10 text-primary font-semibold" 
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {r}
+                </button>
               ))}
             </div>
           </div>
