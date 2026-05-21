@@ -200,12 +200,6 @@ export default function Dashboard() {
     errors: Math.round(20 + Math.sin(i / 2) * 14 + Math.random() * 20),
   })), []);
 
-  return (
-    <DashboardLayout
-      title="Operations Overview"
-      subtitle="Realtime health across your engineering fleet"
-      actions={
-        <>
   const visibleIncidents = useMemo(
     () => incidents.filter((i) => matchesService(i.service)),
     [incidents, selectedServices],
@@ -229,6 +223,7 @@ export default function Dashboard() {
       subtitle="Realtime health across your engineering fleet"
       actions={
         <>
+
           <MultiSelect<ServiceName>
             label="Services"
             icon="service"
