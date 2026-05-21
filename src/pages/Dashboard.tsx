@@ -19,6 +19,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
+import { ConnectionStatus } from "@/components/app/ConnectionStatus";
+import { MultiSelect, ALL_SERVICES, ALL_ENVS, type ServiceName, type EnvName } from "@/components/app/TargetSelector";
+
 
 const chartTooltip = {
   contentStyle: {
@@ -83,6 +86,15 @@ export default function Dashboard() {
   const [incidents, setIncidents] = useState<TelemetryIncident[]>([]);
   const [liveMetric, setLiveMetric] = useState<{ rps: number; latency: number; errorRate: number } | null>(null);
   const tickRef = useRef(0);
+
+  // Target selection — restricts which services/envs flow into charts & feeds
+  const [selectedServices, setSelectedServices] = useState<ServiceName[]>([]);
+  const [selectedEnvs, setSelectedEnvs] = useState<EnvName[]>([]);
+  const matchesService = (svc: string) =>
+    selectedServices.length === 0 || (selectedServices as string[]).includes(svc);
+  const matchesEnv = (env: string) =>
+    selectedEnvs.length === 0 || (selectedEnvs as string[]).includes(env);
+
 
   const [deployOpen, setDeployOpen] = useState(false);
   const [deployService, setDeployService] = useState("api-core");
@@ -151,13 +163,12 @@ export default function Dashboard() {
     }
   };
 
-  const { state: wsState } = useTelemetryStream({
+  const { state: wsState, nextRetryAt, retryCount, reconnect } = useTelemetryStream({
     onMessage: (msg) => {
       const tLabel = new Date(msg.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       if (msg.type === "metric") {
         const m = msg.payload;
         setLiveMetric({ rps: m.rps, latency: m.latency, errorRate: m.errorRate });
-        // Throttle chart updates to ~every other tick to keep them readable
         tickRef.current++;
         if (tickRef.current % 1 === 0) {
           const maxPoints = timeRange === "15m" ? 15 : timeRange === "6h" ? 60 : timeRange === "24h" ? 24 : timeRange === "7d" ? 7 : 40;
@@ -183,10 +194,28 @@ export default function Dashboard() {
     },
   });
 
+
   const errorBars = useMemo(() => Array.from({ length: 14 }).map((_, i) => ({
     d: `d${i + 1}`,
     errors: Math.round(20 + Math.sin(i / 2) * 14 + Math.random() * 20),
   })), []);
+
+  const visibleIncidents = useMemo(
+    () => incidents.filter((i) => matchesService(i.service)),
+    [incidents, selectedServices],
+  );
+  const visibleDeploys = useMemo(
+    () => deploys.filter((d) => matchesService(d.service) && matchesEnv(d.env)),
+    [deploys, selectedServices, selectedEnvs],
+  );
+  const visibleLogs = useMemo(
+    () => logs.filter((l) => matchesService(l.service)),
+    [logs, selectedServices],
+  );
+  const visibleServices = useMemo(
+    () => services.filter((s) => matchesService(s.name)),
+    [selectedServices],
+  );
 
   return (
     <DashboardLayout
@@ -194,17 +223,30 @@ export default function Dashboard() {
       subtitle="Realtime health across your engineering fleet"
       actions={
         <>
-          <Badge variant="outline" className={cn(
-            "font-mono text-[10px]",
-            wsState === "open" ? "border-primary/40 text-primary bg-primary/5" :
-            wsState === "connecting" ? "border-warning/40 text-warning bg-warning/5" :
-            "border-destructive/40 text-destructive bg-destructive/5",
-          )}>
-            <span className={cn("pulse-dot w-1.5 h-1.5 rounded-full mr-1.5",
-              wsState === "open" ? "bg-primary text-primary" :
-              wsState === "connecting" ? "bg-warning text-warning" : "bg-destructive text-destructive")} />
-            {wsState === "open" ? "LIVE · WS" : wsState === "connecting" ? "CONNECTING" : "OFFLINE"}
-          </Badge>
+
+          <MultiSelect<ServiceName>
+            label="Services"
+            icon="service"
+            allLabel="All services"
+            options={ALL_SERVICES}
+            values={selectedServices}
+            onChange={setSelectedServices}
+          />
+          <MultiSelect<EnvName>
+            label="Environments"
+            icon="env"
+            allLabel="All envs"
+            options={ALL_ENVS}
+            values={selectedEnvs}
+            onChange={setSelectedEnvs}
+          />
+          <ConnectionStatus
+            state={wsState}
+            nextRetryAt={nextRetryAt}
+            retryCount={retryCount}
+            onReconnect={reconnect}
+          />
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" className="h-8 font-mono text-xs gap-1.5 min-w-[90px]">
@@ -351,10 +393,11 @@ export default function Dashboard() {
         <div className="card-surface rounded-lg p-5 col-span-12 lg:col-span-4">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-display font-semibold">Active incidents</h3>
-            <Badge variant="outline" className="text-xs">{incidents.filter(i => i.status !== "resolved").length} open</Badge>
+            <Badge variant="outline" className="text-xs">{visibleIncidents.filter(i => i.status !== "resolved").length} open</Badge>
           </div>
           <div className="space-y-3">
-            {incidents.map((inc) => (
+            {visibleIncidents.map((inc) => (
+
               <div 
                 key={inc.id} 
                 id={`incident-${inc.id}`}
@@ -455,7 +498,7 @@ export default function Dashboard() {
           <div className="p-5 pb-3 flex items-center justify-between">
             <div>
               <h3 className="font-display font-semibold">Services</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">{services.length} components · click to inspect</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{visibleServices.length} components · click to inspect</p>
             </div>
             <Button variant="ghost" size="sm" className="text-xs">View all</Button>
           </div>
@@ -471,7 +514,7 @@ export default function Dashboard() {
                 </tr>
               </thead>
               <tbody className="font-mono text-xs">
-                {services.map((s) => (
+                {visibleServices.map((s) => (
                   <tr key={s.id} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-2">
@@ -503,7 +546,7 @@ export default function Dashboard() {
             </Badge>
           </div>
           <div className="flex-1 overflow-auto font-mono text-[11px] divide-y divide-border/40">
-            {logs.map((l) => (
+            {visibleLogs.map((l) => (
               <div key={l.id} className="px-5 py-2 hover:bg-muted/30 transition-colors flex items-start gap-3 animate-in-up">
                 <span className="text-muted-foreground/60 shrink-0">{new Date(l.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
                 <span className={cn("uppercase font-semibold w-10 shrink-0",
@@ -538,7 +581,7 @@ export default function Dashboard() {
             </Button>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {deploys.slice(0, 4).map((d) => (
+            {visibleDeploys.slice(0, 4).map((d) => (
               <div 
                 key={d.id} 
                 className="border border-border rounded-md p-3 hover:border-primary/40 cursor-pointer transition-colors"

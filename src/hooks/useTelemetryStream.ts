@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type TelemetryLog = {
   id: string;
@@ -55,8 +55,16 @@ interface Options {
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 
 export function getTelemetryUrl() {
-  // wss://<ref>.supabase.co/functions/v1/telemetry-stream
   return SUPABASE_URL.replace(/^http/, "ws") + "/functions/v1/telemetry-stream";
+}
+
+export interface TelemetryStreamApi {
+  state: ConnState;
+  retryCount: number;
+  /** epoch ms when the next reconnect attempt will fire, or null if not scheduled */
+  nextRetryAt: number | null;
+  /** Force an immediate reconnect, cancelling any pending backoff. */
+  reconnect: () => void;
 }
 
 /**
@@ -64,63 +72,86 @@ export function getTelemetryUrl() {
  * Auto-reconnects with exponential backoff. Pauses delivery (not the socket)
  * when `paused` is true so charts can freeze without dropping the connection.
  */
-export function useTelemetryStream(opts: Options = {}) {
+export function useTelemetryStream(opts: Options = {}): TelemetryStreamApi {
   const { paused = false, onMessage } = opts;
   const [state, setState] = useState<ConnState>("connecting");
+  const [retryCount, setRetryCount] = useState(0);
+  const [nextRetryAt, setNextRetryAt] = useState<number | null>(null);
   const handlerRef = useRef(onMessage);
   const pausedRef = useRef(paused);
   handlerRef.current = onMessage;
   pausedRef.current = paused;
 
-  useEffect(() => {
-    let ws: WebSocket | null = null;
-    let retry = 0;
-    let cancelled = false;
-    let reconnectTimer: number | undefined;
+  const wsRef = useRef<WebSocket | null>(null);
+  const retryRef = useRef(0);
+  const cancelledRef = useRef(false);
+  const reconnectTimerRef = useRef<number | undefined>(undefined);
 
-    const connect = () => {
-      if (cancelled) return;
-      setState("connecting");
+  const connect = useCallback(() => {
+    if (cancelledRef.current) return;
+    setState("connecting");
+    setNextRetryAt(null);
+    try {
+      wsRef.current?.close();
+    } catch {/* ignore */}
+    let ws: WebSocket;
+    try {
+      ws = new WebSocket(getTelemetryUrl());
+    } catch {
+      setState("error");
+      scheduleReconnect();
+      return;
+    }
+    wsRef.current = ws;
+    ws.onopen = () => {
+      retryRef.current = 0;
+      setRetryCount(0);
+      setNextRetryAt(null);
+      setState("open");
+    };
+    ws.onmessage = (ev) => {
+      if (pausedRef.current) return;
       try {
-        ws = new WebSocket(getTelemetryUrl());
-      } catch (e) {
-        setState("error");
-        scheduleReconnect();
-        return;
-      }
-      ws.onopen = () => {
-        retry = 0;
-        setState("open");
-      };
-      ws.onmessage = (ev) => {
-        if (pausedRef.current) return;
-        try {
-          const msg = JSON.parse(ev.data) as TelemetryMessage;
-          handlerRef.current?.(msg);
-        } catch {
-          /* ignore malformed */
-        }
-      };
-      ws.onerror = () => setState("error");
-      ws.onclose = () => {
-        setState("closed");
-        scheduleReconnect();
-      };
+        const msg = JSON.parse(ev.data) as TelemetryMessage;
+        handlerRef.current?.(msg);
+      } catch {/* ignore malformed */}
     };
-
-    const scheduleReconnect = () => {
-      if (cancelled) return;
-      const delay = Math.min(15000, 800 * 2 ** retry++);
-      reconnectTimer = window.setTimeout(connect, delay);
-    };
-
-    connect();
-    return () => {
-      cancelled = true;
-      if (reconnectTimer) clearTimeout(reconnectTimer);
-      ws?.close();
+    ws.onerror = () => setState("error");
+    ws.onclose = () => {
+      setState("closed");
+      scheduleReconnect();
     };
   }, []);
 
-  return { state };
+  const scheduleReconnect = useCallback(() => {
+    if (cancelledRef.current) return;
+    const attempt = retryRef.current++;
+    setRetryCount(retryRef.current);
+    const delay = Math.min(15000, 800 * 2 ** attempt);
+    setNextRetryAt(Date.now() + delay);
+    reconnectTimerRef.current = window.setTimeout(connect, delay);
+  }, [connect]);
+
+  const reconnect = useCallback(() => {
+    if (reconnectTimerRef.current) {
+      clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = undefined;
+    }
+    retryRef.current = 0;
+    setRetryCount(0);
+    setNextRetryAt(null);
+    connect();
+  }, [connect]);
+
+  useEffect(() => {
+    cancelledRef.current = false;
+    connect();
+    return () => {
+      cancelledRef.current = true;
+      if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
+      try { wsRef.current?.close(); } catch {/* ignore */}
+    };
+  }, [connect]);
+
+  return { state, retryCount, nextRetryAt, reconnect };
 }

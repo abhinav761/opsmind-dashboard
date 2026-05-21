@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { useTelemetryStream, type TelemetryLog, type TelemetryDeploy } from "@/hooks/useTelemetryStream";
 import { AlertTriangle, Filter, GitCommit, Pause, Play, Search, ServerCrash } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ConnectionStatus } from "@/components/app/ConnectionStatus";
+import { MultiSelect, ALL_SERVICES, ALL_ENVS, type ServiceName, type EnvName } from "@/components/app/TargetSelector";
 
 type Entry =
   | ({ kind: "log" } & TelemetryLog)
@@ -19,14 +21,31 @@ export default function ActivityPage() {
   const [entries, setEntries] = useState<Entry[]>([]);
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const serviceParam = searchParams.get("service") || "all";
-  const [selectedService, setSelectedService] = useState<string>(serviceParam);
+  const serviceParam = searchParams.get("service");
+
+  const [selectedServices, setSelectedServices] = useState<ServiceName[]>(
+    serviceParam && serviceParam !== "all" ? [serviceParam as ServiceName] : [],
+  );
+  const [selectedEnvs, setSelectedEnvs] = useState<EnvName[]>([]);
 
   useEffect(() => {
-    setSelectedService(serviceParam);
+    if (serviceParam && serviceParam !== "all") {
+      setSelectedServices([serviceParam as ServiceName]);
+    }
   }, [serviceParam]);
 
-  const { state: wsState } = useTelemetryStream({
+  // Reflect single-service selection back into URL for shareable links
+  useEffect(() => {
+    if (selectedServices.length === 1) {
+      searchParams.set("service", selectedServices[0]);
+    } else {
+      searchParams.delete("service");
+    }
+    setSearchParams(searchParams, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedServices]);
+
+  const { state: wsState, nextRetryAt, retryCount, reconnect } = useTelemetryStream({
     paused,
     onMessage: (msg) => {
       if (msg.type === "log") {
@@ -37,8 +56,14 @@ export default function ActivityPage() {
     },
   });
 
+  const matchesService = (svc: string) =>
+    selectedServices.length === 0 || (selectedServices as string[]).includes(svc);
+  const matchesEnv = (env: string) =>
+    selectedEnvs.length === 0 || (selectedEnvs as string[]).includes(env);
+
   const filtered = useMemo(() => entries.filter((e) => {
-    if (selectedService !== "all" && e.service !== selectedService) return false;
+    if (!matchesService(e.service)) return false;
+    if (e.kind === "deploy" && !matchesEnv(e.env)) return false;
     if (filter === "error" && !(e.kind === "log" && e.level === "error")) return false;
     if (filter === "warn" && !(e.kind === "log" && e.level === "warn")) return false;
     if (filter === "deploy" && e.kind !== "deploy") return false;
@@ -47,7 +72,7 @@ export default function ActivityPage() {
       if (!hay.toLowerCase().includes(search.toLowerCase())) return false;
     }
     return true;
-  }), [entries, filter, search, selectedService]);
+  }), [entries, filter, search, selectedServices, selectedEnvs]);
 
   return (
     <DashboardLayout
@@ -55,6 +80,29 @@ export default function ActivityPage() {
       subtitle="Realtime log + event timeline streamed over WebSocket"
       actions={
         <>
+          <MultiSelect<ServiceName>
+            label="Services"
+            icon="service"
+            allLabel="All services"
+            options={ALL_SERVICES}
+            values={selectedServices}
+            onChange={setSelectedServices}
+          />
+          <MultiSelect<EnvName>
+            label="Environments"
+            icon="env"
+            allLabel="All envs"
+            options={ALL_ENVS}
+            values={selectedEnvs}
+            onChange={setSelectedEnvs}
+          />
+          <ConnectionStatus
+            state={wsState}
+            nextRetryAt={nextRetryAt}
+            retryCount={retryCount}
+            onReconnect={reconnect}
+            paused={paused}
+          />
           <Button variant="outline" size="sm" onClick={() => setPaused(!paused)} className="h-8 text-xs">
             {paused ? <><Play className="w-3.5 h-3.5 mr-1.5" />Resume</> : <><Pause className="w-3.5 h-3.5 mr-1.5" />Pause</>}
           </Button>
@@ -67,32 +115,6 @@ export default function ActivityPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search events, services, messages..." className="pl-9 h-9 bg-muted/30 font-mono text-xs" />
         </div>
-
-        {/* Service Selector Dropdown */}
-        <select
-          value={selectedService}
-          onChange={(e) => {
-            const val = e.target.value;
-            setSelectedService(val);
-            if (val === "all") {
-              searchParams.delete("service");
-            } else {
-              searchParams.set("service", val);
-            }
-            setSearchParams(searchParams);
-          }}
-          className="h-9 px-3 py-1 rounded-md border border-border bg-background text-xs font-mono transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-        >
-          <option value="all">All applications</option>
-          <option value="api-core">api-core</option>
-          <option value="edge-gateway">edge-gateway</option>
-          <option value="auth-service">auth-service</option>
-          <option value="event-bus">event-bus</option>
-          <option value="metrics-ingest">metrics-ingest</option>
-          <option value="postgres-primary">postgres-primary</option>
-          <option value="redis-cluster">redis-cluster</option>
-          <option value="anomaly-detector">anomaly-detector</option>
-        </select>
 
         <div className="flex gap-1 p-1 rounded-md bg-muted/30 border border-border">
           {(["all", "error", "warn", "deploy"] as const).map((f) => (
@@ -111,6 +133,14 @@ export default function ActivityPage() {
             {filtered.length} events · ws <span className={cn(
               wsState === "open" ? "text-primary" : wsState === "connecting" ? "text-warning" : "text-destructive",
             )}>{wsState}</span>
+            {(selectedServices.length > 0 || selectedEnvs.length > 0) && (
+              <span className="ml-2 text-foreground/60">
+                · filtered to
+                {selectedServices.length > 0 && <span className="text-primary"> {selectedServices.length} svc</span>}
+                {selectedServices.length > 0 && selectedEnvs.length > 0 && " /"}
+                {selectedEnvs.length > 0 && <span className="text-primary"> {selectedEnvs.join(",")}</span>}
+              </span>
+            )}
           </div>
           <Badge variant="outline" className={cn("text-[10px] font-mono", !paused && wsState === "open" && "border-primary/40 text-primary")}>
             {!paused && wsState === "open" && <span className="pulse-dot w-1.5 h-1.5 rounded-full bg-primary text-primary mr-1.5 inline-block" />}
