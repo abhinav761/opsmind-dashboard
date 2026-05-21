@@ -8,7 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { services } from "@/lib/mock";
+import { useTelemetrySimulator } from "@/hooks/useTelemetrySimulator";
 import {
   CommandDialog,
   CommandInput,
@@ -44,7 +45,31 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
   const navigate = useNavigate();
   const [incidents, setIncidents] = useState<any[]>([]);
   const [open, setOpen] = useState(false);
-  const [headerService, setHeaderService] = useState("all");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const headerService = searchParams.get("service") || "all";
+
+  // Run telemetry simulator (automatically handles leader election across tabs)
+  useTelemetrySimulator();
+
+  const activeIncidentsList = incidents.filter((i) => i.status !== "resolved");
+  const hasSev1 = activeIncidentsList.some((i) => i.severity === "sev1");
+  const hasSev2 = activeIncidentsList.some((i) => i.severity === "sev2");
+  
+  let statusText = "all systems operational";
+  let statusDotColor = "bg-primary text-primary";
+  
+  if (activeIncidentsList.length > 0) {
+    if (hasSev1) {
+      statusText = "system status: critical";
+      statusDotColor = "bg-destructive text-destructive animate-pulse";
+    } else if (hasSev2) {
+      statusText = "system status: degraded";
+      statusDotColor = "bg-warning text-warning animate-pulse";
+    } else {
+      statusText = "system status: info";
+      statusDotColor = "bg-muted-foreground text-muted-foreground animate-pulse";
+    }
+  }
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -76,8 +101,34 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
         (payload) => {
           const newInc = payload.new as any;
           const oldInc = payload.old as any;
+
+          // Trigger live toast notifications for incident events
+          if (payload.eventType === "INSERT") {
+            toast.error(`[${newInc.severity.toUpperCase()}] New Incident: ${newInc.title}`, {
+              id: `incident-${newInc.id}-${newInc.status}`,
+              description: `Service: ${newInc.service}`,
+            });
+          } else if (payload.eventType === "UPDATE") {
+            if (newInc && oldInc && newInc.status !== oldInc.status) {
+              if (newInc.status === "resolved") {
+                toast.success(`Incident resolved: ${newInc.title}`, {
+                  id: `incident-${newInc.id}-${newInc.status}`,
+                  description: `Service: ${newInc.service}`,
+                });
+              } else if (newInc.status === "ack") {
+                toast.info(`Incident acknowledged: ${newInc.title}`, {
+                  id: `incident-${newInc.id}-${newInc.status}`,
+                  description: `Service: ${newInc.service}`,
+                });
+              }
+            }
+          }
           
           setIncidents((prev) => {
+            if (payload.eventType === "DELETE") {
+              const deletedInc = payload.old as any;
+              return prev.filter((i) => i.id !== deletedInc.id);
+            }
             const data = newInc || oldInc;
             if (!data) return prev;
             
@@ -114,8 +165,8 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
           <header className="h-14 border-b border-border flex items-center px-4 gap-3 sticky top-0 z-30 bg-background/80 backdrop-blur-xl">
             <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
             <div className="hidden md:flex items-center gap-2 ml-2 text-xs text-muted-foreground font-mono">
-              <span className="pulse-dot inline-block w-1.5 h-1.5 rounded-full bg-primary text-primary" />
-              <span>all systems operational</span>
+              <span className={cn("pulse-dot inline-block w-1.5 h-1.5 rounded-full", statusDotColor)} />
+              <span>{statusText}</span>
             </div>
             <div className="flex-grow max-w-lg mx-auto hidden lg:flex items-center gap-2">
               {/* Service/Application selector button */}
@@ -123,7 +174,12 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
                 value={headerService}
                 onChange={(e) => {
                   const s = e.target.value;
-                  setHeaderService(s);
+                  if (s === "all") {
+                    searchParams.delete("service");
+                  } else {
+                    searchParams.set("service", s);
+                  }
+                  setSearchParams(searchParams, { replace: true });
                   if (s !== "all") {
                     toast.info(`Filtering view to ${s}`);
                   }
@@ -222,7 +278,6 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
                                   .update({ status: nextStatus })
                                   .eq("id", inc.id);
                                 if (error) throw error;
-                                toast.success(`Incident ${nextStatus === "ack" ? "acknowledged" : "resolved"}`);
                               } catch (err: any) {
                                 toast.error(err.message || "Failed to update incident");
                               }
@@ -368,7 +423,6 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
                         .update({ status: nextStatus })
                         .eq("id", inc.id);
                       if (error) throw error;
-                      toast.success(`Incident ${nextStatus === "ack" ? "acknowledged" : "resolved"}`);
                       setOpen(false);
                     } catch (err: any) {
                       toast.error("Failed to update incident");
