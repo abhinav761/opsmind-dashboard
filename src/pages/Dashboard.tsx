@@ -514,7 +514,7 @@ export default function Dashboard() {
                 </tr>
               </thead>
               <tbody className="font-mono text-xs">
-                {services.map((s) => (
+                {visibleServices.map((s) => (
                   <tr key={s.id} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-2">
