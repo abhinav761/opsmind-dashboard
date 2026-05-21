@@ -91,9 +91,15 @@ export function useTelemetryStream(opts: Options = {}): TelemetryStreamApi {
     if (cancelledRef.current) return;
     setState("connecting");
     setNextRetryAt(null);
-    try {
-      wsRef.current?.close();
-    } catch {/* ignore */}
+    if (wsRef.current) {
+      wsRef.current.onopen = null;
+      wsRef.current.onmessage = null;
+      wsRef.current.onerror = null;
+      wsRef.current.onclose = null;
+      try {
+        wsRef.current.close();
+      } catch {/* ignore */}
+    }
     let ws: WebSocket;
     try {
       ws = new WebSocket(getTelemetryUrl());
@@ -149,7 +155,15 @@ export function useTelemetryStream(opts: Options = {}): TelemetryStreamApi {
     return () => {
       cancelledRef.current = true;
       if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
-      try { wsRef.current?.close(); } catch {/* ignore */}
+      if (wsRef.current) {
+        wsRef.current.onopen = null;
+        wsRef.current.onmessage = null;
+        wsRef.current.onerror = null;
+        wsRef.current.onclose = null;
+        try {
+          wsRef.current.close();
+        } catch {/* ignore */}
+      }
     };
   }, [connect]);
 

@@ -73,15 +73,18 @@ export function ConnectionStatus({
     : state === "connecting"
     ? "CONNECTING"
     : state === "error"
-    ? "ERROR"
-    : "OFFLINE";
+    ? `ERROR ${remainingSec > 0 ? `(${remainingSec}s)` : ""}`
+    : `OFFLINE ${remainingSec > 0 ? `(${remainingSec}s)` : ""}`;
 
   const showReconnect = !paused && state !== "open" && state !== "connecting";
-  const showCountdown = !paused && state !== "open" && nextRetryAt && remainingMs > 0;
 
   return (
-    <div className={cn("flex items-center gap-1.5", compact && "gap-1")}>
-      <Badge variant="outline" className={cn("font-mono text-[10px]", toneClass)}>
+    <div className={cn(
+      "flex items-center gap-1.5 shrink-0 select-none",
+      compact ? "w-[110px]" : "w-[145px]",
+      compact && "gap-1"
+    )}>
+      <Badge variant="outline" className={cn("font-mono text-[10px] shrink-0", toneClass)}>
         <span
           className={cn(
             "pulse-dot w-1.5 h-1.5 rounded-full mr-1.5",
@@ -92,28 +95,20 @@ export function ConnectionStatus({
         {text}
       </Badge>
 
-      {showCountdown && (
-        <span className="font-mono text-[10px] text-muted-foreground hidden sm:inline">
-          retry in {remainingSec}s
-          {retryCount > 1 && <span className="ml-1 opacity-60">· #{retryCount}</span>}
-        </span>
-      )}
-
       {(showReconnect || (state === "open" && !paused)) && (
         <Button
           variant="ghost"
-          size="sm"
+          size="icon"
           onClick={onReconnect}
           className={cn(
-            "h-7 px-2 font-mono text-[10px] gap-1",
+            "h-7 w-7 rounded-md shrink-0",
             showReconnect
               ? "text-destructive hover:text-destructive hover:bg-destructive/10"
               : "text-muted-foreground hover:text-foreground",
           )}
           title={showReconnect ? "Reconnect now" : "Force reconnect"}
         >
-          <RefreshCw className={cn("w-3 h-3")} />
-          {showReconnect ? "Reconnect" : ""}
+          <RefreshCw className="w-3.5 h-3.5" />
         </Button>
       )}
 
