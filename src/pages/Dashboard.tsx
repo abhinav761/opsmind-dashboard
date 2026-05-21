@@ -87,6 +87,15 @@ export default function Dashboard() {
   const [liveMetric, setLiveMetric] = useState<{ rps: number; latency: number; errorRate: number } | null>(null);
   const tickRef = useRef(0);
 
+  // Target selection — restricts which services/envs flow into charts & feeds
+  const [selectedServices, setSelectedServices] = useState<ServiceName[]>([]);
+  const [selectedEnvs, setSelectedEnvs] = useState<EnvName[]>([]);
+  const matchesService = (svc: string) =>
+    selectedServices.length === 0 || (selectedServices as string[]).includes(svc);
+  const matchesEnv = (env: string) =>
+    selectedEnvs.length === 0 || (selectedEnvs as string[]).includes(env);
+
+
   const [deployOpen, setDeployOpen] = useState(false);
   const [deployService, setDeployService] = useState("api-core");
   const [deployEnv, setDeployEnv] = useState<"prod" | "staging" | "dev">("prod");
