@@ -206,17 +206,52 @@ export default function Dashboard() {
       subtitle="Realtime health across your engineering fleet"
       actions={
         <>
-          <Badge variant="outline" className={cn(
-            "font-mono text-[10px]",
-            wsState === "open" ? "border-primary/40 text-primary bg-primary/5" :
-            wsState === "connecting" ? "border-warning/40 text-warning bg-warning/5" :
-            "border-destructive/40 text-destructive bg-destructive/5",
-          )}>
-            <span className={cn("pulse-dot w-1.5 h-1.5 rounded-full mr-1.5",
-              wsState === "open" ? "bg-primary text-primary" :
-              wsState === "connecting" ? "bg-warning text-warning" : "bg-destructive text-destructive")} />
-            {wsState === "open" ? "LIVE · WS" : wsState === "connecting" ? "CONNECTING" : "OFFLINE"}
-          </Badge>
+  const visibleIncidents = useMemo(
+    () => incidents.filter((i) => matchesService(i.service)),
+    [incidents, selectedServices],
+  );
+  const visibleDeploys = useMemo(
+    () => deploys.filter((d) => matchesService(d.service) && matchesEnv(d.env)),
+    [deploys, selectedServices, selectedEnvs],
+  );
+  const visibleLogs = useMemo(
+    () => logs.filter((l) => matchesService(l.service)),
+    [logs, selectedServices],
+  );
+  const visibleServices = useMemo(
+    () => services.filter((s) => matchesService(s.name)),
+    [selectedServices],
+  );
+
+  return (
+    <DashboardLayout
+      title="Operations Overview"
+      subtitle="Realtime health across your engineering fleet"
+      actions={
+        <>
+          <MultiSelect<ServiceName>
+            label="Services"
+            icon="service"
+            allLabel="All services"
+            options={ALL_SERVICES}
+            values={selectedServices}
+            onChange={setSelectedServices}
+          />
+          <MultiSelect<EnvName>
+            label="Environments"
+            icon="env"
+            allLabel="All envs"
+            options={ALL_ENVS}
+            values={selectedEnvs}
+            onChange={setSelectedEnvs}
+          />
+          <ConnectionStatus
+            state={wsState}
+            nextRetryAt={nextRetryAt}
+            retryCount={retryCount}
+            onReconnect={reconnect}
+          />
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" className="h-8 font-mono text-xs gap-1.5 min-w-[90px]">
