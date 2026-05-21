@@ -44,26 +44,35 @@ export default function Dashboard() {
 
   const requests = useMemo(() => {
     switch (timeRange) {
-      case "15m": return genSeries(15, 780, 150);
-      case "6h": return genSeries(60, 820, 250);
-      case "24h": return genSeries(24, 900, 300);
-      case "7d": return genSeries(7, 1200, 400);
+      case "15m": return genSeries(15, 780, 150, "15m");
+      case "6h": return genSeries(60, 820, 250, "6h");
+      case "24h": return genSeries(24, 900, 300, "24h");
+      case "7d": return genSeries(7, 1200, 400, "7d");
       case "1h":
       default:
-        return genSeries(40, 800, 200);
+        return genSeries(60, 800, 200, "1h");
     }
   }, [timeRange]);
 
+  const xAxisInterval = useMemo(() => {
+    if (timeRange === "15m") return 2;
+    if (timeRange === "1h") return 9;
+    if (timeRange === "6h") return 9;
+    if (timeRange === "24h") return 3;
+    if (timeRange === "7d") return 0;
+    return "preserveEnd";
+  }, [timeRange]);
+
   useEffect(() => {
-    let points = 40;
+    let points = 60;
     let baseVal = 78;
     if (timeRange === "15m") { points = 15; baseVal = 62; }
     else if (timeRange === "6h") { points = 60; baseVal = 85; }
     else if (timeRange === "24h") { points = 24; baseVal = 92; }
     else if (timeRange === "7d") { points = 7; baseVal = 110; }
     
-    setLatencyData(genSeries(points, baseVal, 28));
-    setResourcesData(genSeries(points, 50, 20).map((p) => ({ t: p.t, cpu: p.value, mem: 55, net: 25 })));
+    setLatencyData(genSeries(points, baseVal, 28, timeRange));
+    setResourcesData(genSeries(points, 50, 20, timeRange).map((p) => ({ t: p.t, cpu: p.value, mem: 55, net: 25 })));
   }, [timeRange]);
 
   useEffect(() => {
@@ -165,15 +174,34 @@ export default function Dashboard() {
 
   const { state: wsState, nextRetryAt, retryCount, reconnect } = useTelemetryStream({
     onMessage: (msg) => {
-      const tLabel = new Date(msg.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       if (msg.type === "metric") {
         const m = msg.payload;
         setLiveMetric({ rps: m.rps, latency: m.latency, errorRate: m.errorRate });
         tickRef.current++;
         if (tickRef.current % 1 === 0) {
-          const maxPoints = timeRange === "15m" ? 15 : timeRange === "6h" ? 60 : timeRange === "24h" ? 24 : timeRange === "7d" ? 7 : 40;
-          setLatencyData((p) => [...p, { t: tLabel, value: m.latency }].slice(-maxPoints));
-          setResourcesData((p) => [...p, { t: tLabel, cpu: m.cpu, mem: m.mem, net: m.net }].slice(-maxPoints));
+          const maxPoints = timeRange === "15m" ? 15 : timeRange === "6h" ? 60 : timeRange === "24h" ? 24 : timeRange === "7d" ? 7 : 60;
+          
+          const label = timeRange === "7d"
+            ? new Date(msg.at).toLocaleDateString([], { weekday: "short" })
+            : new Date(msg.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+          if (timeRange === "15m" || timeRange === "1h") {
+            setLatencyData((p) => [...p, { t: label, value: m.latency }].slice(-maxPoints));
+            setResourcesData((p) => [...p, { t: label, cpu: m.cpu, mem: m.mem, net: m.net }].slice(-maxPoints));
+          } else {
+            setLatencyData((p) => {
+              if (p.length === 0) return p;
+              const next = [...p];
+              next[next.length - 1] = { ...next[next.length - 1], value: m.latency };
+              return next;
+            });
+            setResourcesData((p) => {
+              if (p.length === 0) return p;
+              const next = [...p];
+              next[next.length - 1] = { ...next[next.length - 1], cpu: m.cpu, mem: m.mem, net: m.net };
+              return next;
+            });
+          }
         }
       } else if (msg.type === "log") {
         setLogs((p) => [msg.payload, ...p].slice(0, 24));
@@ -380,7 +408,7 @@ export default function Dashboard() {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-                <XAxis dataKey="t" stroke="hsl(var(--muted-foreground))" fontSize={10} tickLine={false} axisLine={false} />
+                <XAxis dataKey="t" stroke="hsl(var(--muted-foreground))" fontSize={10} tickLine={false} axisLine={false} interval={xAxisInterval} />
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={10} tickLine={false} axisLine={false} />
                 <Tooltip {...chartTooltip} />
                 <Area type="monotone" dataKey="value" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#rg)" />
@@ -437,7 +465,7 @@ export default function Dashboard() {
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={latencyData} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-                <XAxis dataKey="t" stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} interval={6} />
+                <XAxis dataKey="t" stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} interval={xAxisInterval} />
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} />
                 <Tooltip {...chartTooltip} />
                 <Line type="monotone" dataKey="value" stroke="hsl(var(--accent))" strokeWidth={2} dot={false} />
@@ -460,7 +488,7 @@ export default function Dashboard() {
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={resourcesData} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-                <XAxis dataKey="t" stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} interval={4} />
+                <XAxis dataKey="t" stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} interval={xAxisInterval} />
                 <YAxis stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} />
                 <Tooltip {...chartTooltip} />
                 <Area type="monotone" dataKey="cpu" stackId="1" stroke="hsl(var(--primary))" fill="hsl(var(--primary) / 0.2)" strokeWidth={1.5} />

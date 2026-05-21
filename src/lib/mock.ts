@@ -24,6 +24,23 @@ export interface Project {
   services: number;
   deploysWeek: number;
   health: number; // 0-100
+  status: "healthy" | "degraded" | "incident" | "scaling" | "maintenance";
+  owner: string;
+  region: string;
+  cloud: "AWS" | "GCP" | "Azure";
+  uptime: number;
+  infra: string[];
+  latestActivity: {
+    description: string;
+    time: string;
+    status: "success" | "failed" | "warning";
+  };
+  sparklines: {
+    latency: number[];
+    deploys: number[];
+    traffic: number[];
+    errorRate: number[];
+  };
 }
 
 export interface DeployEvent {
@@ -66,11 +83,143 @@ export const services: Service[] = [
 ];
 
 export const projects: Project[] = [
-  { id: "p1", name: "OpsMind Core", slug: "opsmind-core", description: "Main observability platform", env: ["prod", "staging", "dev"], services: 8, deploysWeek: 24, health: 96 },
-  { id: "p2", name: "Edge Network", slug: "edge", description: "Global edge routing & caching", env: ["prod", "staging"], services: 4, deploysWeek: 11, health: 99 },
-  { id: "p3", name: "Insights Pipeline", slug: "insights", description: "Streaming analytics & anomaly detection", env: ["prod", "dev"], services: 6, deploysWeek: 18, health: 82 },
-  { id: "p4", name: "Web App", slug: "web", description: "Customer-facing dashboard", env: ["prod", "staging", "dev"], services: 3, deploysWeek: 32, health: 94 },
+  {
+    id: "p1",
+    name: "OpsMind Core",
+    slug: "opsmind-core",
+    description: "Main observability platform and core ingestion APIs",
+    env: ["prod", "staging", "dev"],
+    services: 8,
+    deploysWeek: 24,
+    health: 96,
+    status: "healthy",
+    owner: "Platform Eng",
+    region: "us-east-1",
+    cloud: "AWS",
+    uptime: 99.98,
+    infra: ["Docker", "Kubernetes", "Redis", "Postgres", "Kafka"],
+    latestActivity: {
+      description: "deploy succeeded",
+      time: "12m ago",
+      status: "success"
+    },
+    sparklines: {
+      latency: [45, 48, 42, 58, 52, 49, 44, 46, 50, 48, 43],
+      deploys: [2, 4, 3, 5, 2, 6, 4, 3, 5, 4, 3],
+      traffic: [820, 850, 890, 840, 860, 910, 880, 870, 930, 900, 920],
+      errorRate: [0.05, 0.04, 0.08, 0.12, 0.07, 0.05, 0.04, 0.06, 0.09, 0.08, 0.05]
+    }
+  },
+  {
+    id: "p2",
+    name: "Edge Network",
+    slug: "edge",
+    description: "Global edge routing, caching, and smart CDN routing layer",
+    env: ["prod", "staging"],
+    services: 4,
+    deploysWeek: 11,
+    health: 99,
+    status: "scaling",
+    owner: "Edge Ops",
+    region: "global",
+    cloud: "GCP",
+    uptime: 99.99,
+    infra: ["Go", "Rust", "Envoy", "Docker", "Cloudflare"],
+    latestActivity: {
+      description: "auto-scaled +4 edge nodes",
+      time: "2m ago",
+      status: "success"
+    },
+    sparklines: {
+      latency: [12, 14, 11, 15, 13, 12, 14, 18, 15, 12, 13],
+      deploys: [1, 0, 2, 1, 1, 3, 0, 1, 2, 1, 2],
+      traffic: [1420, 1480, 1530, 1610, 1590, 1680, 1720, 1690, 1780, 1820, 1890],
+      errorRate: [0.01, 0.01, 0.02, 0.03, 0.02, 0.01, 0.01, 0.05, 0.02, 0.01, 0.01]
+    }
+  },
+  {
+    id: "p3",
+    name: "Insights Pipeline",
+    slug: "insights",
+    description: "Streaming real-time analytics, ML ingestion, and anomaly detection",
+    env: ["prod", "dev"],
+    services: 6,
+    deploysWeek: 18,
+    health: 82,
+    status: "degraded",
+    owner: "Data Platform",
+    region: "eu-west-1",
+    cloud: "AWS",
+    uptime: 99.62,
+    infra: ["Python", "Kafka", "Spark", "Kubernetes", "Clickhouse"],
+    latestActivity: {
+      description: "Kafka partition lag warning",
+      time: "18m ago",
+      status: "warning"
+    },
+    sparklines: {
+      latency: [112, 120, 138, 145, 156, 178, 162, 155, 142, 138, 132],
+      deploys: [0, 1, 1, 2, 0, 1, 1, 0, 2, 1, 1],
+      traffic: [480, 520, 560, 540, 580, 610, 590, 630, 650, 620, 640],
+      errorRate: [0.4, 0.6, 1.2, 1.8, 2.5, 2.1, 1.9, 1.5, 1.2, 0.9, 0.8]
+    }
+  },
+  {
+    id: "p4",
+    name: "Web App",
+    slug: "web",
+    description: "Customer-facing portal dashboard and administration console",
+    env: ["prod", "staging", "dev"],
+    services: 3,
+    deploysWeek: 32,
+    health: 94,
+    status: "incident",
+    owner: "Frontend Team",
+    region: "us-west-2",
+    cloud: "Azure",
+    uptime: 99.94,
+    infra: ["React", "Vite", "Node", "Docker", "Redis"],
+    latestActivity: {
+      description: "Stripe webhook failure (500)",
+      time: "8m ago",
+      status: "failed"
+    },
+    sparklines: {
+      latency: [85, 92, 110, 105, 96, 90, 88, 120, 145, 112, 98],
+      deploys: [3, 5, 2, 4, 6, 3, 5, 2, 4, 3, 5],
+      traffic: [620, 640, 680, 660, 690, 710, 680, 730, 750, 720, 740],
+      errorRate: [0.1, 0.2, 0.1, 0.3, 0.2, 0.1, 0.4, 1.5, 3.8, 2.2, 0.8]
+    }
+  }
 ];
+
+export function getStoredProjects(): Project[] {
+  if (typeof window === "undefined") return projects;
+  const stored = localStorage.getItem("opsmind_projects");
+  if (!stored) {
+    localStorage.setItem("opsmind_projects", JSON.stringify(projects));
+    return projects;
+  }
+  try {
+    return JSON.parse(stored);
+  } catch (e) {
+    return projects;
+  }
+}
+
+export function saveStoredProjects(list: Project[]) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem("opsmind_projects", JSON.stringify(list));
+}
+
+export function saveSingleProject(project: Project) {
+  const list = getStoredProjects();
+  const index = list.findIndex(p => p.id === project.id || p.slug === project.slug);
+  if (index > -1) {
+    list[index] = project;
+    saveStoredProjects(list);
+  }
+}
 
 const authors = ["a.lin", "kshah", "rmorales", "jdoe", "bot/ci"];
 const sampleMessages = [
@@ -120,12 +269,39 @@ export const incidents: Incident[] = [
 ];
 
 // Time-series generators for charts
-export function genSeries(points = 30, base = 50, jitter = 20) {
+export function genSeries(
+  points = 30,
+  base = 50,
+  jitter = 20,
+  timeRange: "15m" | "1h" | "6h" | "24h" | "7d" = "1h"
+) {
   const now = Date.now();
-  return Array.from({ length: points }).map((_, i) => ({
-    t: new Date(now - (points - i) * 60_000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-    value: Math.max(0, Math.round(base + Math.sin(i / 3) * jitter * 0.4 + (Math.random() - 0.5) * jitter)),
-  }));
+  let stepMs = 60_000; // default 1 min
+  let formatOptions: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" };
+
+  if (timeRange === "15m") {
+    stepMs = 60_000;
+  } else if (timeRange === "1h") {
+    stepMs = 60_000;
+  } else if (timeRange === "6h") {
+    stepMs = 6 * 60_000; // 6 mins
+  } else if (timeRange === "24h") {
+    stepMs = 60 * 60_000; // 1 hour
+  } else if (timeRange === "7d") {
+    stepMs = 24 * 60 * 60_000; // 1 day
+    formatOptions = { weekday: "short" };
+  }
+
+  return Array.from({ length: points }).map((_, i) => {
+    const d = new Date(now - (points - i) * stepMs);
+    const t = timeRange === "7d"
+      ? d.toLocaleDateString([], formatOptions)
+      : d.toLocaleTimeString([], formatOptions);
+    return {
+      t,
+      value: Math.max(0, Math.round(base + Math.sin(i / 3) * jitter * 0.4 + (Math.random() - 0.5) * jitter)),
+    };
+  });
 }
 
 export function genMultiSeries(points = 30) {

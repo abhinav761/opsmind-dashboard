@@ -290,7 +290,7 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
               <div className="px-6 lg:px-8 pt-8 pb-6 flex items-start justify-between gap-4 flex-wrap">
                 <div>
                   {title && <h1 className="font-display text-2xl lg:text-3xl font-bold">{title}</h1>}
-                  {subtitle && <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>}
+                  {subtitle && <p className="text-sm text-muted-foreground/90 mt-1">{subtitle}</p>}
                 </div>
                 {actions && <div className="flex items-center gap-2">{actions}</div>}
               </div>
