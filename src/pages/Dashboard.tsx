@@ -581,7 +581,7 @@ export default function Dashboard() {
             </Button>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {deploys.slice(0, 4).map((d) => (
+            {visibleDeploys.slice(0, 4).map((d) => (
               <div 
                 key={d.id} 
                 className="border border-border rounded-md p-3 hover:border-primary/40 cursor-pointer transition-colors"
