@@ -112,7 +112,7 @@ export function ConnectionStatus({
           )}
           title={showReconnect ? "Reconnect now" : "Force reconnect"}
         >
-          <RefreshCw className={cn("w-3 h-3", state === "connecting" && "animate-spin")} />
+          <RefreshCw className={cn("w-3 h-3")} />
           {showReconnect ? "Reconnect" : ""}
         </Button>
       )}
