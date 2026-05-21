@@ -498,7 +498,7 @@ export default function Dashboard() {
           <div className="p-5 pb-3 flex items-center justify-between">
             <div>
               <h3 className="font-display font-semibold">Services</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">{services.length} components · click to inspect</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{visibleServices.length} components · click to inspect</p>
             </div>
             <Button variant="ghost" size="sm" className="text-xs">View all</Button>
           </div>
