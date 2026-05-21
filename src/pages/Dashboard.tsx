@@ -393,10 +393,11 @@ export default function Dashboard() {
         <div className="card-surface rounded-lg p-5 col-span-12 lg:col-span-4">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-display font-semibold">Active incidents</h3>
-            <Badge variant="outline" className="text-xs">{incidents.filter(i => i.status !== "resolved").length} open</Badge>
+            <Badge variant="outline" className="text-xs">{visibleIncidents.filter(i => i.status !== "resolved").length} open</Badge>
           </div>
           <div className="space-y-3">
-            {incidents.map((inc) => (
+            {visibleIncidents.map((inc) => (
+
               <div 
                 key={inc.id} 
                 id={`incident-${inc.id}`}
