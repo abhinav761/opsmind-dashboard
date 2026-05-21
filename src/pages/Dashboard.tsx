@@ -546,7 +546,7 @@ export default function Dashboard() {
             </Badge>
           </div>
           <div className="flex-1 overflow-auto font-mono text-[11px] divide-y divide-border/40">
-            {logs.map((l) => (
+            {visibleLogs.map((l) => (
               <div key={l.id} className="px-5 py-2 hover:bg-muted/30 transition-colors flex items-start gap-3 animate-in-up">
                 <span className="text-muted-foreground/60 shrink-0">{new Date(l.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
                 <span className={cn("uppercase font-semibold w-10 shrink-0",
