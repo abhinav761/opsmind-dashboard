@@ -163,13 +163,12 @@ export default function Dashboard() {
     }
   };
 
-  const { state: wsState } = useTelemetryStream({
+  const { state: wsState, nextRetryAt, retryCount, reconnect } = useTelemetryStream({
     onMessage: (msg) => {
       const tLabel = new Date(msg.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       if (msg.type === "metric") {
         const m = msg.payload;
         setLiveMetric({ rps: m.rps, latency: m.latency, errorRate: m.errorRate });
-        // Throttle chart updates to ~every other tick to keep them readable
         tickRef.current++;
         if (tickRef.current % 1 === 0) {
           const maxPoints = timeRange === "15m" ? 15 : timeRange === "6h" ? 60 : timeRange === "24h" ? 24 : timeRange === "7d" ? 7 : 40;
@@ -194,6 +193,7 @@ export default function Dashboard() {
       }
     },
   });
+
 
   const errorBars = useMemo(() => Array.from({ length: 14 }).map((_, i) => ({
     d: `d${i + 1}`,
