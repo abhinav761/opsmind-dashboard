@@ -70,6 +70,51 @@ function getProjectServices(slug: string): ServiceInstance[] {
   }
 }
 
+function getLogTemplates(slug: string): string[] {
+  switch (slug) {
+    case "opsmind-core":
+      return [
+        "GET /api/v1/health - 200 OK (2.1ms)",
+        "POST /api/v1/metrics/push - 202 Accepted (4.3ms)",
+        "Postgres primary: active connections 14/100",
+        "ingest-agent: parsed 450 metrics/sec",
+        "Garbage collection executed. Reclaimed memory: 54MB",
+        "ALERT: Network ingress spike noticed (+15% deviation)",
+        "GET /users/session - 200 OK (0.8ms)",
+      ];
+    case "edge":
+      return [
+        "cdn-router: Routing request from user-ip 192.168.1.1 to us-east-1",
+        "ssl-terminator: TLS handshake succeeded in 12ms",
+        "dns-balancer: health-check for backend success",
+        "cdn-router: GET /static/bundle.js - 304 Not Modified",
+        "ssl-terminator: SSL certificate checked - valid for 84 days",
+      ];
+    case "insights":
+      return [
+        "stream-processor: processing window aggregated (240 events)",
+        "kafka-broker: Partition offset commit acknowledged on group 'insights-ingest'",
+        "clickhouse-store: query executed on 'telemetry' - returned 12 rows (4.2ms)",
+        "ALERT: stream-processor partition lag warning (+150 events)",
+        "stream-processor: memory utilization warning (84% allocated)",
+      ];
+    case "web":
+      return [
+        "frontend-web: GET /dashboard - 200 OK",
+        "auth-handler: verified JWT session for user user_0182",
+        "session-cache: redis cache hit for user_0182",
+        "ALERT: auth-handler: Stripe webhook failure (500 Internal Server Error)",
+        "auth-handler: retrying Stripe webhook connection...",
+      ];
+    default:
+      return [
+        "web-server: GET / - 200 OK (1.5ms)",
+        "db-replica: replication lag 0.1s",
+        "web-server: health check OK",
+      ];
+  }
+}
+
 function TerminalLogs({ projectSlug }: { projectSlug: string }) {
   const [logs, setLogs] = useState<string[]>([]);
   
@@ -82,16 +127,7 @@ function TerminalLogs({ projectSlug }: { projectSlug: string }) {
     ];
     setLogs(initialLogs);
 
-    const logTemplates = [
-      "GET /api/v1/health - 200 OK (2.1ms)",
-      "POST /api/v1/metrics/push - 202 Accepted (4.3ms)",
-      "Redis Cache hit for endpoint config",
-      "Garbage collection executed. Reclaimed memory: 54MB",
-      "Kafka consumer group heartbeats acknowledged",
-      "CRON: Aggregated 5m analytics rollup completed",
-      "ALERT: Network ingress spike noticed (+15% deviation)",
-      "GET /users/session - 200 OK (0.8ms)",
-    ];
+    const logTemplates = getLogTemplates(projectSlug);
 
     const timer = setInterval(() => {
       const now = new Date();
@@ -116,8 +152,8 @@ function TerminalLogs({ projectSlug }: { projectSlug: string }) {
         {logs.map((log, i) => {
           let color = "text-zinc-300";
           if (log.includes("200 OK") || log.includes("Accepted")) color = "text-emerald-400";
-          if (log.includes("ALERT") || log.includes("deviation")) color = "text-amber-400";
-          if (log.includes("CRITICAL") || log.includes("Error") || log.includes("500")) color = "text-red-400";
+          if (log.includes("ALERT") || log.includes("deviation") || log.includes("warning") || log.includes("lag")) color = "text-amber-400";
+          if (log.includes("CRITICAL") || log.includes("Error") || log.includes("500") || log.includes("failure")) color = "text-red-400";
           
           return (
             <div key={i} className={cn("py-0.5", color)}>
@@ -181,13 +217,81 @@ export default function ProjectDetails() {
 
   // Generated telemetry history for details chart
   const detailsChartData = useMemo(() => {
-    return Array.from({ length: 15 }).map((_, i) => ({
-      name: `${i * 2}m ago`,
-      cpu: Math.round(25 + Math.sin(i / 2) * 15 + Math.random() * 10),
-      memory: Math.round(62 + Math.cos(i / 3) * 5 + Math.random() * 3),
-      ingress: Math.round(150 + Math.sin(i / 1.5) * 40 + Math.random() * 20),
-    }));
-  }, []);
+    if (!project) return [];
+    
+    // Create seed/factors from project metrics to make the chart data unique
+    const healthFactor = (100 - project.health) / 100;
+    const servicesCount = project.services;
+    
+    // Different base values depending on the project type/slug
+    let baseCpu = 20 + healthFactor * 50 + servicesCount * 2;
+    let baseMemory = 50 + servicesCount * 5;
+    let baseIngress = 120;
+    
+    if (project.slug === "edge") {
+      baseCpu = 15 + healthFactor * 30;
+      baseMemory = 30 + servicesCount * 3;
+      baseIngress = 1200;
+    } else if (project.slug === "insights") {
+      baseCpu = 45 + healthFactor * 80;
+      baseMemory = 65 + servicesCount * 8;
+      baseIngress = 450;
+    } else if (project.slug === "web") {
+      baseCpu = 25 + healthFactor * 60;
+      baseMemory = 40 + servicesCount * 4;
+      baseIngress = 200;
+    } else if (project.slug === "opsmind-core") {
+      baseCpu = 35 + healthFactor * 40;
+      baseMemory = 55 + servicesCount * 6;
+      baseIngress = 600;
+    }
+
+    return Array.from({ length: 15 }).map((_, i) => {
+      const sinVal = Math.sin(i / 2 + servicesCount);
+      const cosVal = Math.cos(i / 3 - healthFactor);
+      
+      return {
+        name: `${(14 - i) * 2}m ago`,
+        cpu: Math.round(baseCpu + sinVal * 12 + Math.random() * 6),
+        memory: Math.round(baseMemory + cosVal * 4 + Math.random() * 2),
+        ingress: Math.round(baseIngress + sinVal * (baseIngress * 0.1) + Math.random() * (baseIngress * 0.05)),
+      };
+    });
+  }, [project?.id, project?.slug]);
+
+  // Generated deployment history specific to this project's services
+  const recentDeploys = useMemo(() => {
+    if (!project) return [];
+    const servicesList = getProjectServices(project.slug);
+    const seed = project.slug.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    
+    return [
+      {
+        id: `build-${seed}-1`,
+        buildNumber: seed + 4829,
+        service: servicesList[0]?.name || "service-a",
+        status: project.status === "incident" ? "failed" : "success",
+        message: project.status === "incident" ? "Stripe webhook failure" : "deploy succeeded",
+        time: "12m ago"
+      },
+      {
+        id: `build-${seed}-2`,
+        buildNumber: seed + 4828,
+        service: servicesList[1]?.name || servicesList[0]?.name || "service-b",
+        status: "success",
+        message: "deploy succeeded",
+        time: "4h ago"
+      },
+      {
+        id: `build-${seed}-3`,
+        buildNumber: seed + 4827,
+        service: servicesList[2]?.name || servicesList[0]?.name || "service-c",
+        status: "success",
+        message: "deploy succeeded",
+        time: "1d ago"
+      }
+    ];
+  }, [project]);
 
   const handleToggleMaintenance = () => {
     if (!project) return;
@@ -438,27 +542,20 @@ export default function ProjectDetails() {
                   Showing historical build run outcomes for the last 7 days.
                 </p>
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs pb-2 border-b border-border/20">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                      <span className="font-mono font-medium">Build #4829 - deploy succeeded</span>
+                  {recentDeploys.map((dep) => (
+                    <div key={dep.id} className="flex items-center justify-between text-xs pb-2 border-b border-border/20 last:border-b-0 last:pb-0">
+                      <div className="flex items-center gap-2">
+                        <span className={cn(
+                          "w-2 h-2 rounded-full",
+                          dep.status === "success" ? "bg-emerald-500" : "bg-red-500 animate-pulse"
+                        )} />
+                        <span className="font-mono font-medium">
+                          Build #{dep.buildNumber} - {dep.service} ({dep.message})
+                        </span>
+                      </div>
+                      <span className="text-muted-foreground font-mono">{dep.time}</span>
                     </div>
-                    <span className="text-muted-foreground font-mono">12m ago</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs pb-2 border-b border-border/20">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                      <span className="font-mono font-medium">Build #4828 - deploy succeeded</span>
-                    </div>
-                    <span className="text-muted-foreground font-mono">4h ago</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                      <span className="font-mono font-medium">Build #4827 - Stripe webhook failure</span>
-                    </div>
-                    <span className="text-muted-foreground font-mono">8h ago</span>
-                  </div>
+                  ))}
                 </div>
               </div>
               <Button size="sm" variant="outline" className="w-full mt-4" asChild>
