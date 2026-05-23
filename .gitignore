@@ -47,3 +47,7 @@ Thumbs.db
 .gemini/
 .supabase/
 supabase/.temp/
+
+# Local setup documentation with credentials
+setup.md
+
