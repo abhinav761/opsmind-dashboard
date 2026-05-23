@@ -1,0 +1,197 @@
+import { useMemo, useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
+import { DashboardLayout } from "@/components/app/DashboardLayout";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { useTelemetryStream, type TelemetryLog, type TelemetryDeploy } from "@/hooks/useTelemetryStream";
+import { AlertTriangle, Filter, GitCommit, Pause, Play, Search, ServerCrash } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { ConnectionStatus } from "@/components/app/ConnectionStatus";
+import { MultiSelect, ALL_SERVICES, ALL_ENVS, type ServiceName, type EnvName } from "@/components/app/TargetSelector";
+
+type Entry =
+  | ({ kind: "log" } & TelemetryLog)
+  | ({ kind: "deploy" } & TelemetryDeploy);
+
+export default function ActivityPage() {
+  const [paused, setPaused] = useState(false);
+  const [filter, setFilter] = useState<"all" | "error" | "deploy" | "warn">("all");
+  const [search, setSearch] = useState("");
+  const [entries, setEntries] = useState<Entry[]>([]);
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const serviceParam = searchParams.get("service");
+
+  const [selectedServices, setSelectedServices] = useState<ServiceName[]>(
+    serviceParam && serviceParam !== "all" ? [serviceParam as ServiceName] : [],
+  );
+  const [selectedEnvs, setSelectedEnvs] = useState<EnvName[]>([]);
+
+  useEffect(() => {
+    if (serviceParam && serviceParam !== "all") {
+      setSelectedServices([serviceParam as ServiceName]);
+    }
+  }, [serviceParam]);
+
+  // Reflect single-service selection back into URL for shareable links
+  useEffect(() => {
+    if (selectedServices.length === 1) {
+      searchParams.set("service", selectedServices[0]);
+    } else {
+      searchParams.delete("service");
+    }
+    setSearchParams(searchParams, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedServices]);
+
+  const { state: wsState, nextRetryAt, retryCount, reconnect } = useTelemetryStream({
+    paused,
+    onMessage: (msg) => {
+      if (msg.type === "log") {
+        setEntries((p) => [{ kind: "log" as const, ...msg.payload }, ...p].slice(0, 200));
+      } else if (msg.type === "deploy") {
+        setEntries((p) => [{ kind: "deploy" as const, ...msg.payload }, ...p].slice(0, 200));
+      }
+    },
+  });
+
+  const matchesService = (svc: string) =>
+    selectedServices.length === 0 || (selectedServices as string[]).includes(svc);
+  const matchesEnv = (env: string) =>
+    selectedEnvs.length === 0 || (selectedEnvs as string[]).includes(env);
+
+  const filtered = useMemo(() => entries.filter((e) => {
+    if (!matchesService(e.service)) return false;
+    if (e.kind === "deploy" && !matchesEnv(e.env)) return false;
+    if (filter === "error" && !(e.kind === "log" && e.level === "error")) return false;
+    if (filter === "warn" && !(e.kind === "log" && e.level === "warn")) return false;
+    if (filter === "deploy" && e.kind !== "deploy") return false;
+    if (search) {
+      const hay = e.kind === "log" ? `${e.service} ${e.message}` : `${e.service} ${e.sha} ${e.author}`;
+      if (!hay.toLowerCase().includes(search.toLowerCase())) return false;
+    }
+    return true;
+  }), [entries, filter, search, selectedServices, selectedEnvs]);
+
+  return (
+    <DashboardLayout
+      title="Activity"
+      subtitle="Realtime log + event timeline streamed over WebSocket"
+      actions={
+        <>
+          <MultiSelect<ServiceName>
+            label="Services"
+            icon="service"
+            allLabel="All services"
+            options={ALL_SERVICES}
+            values={selectedServices}
+            onChange={setSelectedServices}
+          />
+          <MultiSelect<EnvName>
+            label="Environments"
+            icon="env"
+            allLabel="All envs"
+            options={ALL_ENVS}
+            values={selectedEnvs}
+            onChange={setSelectedEnvs}
+          />
+          <ConnectionStatus
+            state={wsState}
+            nextRetryAt={nextRetryAt}
+            retryCount={retryCount}
+            onReconnect={reconnect}
+            paused={paused}
+          />
+          <Button variant="outline" size="sm" onClick={() => setPaused(!paused)} className="h-8 text-xs">
+            {paused ? <><Play className="w-3.5 h-3.5 mr-1.5" />Resume</> : <><Pause className="w-3.5 h-3.5 mr-1.5" />Pause</>}
+          </Button>
+          <Button variant="outline" size="sm" className="h-8 text-xs"><Filter className="w-3.5 h-3.5 mr-1.5" />Export</Button>
+        </>
+      }
+    >
+      <div className="card-surface rounded-lg p-4 mb-4 flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-[240px]">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search events, services, messages..." className="pl-9 h-9 bg-muted/30 font-mono text-xs" />
+        </div>
+
+        <div className="flex gap-1 p-1 rounded-md bg-muted/30 border border-border">
+          {(["all", "error", "warn", "deploy"] as const).map((f) => (
+            <button key={f} onClick={() => setFilter(f)}
+              className={cn("px-3 py-1 rounded text-xs font-mono uppercase transition-colors",
+                filter === f ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground")}>
+              {f}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="card-surface rounded-lg overflow-hidden">
+        <div className="border-b border-border px-5 py-3 flex items-center justify-between">
+          <div className="text-xs font-mono text-muted-foreground">
+            {filtered.length} events · ws <span className={cn(
+              wsState === "open" ? "text-primary" : wsState === "connecting" ? "text-warning" : "text-destructive",
+            )}>{wsState}</span>
+            {(selectedServices.length > 0 || selectedEnvs.length > 0) && (
+              <span className="ml-2 text-foreground/60">
+                · filtered to
+                {selectedServices.length > 0 && <span className="text-primary"> {selectedServices.length} svc</span>}
+                {selectedServices.length > 0 && selectedEnvs.length > 0 && " /"}
+                {selectedEnvs.length > 0 && <span className="text-primary"> {selectedEnvs.join(",")}</span>}
+              </span>
+            )}
+          </div>
+          <Badge variant="outline" className={cn("text-[10px] font-mono", !paused && wsState === "open" && "border-primary/40 text-primary")}>
+            {!paused && wsState === "open" && <span className="pulse-dot w-1.5 h-1.5 rounded-full bg-primary text-primary mr-1.5 inline-block" />}
+            {paused ? "PAUSED" : wsState === "open" ? "STREAMING" : wsState.toUpperCase()}
+          </Badge>
+        </div>
+        <div className="divide-y divide-border/40 max-h-[60vh] overflow-auto">
+          {filtered.length === 0 && (
+            <div className="px-5 py-10 text-center text-xs text-muted-foreground font-mono">
+              {wsState === "open" ? "waiting for events…" : "establishing websocket connection…"}
+            </div>
+          )}
+          {filtered.map((e) => (
+            <TimelineRow key={e.id} entry={e} />
+          ))}
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+}
+
+function TimelineRow({ entry }: { entry: Entry }) {
+  const time = new Date(entry.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  if (entry.kind === "deploy") {
+    return (
+      <div className="px-5 py-3 flex items-start gap-4 hover:bg-muted/20 font-mono text-xs animate-in-up">
+        <span className="text-muted-foreground/60 w-20 shrink-0">{time}</span>
+        <GitCommit className={cn("w-3.5 h-3.5 mt-0.5 shrink-0",
+          entry.status === "failed" ? "text-destructive" : entry.status === "running" ? "text-accent" : "text-primary")} />
+        <span className="w-12 shrink-0 uppercase text-[10px] font-semibold text-muted-foreground">DEPLOY</span>
+        <span className="text-foreground shrink-0">{entry.service}</span>
+        <span className="text-primary">{entry.sha}</span>
+        <span className="text-muted-foreground">by {entry.author}</span>
+        <span className="text-muted-foreground">→ {entry.env}</span>
+        <span className="ml-auto"><Badge variant={entry.status === "failed" ? "destructive" : entry.status === "running" ? "outline" : "secondary"} className="text-[9px] uppercase">{entry.status}</Badge></span>
+      </div>
+    );
+  }
+  return (
+    <div className="px-5 py-3 flex items-start gap-4 hover:bg-muted/20 font-mono text-xs animate-in-up">
+      <span className="text-muted-foreground/60 w-20 shrink-0">{time}</span>
+      {entry.level === "error" ? <ServerCrash className="w-3.5 h-3.5 mt-0.5 text-destructive shrink-0" />
+        : entry.level === "warn" ? <AlertTriangle className="w-3.5 h-3.5 mt-0.5 text-warning shrink-0" />
+        : <span className="w-3.5 h-3.5 mt-0.5 shrink-0" />}
+      <span className={cn("w-12 shrink-0 uppercase text-[10px] font-semibold",
+        entry.level === "error" && "text-destructive",
+        entry.level === "warn" && "text-warning",
+        entry.level === "info" && "text-info",
+        entry.level === "debug" && "text-muted-foreground")}>{entry.level}</span>
+      <span className="text-foreground shrink-0">{entry.service}</span>
+      <span className="text-muted-foreground truncate">{entry.message}</span>
+    </div>
+  );
+}
