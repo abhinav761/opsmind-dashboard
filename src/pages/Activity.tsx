@@ -1,11 +1,11 @@
 import { useMemo, useState, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useDashboardFilters } from "@/hooks/useDashboardFilters";
 import { DashboardLayout } from "@/components/app/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useTelemetryStream, type TelemetryLog, type TelemetryDeploy } from "@/hooks/useTelemetryStream";
-import { AlertTriangle, Filter, GitCommit, Pause, Play, Search, ServerCrash } from "lucide-react";
+import { Activity, AlertTriangle, Filter, GitCommit, Pause, Play, Search, ServerCrash } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ConnectionStatus } from "@/components/app/ConnectionStatus";
 import { MultiSelect, ALL_SERVICES, ALL_ENVS, type ServiceName, type EnvName } from "@/components/app/TargetSelector";
@@ -15,35 +15,18 @@ type Entry =
   | ({ kind: "deploy" } & TelemetryDeploy);
 
 export default function ActivityPage() {
-  const [paused, setPaused] = useState(false);
+  const {
+    selectedServices,
+    setSelectedServices,
+    selectedEnvs,
+    setSelectedEnvs,
+    paused,
+    setPaused,
+  } = useDashboardFilters();
+
   const [filter, setFilter] = useState<"all" | "error" | "deploy" | "warn">("all");
   const [search, setSearch] = useState("");
   const [entries, setEntries] = useState<Entry[]>([]);
-
-  const [searchParams, setSearchParams] = useSearchParams();
-  const serviceParam = searchParams.get("service");
-
-  const [selectedServices, setSelectedServices] = useState<ServiceName[]>(
-    serviceParam && serviceParam !== "all" ? [serviceParam as ServiceName] : [],
-  );
-  const [selectedEnvs, setSelectedEnvs] = useState<EnvName[]>([]);
-
-  useEffect(() => {
-    if (serviceParam && serviceParam !== "all") {
-      setSelectedServices([serviceParam as ServiceName]);
-    }
-  }, [serviceParam]);
-
-  // Reflect single-service selection back into URL for shareable links
-  useEffect(() => {
-    if (selectedServices.length === 1) {
-      searchParams.set("service", selectedServices[0]);
-    } else {
-      searchParams.delete("service");
-    }
-    setSearchParams(searchParams, { replace: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedServices]);
 
   const { state: wsState, nextRetryAt, retryCount, reconnect } = useTelemetryStream({
     paused,
@@ -149,8 +132,40 @@ export default function ActivityPage() {
         </div>
         <div className="divide-y divide-border/40 max-h-[60vh] overflow-auto">
           {filtered.length === 0 && (
-            <div className="px-5 py-10 text-center text-xs text-muted-foreground font-mono">
-              {wsState === "open" ? "waiting for events…" : "establishing websocket connection…"}
+            <div className="px-5 py-12 flex flex-col items-center justify-center text-center">
+              {entries.length === 0 ? (
+                <>
+                  <Activity className="w-8 h-8 text-muted-foreground/40 mb-2 animate-pulse" />
+                  <div className="text-xs text-muted-foreground font-mono">
+                    {wsState === "open" ? "waiting for events…" : "establishing websocket connection…"}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <Filter className="w-8 h-8 text-muted-foreground/40 mb-2" />
+                  <p className="text-xs font-mono font-medium text-foreground">All events filtered out</p>
+                  <p className="text-[11px] text-muted-foreground font-mono mt-1 max-w-md">
+                    There are {entries.length} total events in memory, but none match your current search query, service, environment, or event-type filters.
+                  </p>
+                  <div className="flex gap-2 mt-4">
+                    {(selectedServices.length > 0 || selectedEnvs.length > 0) && (
+                      <Button variant="outline" size="sm" className="h-7 text-[10px] font-mono" onClick={() => { setSelectedServices([]); setSelectedEnvs([]); }}>
+                        Clear Filters
+                      </Button>
+                    )}
+                    {search && (
+                      <Button variant="outline" size="sm" className="h-7 text-[10px] font-mono" onClick={() => setSearch("")}>
+                        Clear Search
+                      </Button>
+                    )}
+                    {filter !== "all" && (
+                      <Button variant="outline" size="sm" className="h-7 text-[10px] font-mono" onClick={() => setFilter("all")}>
+                        Show All Levels
+                      </Button>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           )}
           {filtered.map((e) => (

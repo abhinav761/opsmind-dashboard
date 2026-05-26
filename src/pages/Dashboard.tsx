@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { DashboardLayout } from "@/components/app/DashboardLayout";
 import { MetricCard } from "@/components/app/MetricCard";
-import { Activity, AlertTriangle, Clock, Cpu, GitCommit, Rocket, ShieldCheck, Zap } from "lucide-react";
+import { Activity, AlertTriangle, Clock, Cpu, GitCommit, Pause, Play, Rocket, ShieldCheck, Zap } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ConnectionStatus } from "@/components/app/ConnectionStatus";
 import { MultiSelect, ALL_SERVICES, ALL_ENVS, type ServiceName, type EnvName } from "@/components/app/TargetSelector";
+import { useDashboardFilters } from "@/hooks/useDashboardFilters";
 
 
 const chartTooltip = {
@@ -97,8 +98,15 @@ export default function Dashboard() {
   const tickRef = useRef(0);
 
   // Target selection — restricts which services/envs flow into charts & feeds
-  const [selectedServices, setSelectedServices] = useState<ServiceName[]>([]);
-  const [selectedEnvs, setSelectedEnvs] = useState<EnvName[]>([]);
+  const {
+    selectedServices,
+    setSelectedServices,
+    selectedEnvs,
+    setSelectedEnvs,
+    paused,
+    setPaused,
+  } = useDashboardFilters();
+
   const matchesService = (svc: string) =>
     selectedServices.length === 0 || (selectedServices as string[]).includes(svc);
   const matchesEnv = (env: string) =>
@@ -173,6 +181,7 @@ export default function Dashboard() {
   };
 
   const { state: wsState, nextRetryAt, retryCount, reconnect } = useTelemetryStream({
+    paused,
     onMessage: (msg) => {
       if (msg.type === "metric") {
         const m = msg.payload;
@@ -245,6 +254,11 @@ export default function Dashboard() {
     [selectedServices],
   );
 
+  const hasRequestVolumeTelemetry = matchesService("edge-gateway");
+  const hasLatencyTelemetry = matchesService("api-core");
+  const hasResourcesTelemetry = visibleServices.length > 0;
+  const hasErrorsTelemetry = visibleServices.length > 0;
+
   return (
     <DashboardLayout
       title="Operations Overview"
@@ -273,7 +287,11 @@ export default function Dashboard() {
             nextRetryAt={nextRetryAt}
             retryCount={retryCount}
             onReconnect={reconnect}
+            paused={paused}
           />
+          <Button variant="outline" size="sm" onClick={() => setPaused(!paused)} className="h-8 text-xs">
+            {paused ? <><Play className="w-3.5 h-3.5 mr-1.5" />Resume</> : <><Pause className="w-3.5 h-3.5 mr-1.5" />Pause</>}
+          </Button>
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -399,21 +417,34 @@ export default function Dashboard() {
             </div>
           </div>
           <div className="h-56">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={requests} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.4} />
-                    <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-                <XAxis dataKey="t" stroke="hsl(var(--muted-foreground))" fontSize={10} tickLine={false} axisLine={false} interval={xAxisInterval} />
-                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={10} tickLine={false} axisLine={false} />
-                <Tooltip {...chartTooltip} />
-                <Area type="monotone" dataKey="value" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#rg)" />
-              </AreaChart>
-            </ResponsiveContainer>
+            {hasRequestVolumeTelemetry ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={requests} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.4} />
+                      <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+                  <XAxis dataKey="t" stroke="hsl(var(--muted-foreground))" fontSize={10} tickLine={false} axisLine={false} interval={xAxisInterval} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={10} tickLine={false} axisLine={false} />
+                  <Tooltip {...chartTooltip} />
+                  <Area type="monotone" dataKey="value" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#rg)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="flex flex-col items-center justify-center h-full text-center p-6 border border-dashed border-border rounded-md bg-muted/10">
+                <Activity className="w-8 h-8 text-muted-foreground/60 mb-2" />
+                <p className="text-sm font-medium">No request volume telemetry</p>
+                <p className="text-xs text-muted-foreground mt-1 max-w-xs">
+                  "edge-gateway" is not in your selected services filter. Select "edge-gateway" or clear the filter to see request volume.
+                </p>
+                <Button variant="outline" size="sm" className="mt-3 h-8 text-xs font-mono" onClick={() => setSelectedServices([])}>
+                  Clear services filter
+                </Button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -424,31 +455,47 @@ export default function Dashboard() {
             <Badge variant="outline" className="text-xs">{visibleIncidents.filter(i => i.status !== "resolved").length} open</Badge>
           </div>
           <div className="space-y-3">
-            {visibleIncidents.map((inc) => (
-
-              <div 
-                key={inc.id} 
-                id={`incident-${inc.id}`}
-                className="border border-border rounded-md p-3 hover:bg-muted/30 transition-colors cursor-pointer transition-all duration-300"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <AlertTriangle className={cn("w-3 h-3 shrink-0",
-                        inc.severity === "sev1" ? "text-destructive" : inc.severity === "sev2" ? "text-warning" : "text-muted-foreground")} />
-                      <span className="text-[10px] font-mono uppercase text-muted-foreground">{inc.severity}</span>
+            {visibleIncidents.length > 0 ? (
+              visibleIncidents.map((inc) => (
+                <div 
+                  key={inc.id} 
+                  id={`incident-${inc.id}`}
+                  className="border border-border rounded-md p-3 hover:bg-muted/30 transition-colors cursor-pointer transition-all duration-300"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <AlertTriangle className={cn("w-3 h-3 shrink-0",
+                          inc.severity === "sev1" ? "text-destructive" : inc.severity === "sev2" ? "text-warning" : "text-muted-foreground")} />
+                        <span className="text-[10px] font-mono uppercase text-muted-foreground">{inc.severity}</span>
+                      </div>
+                      <p className="text-sm mt-1 truncate">{inc.title}</p>
+                      <div className="flex items-center gap-2 mt-1.5 text-[10px] text-muted-foreground font-mono">
+                        <span>{inc.service}</span>
+                        <span>·</span>
+                        <span>{Math.max(0, Math.round((Date.now() - new Date(inc.at).getTime()) / 60000))}m ago</span>
+                      </div>
                     </div>
-                    <p className="text-sm mt-1 truncate">{inc.title}</p>
-                    <div className="flex items-center gap-2 mt-1.5 text-[10px] text-muted-foreground font-mono">
-                      <span>{inc.service}</span>
-                      <span>·</span>
-                      <span>{Math.max(0, Math.round((Date.now() - new Date(inc.at).getTime()) / 60000))}m ago</span>
-                    </div>
+                    <Badge variant={inc.status === "open" ? "destructive" : inc.status === "ack" ? "outline" : "secondary"} className="text-[9px] uppercase">{inc.status}</Badge>
                   </div>
-                  <Badge variant={inc.status === "open" ? "destructive" : inc.status === "ack" ? "outline" : "secondary"} className="text-[9px] uppercase">{inc.status}</Badge>
                 </div>
+              ))
+            ) : (
+              <div className="flex flex-col items-center justify-center py-12 text-center border border-dashed border-border rounded-md bg-muted/5">
+                <AlertTriangle className="w-6 h-6 text-muted-foreground/50 mb-2" />
+                <p className="text-xs font-medium">No active incidents</p>
+                <p className="text-[10px] text-muted-foreground mt-1 max-w-[180px]">
+                  {incidents.length === 0 
+                    ? "Everything is running smoothly!"
+                    : "No incidents match your selected filters."}
+                </p>
+                {selectedServices.length > 0 && (
+                  <Button variant="outline" size="sm" className="mt-2.5 h-7 text-[9px] font-mono" onClick={() => setSelectedServices([])}>
+                    Clear filter
+                  </Button>
+                )}
               </div>
-            ))}
+            )}
           </div>
         </div>
 
@@ -462,15 +509,28 @@ export default function Dashboard() {
             <span className="font-mono text-xs text-primary">live</span>
           </div>
           <div className="h-40">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={latencyData} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-                <XAxis dataKey="t" stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} interval={xAxisInterval} />
-                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} />
-                <Tooltip {...chartTooltip} />
-                <Line type="monotone" dataKey="value" stroke="hsl(var(--accent))" strokeWidth={2} dot={false} />
-              </LineChart>
-            </ResponsiveContainer>
+            {hasLatencyTelemetry ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={latencyData} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+                  <XAxis dataKey="t" stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} interval={xAxisInterval} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} />
+                  <Tooltip {...chartTooltip} />
+                  <Line type="monotone" dataKey="value" stroke="hsl(var(--accent))" strokeWidth={2} dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="flex flex-col items-center justify-center h-full text-center p-4 border border-dashed border-border rounded-md bg-muted/10">
+                <Clock className="w-7 h-7 text-muted-foreground/60 mb-2" />
+                <p className="text-xs font-medium">No latency telemetry</p>
+                <p className="text-[11px] text-muted-foreground mt-1 max-w-[200px]">
+                  "api-core" is not in your selected services.
+                </p>
+                <Button variant="outline" size="sm" className="mt-2.5 h-7 text-[10px] font-mono" onClick={() => setSelectedServices([])}>
+                  Clear filter
+                </Button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -485,17 +545,30 @@ export default function Dashboard() {
             </div>
           </div>
           <div className="h-40">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={resourcesData} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-                <XAxis dataKey="t" stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} interval={xAxisInterval} />
-                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} />
-                <Tooltip {...chartTooltip} />
-                <Area type="monotone" dataKey="cpu" stackId="1" stroke="hsl(var(--primary))" fill="hsl(var(--primary) / 0.2)" strokeWidth={1.5} />
-                <Area type="monotone" dataKey="mem" stackId="1" stroke="hsl(var(--accent))" fill="hsl(var(--accent) / 0.2)" strokeWidth={1.5} />
-                <Area type="monotone" dataKey="net" stackId="1" stroke="hsl(var(--warning))" fill="hsl(var(--warning) / 0.2)" strokeWidth={1.5} />
-              </AreaChart>
-            </ResponsiveContainer>
+            {hasResourcesTelemetry ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={resourcesData} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+                  <XAxis dataKey="t" stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} interval={xAxisInterval} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} />
+                  <Tooltip {...chartTooltip} />
+                  <Area type="monotone" dataKey="cpu" stackId="1" stroke="hsl(var(--primary))" fill="hsl(var(--primary) / 0.2)" strokeWidth={1.5} />
+                  <Area type="monotone" dataKey="mem" stackId="1" stroke="hsl(var(--accent))" fill="hsl(var(--accent) / 0.2)" strokeWidth={1.5} />
+                  <Area type="monotone" dataKey="net" stackId="1" stroke="hsl(var(--warning))" fill="hsl(var(--warning) / 0.2)" strokeWidth={1.5} />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="flex flex-col items-center justify-center h-full text-center p-4 border border-dashed border-border rounded-md bg-muted/10">
+                <Cpu className="w-7 h-7 text-muted-foreground/60 mb-2" />
+                <p className="text-xs font-medium">No resource telemetry</p>
+                <p className="text-[11px] text-muted-foreground mt-1 max-w-[200px]">
+                  No active services match your current filters.
+                </p>
+                <Button variant="outline" size="sm" className="mt-2.5 h-7 text-[10px] font-mono" onClick={() => { setSelectedServices([]); setSelectedEnvs([]); }}>
+                  Reset filters
+                </Button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -509,15 +582,28 @@ export default function Dashboard() {
             <Zap className="w-4 h-4 text-muted-foreground" />
           </div>
           <div className="h-40">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={errorBars} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
-                <XAxis dataKey="d" stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} />
-                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} />
-                <Tooltip {...chartTooltip} />
-                <Bar dataKey="errors" fill="hsl(var(--destructive) / 0.7)" radius={[3, 3, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            {hasErrorsTelemetry ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={errorBars} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
+                  <XAxis dataKey="d" stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={9} tickLine={false} axisLine={false} />
+                  <Tooltip {...chartTooltip} />
+                  <Bar dataKey="errors" fill="hsl(var(--destructive) / 0.7)" radius={[3, 3, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="flex flex-col items-center justify-center h-full text-center p-4 border border-dashed border-border rounded-md bg-muted/10">
+                <Zap className="w-7 h-7 text-muted-foreground/60 mb-2" />
+                <p className="text-xs font-medium">No error telemetry</p>
+                <p className="text-[11px] text-muted-foreground mt-1 max-w-[200px]">
+                  No services match your active filters.
+                </p>
+                <Button variant="outline" size="sm" className="mt-2.5 h-7 text-[10px] font-mono" onClick={() => setSelectedServices([])}>
+                  Reset filters
+                </Button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -530,36 +616,49 @@ export default function Dashboard() {
             </div>
             <Button variant="ghost" size="sm" className="text-xs">View all</Button>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-[10px] uppercase tracking-wider text-muted-foreground border-y border-border">
-                <tr>
-                  <th className="text-left font-medium px-5 py-2">Service</th>
-                  <th className="text-left font-medium px-3 py-2">Status</th>
-                  <th className="text-right font-medium px-3 py-2">Uptime</th>
-                  <th className="text-right font-medium px-3 py-2">Latency</th>
-                  <th className="text-right font-medium px-5 py-2">Errors</th>
-                </tr>
-              </thead>
-              <tbody className="font-mono text-xs">
-                {visibleServices.map((s) => (
-                  <tr key={s.id} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
-                    <td className="px-5 py-3">
-                      <div className="flex items-center gap-2">
-                        <span className="text-foreground">{s.name}</span>
-                        <Badge variant="outline" className="text-[9px] uppercase">{s.kind}</Badge>
-                      </div>
-                      <div className="text-[10px] text-muted-foreground mt-0.5">{s.region}</div>
-                    </td>
-                    <td className="px-3 py-3"><StatusDot status={s.status} /></td>
-                    <td className="px-3 py-3 text-right">{s.uptime.toFixed(2)}%</td>
-                    <td className="px-3 py-3 text-right">{s.latency}ms</td>
-                    <td className={cn("px-5 py-3 text-right", s.errorRate > 1 && "text-destructive", s.errorRate > 0 && s.errorRate <= 1 && "text-warning")}>{s.errorRate.toFixed(2)}%</td>
+          {visibleServices.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="text-[10px] uppercase tracking-wider text-muted-foreground border-y border-border">
+                  <tr>
+                    <th className="text-left font-medium px-5 py-2">Service</th>
+                    <th className="text-left font-medium px-3 py-2">Status</th>
+                    <th className="text-right font-medium px-3 py-2">Uptime</th>
+                    <th className="text-right font-medium px-3 py-2">Latency</th>
+                    <th className="text-right font-medium px-5 py-2">Errors</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="font-mono text-xs">
+                  {visibleServices.map((s) => (
+                    <tr key={s.id} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
+                      <td className="px-5 py-3">
+                        <div className="flex items-center gap-2">
+                          <span className="text-foreground">{s.name}</span>
+                          <Badge variant="outline" className="text-[9px] uppercase">{s.kind}</Badge>
+                        </div>
+                        <div className="text-[10px] text-muted-foreground mt-0.5">{s.region}</div>
+                      </td>
+                      <td className="px-3 py-3"><StatusDot status={s.status} /></td>
+                      <td className="px-3 py-3 text-right">{s.uptime.toFixed(2)}%</td>
+                      <td className="px-3 py-3 text-right">{s.latency}ms</td>
+                      <td className={cn("px-5 py-3 text-right", s.errorRate > 1 && "text-destructive", s.errorRate > 0 && s.errorRate <= 1 && "text-warning")}>{s.errorRate.toFixed(2)}%</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-16 text-center border border-dashed border-border rounded-md bg-muted/5 m-4">
+              <Cpu className="w-8 h-8 text-muted-foreground/50 mb-2" />
+              <p className="text-xs font-medium">No matching services</p>
+              <p className="text-[10px] text-muted-foreground mt-1 max-w-[220px]">
+                No services match your service selection filters.
+              </p>
+              <Button variant="outline" size="sm" className="mt-3 h-8 text-[10px] font-mono" onClick={() => setSelectedServices([])}>
+                Reset services filter
+              </Button>
+            </div>
+          )}
         </div>
 
         {/* Live event feed */}
@@ -573,20 +672,37 @@ export default function Dashboard() {
               <span className="pulse-dot inline-block w-1.5 h-1.5 rounded-full bg-primary text-primary mr-1.5" /> streaming
             </Badge>
           </div>
-          <div className="flex-1 overflow-auto font-mono text-[11px] divide-y divide-border/40">
-            {visibleLogs.map((l) => (
-              <div key={l.id} className="px-5 py-2 hover:bg-muted/30 transition-colors flex items-start gap-3 animate-in-up">
-                <span className="text-muted-foreground/60 shrink-0">{new Date(l.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
-                <span className={cn("uppercase font-semibold w-10 shrink-0",
-                  l.level === "error" && "text-destructive",
-                  l.level === "warn" && "text-warning",
-                  l.level === "info" && "text-info",
-                  l.level === "debug" && "text-muted-foreground")}>{l.level}</span>
-                <span className="text-muted-foreground shrink-0">{l.service}</span>
-                <span className="text-foreground/90 truncate">{l.message}</span>
-              </div>
-            ))}
-          </div>
+          {visibleLogs.length > 0 ? (
+            <div className="flex-1 overflow-auto font-mono text-[11px] divide-y divide-border/40">
+              {visibleLogs.map((l) => (
+                <div key={l.id} className="px-5 py-2 hover:bg-muted/30 transition-colors flex items-start gap-3 animate-in-up">
+                  <span className="text-muted-foreground/60 shrink-0">{new Date(l.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span>
+                  <span className={cn("uppercase font-semibold w-10 shrink-0",
+                    l.level === "error" && "text-destructive",
+                    l.level === "warn" && "text-warning",
+                    l.level === "info" && "text-info",
+                    l.level === "debug" && "text-muted-foreground")}>{l.level}</span>
+                  <span className="text-muted-foreground shrink-0">{l.service}</span>
+                  <span className="text-foreground/90 truncate">{l.message}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="flex-1 flex flex-col items-center justify-center p-6 text-center border border-dashed border-border rounded-md bg-muted/5 m-4">
+              <Activity className="w-7 h-7 text-muted-foreground/50 mb-2" />
+              <p className="text-xs font-medium">No logs streamed</p>
+              <p className="text-[10px] text-muted-foreground mt-1 max-w-[220px]">
+                {logs.length === 0 
+                  ? "Waiting for WebSocket events..." 
+                  : "No logs match your selected service filter."}
+              </p>
+              {selectedServices.length > 0 && (
+                <Button variant="outline" size="sm" className="mt-3 h-7 text-[10px] font-mono" onClick={() => setSelectedServices([])}>
+                  Clear filter
+                </Button>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Recent deploys */}
@@ -608,35 +724,52 @@ export default function Dashboard() {
               View pipeline
             </Button>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {visibleDeploys.slice(0, 4).map((d) => (
-              <div 
-                key={d.id} 
-                className="border border-border rounded-md p-3 hover:border-primary/40 cursor-pointer transition-colors"
-                onClick={() => {
-                  setSelectedPipelineDeployId(d.id);
-                  setPipelineOpen(true);
-                }}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium">{d.service}</span>
-                  <Badge variant={d.status === "failed" ? "destructive" : d.status === "running" ? "outline" : "secondary"} className="text-[9px] uppercase">
-                    {d.status}
-                  </Badge>
+          {visibleDeploys.length > 0 ? (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {visibleDeploys.slice(0, 4).map((d) => (
+                <div 
+                  key={d.id} 
+                  className="border border-border rounded-md p-3 hover:border-primary/40 cursor-pointer transition-colors"
+                  onClick={() => {
+                    setSelectedPipelineDeployId(d.id);
+                    setPipelineOpen(true);
+                  }}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium">{d.service}</span>
+                    <Badge variant={d.status === "failed" ? "destructive" : d.status === "running" ? "outline" : "secondary"} className="text-[9px] uppercase">
+                      {d.status}
+                    </Badge>
+                  </div>
+                  <div className="mt-2 flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground">
+                    <code className="text-primary">{d.sha}</code>
+                    <span>·</span>
+                    <span>{d.env}</span>
+                    <span>·</span>
+                    <span>{d.author}</span>
+                  </div>
+                  <div className="mt-1 text-[10px] text-muted-foreground font-mono">
+                    {Math.max(0, Math.round((Date.now() - new Date(d.at).getTime()) / 60000))}m ago · {d.duration}s
+                  </div>
                 </div>
-                <div className="mt-2 flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground">
-                  <code className="text-primary">{d.sha}</code>
-                  <span>·</span>
-                  <span>{d.env}</span>
-                  <span>·</span>
-                  <span>{d.author}</span>
-                </div>
-                <div className="mt-1 text-[10px] text-muted-foreground font-mono">
-                  {Math.max(0, Math.round((Date.now() - new Date(d.at).getTime()) / 60000))}m ago · {d.duration}s
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-10 text-center border border-dashed border-border rounded-md bg-muted/5">
+              <GitCommit className="w-6 h-6 text-muted-foreground/50 mb-2" />
+              <p className="text-xs font-medium">No recent deployments</p>
+              <p className="text-[10px] text-muted-foreground mt-1 max-w-[240px]">
+                {deploys.length === 0
+                  ? "No deployments have been recorded yet."
+                  : "No deployments match your selected service/environment filters."}
+              </p>
+              {(selectedServices.length > 0 || selectedEnvs.length > 0) && (
+                <Button variant="outline" size="sm" className="mt-3 h-7 text-[9px] font-mono" onClick={() => { setSelectedServices([]); setSelectedEnvs([]); }}>
+                  Clear filters
+                </Button>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
