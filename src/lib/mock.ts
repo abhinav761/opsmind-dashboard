@@ -13,6 +13,7 @@ export interface Service {
   errorRate: number;  // %
   region: string;
   dependsOn?: string[];
+  envs?: ("prod" | "staging" | "dev")[];
 }
 
 export interface Project {
@@ -72,14 +73,14 @@ export interface Incident {
 }
 
 export const services: Service[] = [
-  { id: "gw", name: "edge-gateway", kind: "gateway", status: "healthy", uptime: 99.99, latency: 38, errorRate: 0.02, region: "us-east-1", dependsOn: ["api-core", "auth"] },
-  { id: "api-core", name: "api-core", kind: "api", status: "healthy", uptime: 99.97, latency: 84, errorRate: 0.11, region: "us-east-1", dependsOn: ["postgres", "redis", "events"] },
-  { id: "auth", name: "auth-service", kind: "api", status: "healthy", uptime: 99.98, latency: 52, errorRate: 0.04, region: "us-east-1", dependsOn: ["postgres"] },
-  { id: "events", name: "event-bus", kind: "queue", status: "degraded", uptime: 99.62, latency: 142, errorRate: 1.8, region: "us-east-1", dependsOn: ["redis"] },
-  { id: "ingest", name: "metrics-ingest", kind: "worker", status: "healthy", uptime: 99.91, latency: 96, errorRate: 0.21, region: "us-west-2", dependsOn: ["events", "postgres"] },
-  { id: "postgres", name: "postgres-primary", kind: "db", status: "healthy", uptime: 99.99, latency: 7, errorRate: 0, region: "us-east-1" },
-  { id: "redis", name: "redis-cluster", kind: "cache", status: "healthy", uptime: 99.95, latency: 2, errorRate: 0, region: "us-east-1" },
-  { id: "ml", name: "anomaly-detector", kind: "worker", status: "down", uptime: 96.4, latency: 0, errorRate: 100, region: "eu-west-1", dependsOn: ["events"] },
+  { id: "gw", name: "edge-gateway", kind: "gateway", status: "healthy", uptime: 99.99, latency: 38, errorRate: 0.02, region: "us-east-1", dependsOn: ["api-core", "auth"], envs: ["prod", "staging", "dev"] },
+  { id: "api-core", name: "api-core", kind: "api", status: "healthy", uptime: 99.97, latency: 84, errorRate: 0.11, region: "us-east-1", dependsOn: ["postgres", "redis", "events"], envs: ["prod", "staging", "dev"] },
+  { id: "auth", name: "auth-service", kind: "api", status: "healthy", uptime: 99.98, latency: 52, errorRate: 0.04, region: "us-east-1", dependsOn: ["postgres"], envs: ["prod", "staging", "dev"] },
+  { id: "events", name: "event-bus", kind: "queue", status: "degraded", uptime: 99.62, latency: 142, errorRate: 1.8, region: "us-east-1", dependsOn: ["redis"], envs: ["prod", "staging", "dev"] },
+  { id: "ingest", name: "metrics-ingest", kind: "worker", status: "healthy", uptime: 99.91, latency: 96, errorRate: 0.21, region: "us-west-2", dependsOn: ["events", "postgres"], envs: ["prod", "staging"] },
+  { id: "postgres", name: "postgres-primary", kind: "db", status: "healthy", uptime: 99.99, latency: 7, errorRate: 0, region: "us-east-1", envs: ["prod", "staging", "dev"] },
+  { id: "redis", name: "redis-cluster", kind: "cache", status: "healthy", uptime: 99.95, latency: 2, errorRate: 0, region: "us-east-1", envs: ["prod", "staging", "dev"] },
+  { id: "ml", name: "anomaly-detector", kind: "worker", status: "down", uptime: 96.4, latency: 0, errorRate: 100, region: "eu-west-1", dependsOn: ["events"], envs: ["prod"] },
 ];
 
 export const projects: Project[] = [

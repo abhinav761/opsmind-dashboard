@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from "react";
-import { useSearchParams } from "react-router-dom";
 import { DashboardLayout } from "@/components/app/DashboardLayout";
 import { services, type Service } from "@/lib/mock";
 import { Badge } from "@/components/ui/badge";
@@ -7,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { StatusDot } from "@/components/app/StatusDot";
 import { Boxes, Database, Globe, Layers, Server, Workflow, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useDashboardFilters } from "@/hooks/useDashboardFilters";
+import { MultiSelect, ALL_SERVICES, ALL_ENVS, type ServiceName, type EnvName } from "@/components/app/TargetSelector";
 
 // Default positioning for a clean topology
 const defaultPositions: Record<string, { x: number; y: number }> = {
@@ -34,24 +35,30 @@ export default function Architecture() {
   const [filterKind, setFilterKind] = useState<string>("all");
   const [filterRegion, setFilterRegion] = useState<string>("all");
   const [viewMode, setViewMode] = useState<"2D" | "3D">("2D");
-  const [searchParams] = useSearchParams();
-  const serviceFilter = searchParams.get("service") || "all";
+
+  const {
+    selectedServices,
+    setSelectedServices,
+    selectedEnvs,
+    setSelectedEnvs,
+  } = useDashboardFilters();
 
   const nodePositions = defaultPositions;
   const containerRef = useRef<HTMLDivElement>(null);
 
   const isMatch = (s: Service) => {
-    const matchHeader = serviceFilter === "all" || s.name === serviceFilter;
+    const matchService = selectedServices.length === 0 || selectedServices.includes(s.name as ServiceName);
+    const matchEnv = selectedEnvs.length === 0 || (s.envs && s.envs.some(e => selectedEnvs.includes(e as EnvName)));
     const matchKind = filterKind === "all" || s.kind === filterKind;
     const matchRegion = filterRegion === "all" || s.region === filterRegion;
-    return matchHeader && matchKind && matchRegion;
+    return matchService && matchEnv && matchKind && matchRegion;
   };
 
   useEffect(() => {
     if (selected && !isMatch(selected)) {
       setSelected(null);
     }
-  }, [filterKind, filterRegion, serviceFilter, selected]);
+  }, [filterKind, filterRegion, selectedServices, selectedEnvs, selected]);
 
   const links: [string, string][] = [];
   services.forEach(s => s.dependsOn?.forEach(d => {
@@ -74,8 +81,25 @@ export default function Architecture() {
       actions={
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
+            <MultiSelect<ServiceName>
+              label="Services"
+              icon="service"
+              allLabel="All services"
+              options={ALL_SERVICES}
+              values={selectedServices}
+              onChange={setSelectedServices}
+            />
+            <MultiSelect<EnvName>
+              label="Environments"
+              icon="env"
+              allLabel="All envs"
+              options={ALL_ENVS}
+              values={selectedEnvs}
+              onChange={setSelectedEnvs}
+            />
+
             {/* View Mode Toggle */}
-            <div className="flex items-center bg-muted/40 p-0.5 rounded-lg border border-border h-8 mr-1">
+            <div className="flex items-center bg-muted/40 p-0.5 rounded-lg border border-border h-8 mr-1 ml-1">
               <Button
                 variant="ghost"
                 size="sm"
@@ -225,7 +249,8 @@ export default function Architecture() {
               setSelected={setSelected}
               filterKind={filterKind}
               filterRegion={filterRegion}
-              serviceFilter={serviceFilter}
+              selectedServices={selectedServices}
+              selectedEnvs={selectedEnvs}
             />
           )}
         </div>
@@ -303,7 +328,8 @@ interface Topology3DProps {
   setSelected: (s: Service | null) => void;
   filterKind: string;
   filterRegion: string;
-  serviceFilter: string;
+  selectedServices: ServiceName[];
+  selectedEnvs: EnvName[];
 }
 
 function Topology3D({
@@ -313,7 +339,8 @@ function Topology3D({
   setSelected,
   filterKind,
   filterRegion,
-  serviceFilter,
+  selectedServices,
+  selectedEnvs,
 }: Topology3DProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const yawRef = useRef<number>(-0.6);
@@ -333,7 +360,8 @@ function Topology3D({
   const selectedRef = useRef(selected);
   const filterKindRef = useRef(filterKind);
   const filterRegionRef = useRef(filterRegion);
-  const serviceFilterRef = useRef(serviceFilter);
+  const selectedServicesRef = useRef(selectedServices);
+  const selectedEnvsRef = useRef(selectedEnvs);
 
   useEffect(() => {
     servicesRef.current = services;
@@ -341,8 +369,9 @@ function Topology3D({
     selectedRef.current = selected;
     filterKindRef.current = filterKind;
     filterRegionRef.current = filterRegion;
-    serviceFilterRef.current = serviceFilter;
-  }, [services, nodePositions, selected, filterKind, filterRegion, serviceFilter]);
+    selectedServicesRef.current = selectedServices;
+    selectedEnvsRef.current = selectedEnvs;
+  }, [services, nodePositions, selected, filterKind, filterRegion, selectedServices, selectedEnvs]);
 
   const project = (
     x3d: number,
@@ -524,13 +553,15 @@ function Topology3D({
       const currentSelected = selectedRef.current;
       const currentFilterKind = filterKindRef.current;
       const currentFilterRegion = filterRegionRef.current;
-      const currentServiceFilter = serviceFilterRef.current;
+      const currentSelectedServices = selectedServicesRef.current;
+      const currentSelectedEnvs = selectedEnvsRef.current;
 
       const currentIsMatch = (s: Service) => {
-        const matchHeader = currentServiceFilter === "all" || s.name === currentServiceFilter;
+        const matchService = currentSelectedServices.length === 0 || currentSelectedServices.includes(s.name as ServiceName);
+        const matchEnv = currentSelectedEnvs.length === 0 || (s.envs && s.envs.some(e => currentSelectedEnvs.includes(e as EnvName)));
         const matchKind = currentFilterKind === "all" || s.kind === currentFilterKind;
         const matchRegion = currentFilterRegion === "all" || s.region === currentFilterRegion;
-        return matchHeader && matchKind && matchRegion;
+        return matchService && matchEnv && matchKind && matchRegion;
       };
 
       // Project all nodes
