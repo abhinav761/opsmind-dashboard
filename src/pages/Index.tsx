@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/app/Logo";
 import { Area, AreaChart, ResponsiveContainer } from "recharts";
 import { genSeries } from "@/lib/mock";
+import { getTelemetryUrl } from "@/hooks/useTelemetryStream";
 
 const mini = genSeries(40, 60, 28);
 
@@ -222,7 +223,7 @@ export default function Index() {
               <div className="mt-8 space-y-4">
                 <div>
                   <h4 className="font-semibold text-sm text-foreground">WebSocket Endpoint</h4>
-                  <p className="text-xs text-muted-foreground mt-1 font-mono">wss://qvkhmmxgcnecchxktwsp.supabase.co/functions/v1/telemetry-stream</p>
+                  <p className="text-xs text-muted-foreground mt-1 font-mono">{getTelemetryUrl()}</p>
                 </div>
                 <div>
                   <h4 className="font-semibold text-sm text-foreground">Database Ingestion</h4>

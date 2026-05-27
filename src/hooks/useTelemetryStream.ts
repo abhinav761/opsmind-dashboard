@@ -52,7 +52,7 @@ interface Options {
   onMessage?: (msg: TelemetryMessage) => void;
 }
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
+const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string) || "https://qvkhmmxgcnecchxktwsp.supabase.co";
 
 export function getTelemetryUrl() {
   return SUPABASE_URL.replace(/^http/, "ws") + "/functions/v1/telemetry-stream";
