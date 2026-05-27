@@ -74,7 +74,7 @@ export interface TelemetryStreamApi {
  */
 export function useTelemetryStream(opts: Options = {}): TelemetryStreamApi {
   const { paused = false, onMessage } = opts;
-  const [state, setState] = useState<ConnState>("connecting");
+  const [state, setState] = useState<ConnState>(paused ? "closed" : "connecting");
   const [retryCount, setRetryCount] = useState(0);
   const [nextRetryAt, setNextRetryAt] = useState<number | null>(null);
   const handlerRef = useRef(onMessage);
@@ -88,7 +88,7 @@ export function useTelemetryStream(opts: Options = {}): TelemetryStreamApi {
   const reconnectTimerRef = useRef<number | undefined>(undefined);
 
   const connect = useCallback(() => {
-    if (cancelledRef.current) return;
+    if (cancelledRef.current || pausedRef.current) return;
     setState("connecting");
     setNextRetryAt(null);
     if (wsRef.current) {
@@ -130,7 +130,7 @@ export function useTelemetryStream(opts: Options = {}): TelemetryStreamApi {
   }, []);
 
   const scheduleReconnect = useCallback(() => {
-    if (cancelledRef.current) return;
+    if (cancelledRef.current || pausedRef.current) return;
     const attempt = retryRef.current++;
     setRetryCount(retryRef.current);
     const delay = Math.min(15000, 800 * 2 ** attempt);
@@ -151,7 +151,29 @@ export function useTelemetryStream(opts: Options = {}): TelemetryStreamApi {
 
   useEffect(() => {
     cancelledRef.current = false;
-    connect();
+    if (paused) {
+      setState("closed");
+      if (reconnectTimerRef.current) {
+        clearTimeout(reconnectTimerRef.current);
+        reconnectTimerRef.current = undefined;
+      }
+      setNextRetryAt(null);
+      if (wsRef.current) {
+        wsRef.current.onopen = null;
+        wsRef.current.onmessage = null;
+        wsRef.current.onerror = null;
+        wsRef.current.onclose = null;
+        try {
+          wsRef.current.close();
+        } catch {/* ignore */}
+        wsRef.current = null;
+      }
+    } else {
+      retryRef.current = 0;
+      setRetryCount(0);
+      setNextRetryAt(null);
+      connect();
+    }
     return () => {
       cancelledRef.current = true;
       if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
@@ -163,9 +185,10 @@ export function useTelemetryStream(opts: Options = {}): TelemetryStreamApi {
         try {
           wsRef.current.close();
         } catch {/* ignore */}
+        wsRef.current = null;
       }
     };
-  }, [connect]);
+  }, [paused, connect]);
 
   return { state, retryCount, nextRetryAt, reconnect };
 }

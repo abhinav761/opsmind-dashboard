@@ -668,8 +668,9 @@ export default function Dashboard() {
               <h3 className="font-display font-semibold">Live event stream</h3>
               <p className="text-xs text-muted-foreground mt-0.5 font-mono">ws · /events/firehose</p>
             </div>
-            <Badge variant="outline" className="border-primary/40 text-primary text-[10px] font-mono">
-              <span className="pulse-dot inline-block w-1.5 h-1.5 rounded-full bg-primary text-primary mr-1.5" /> streaming
+            <Badge variant="outline" className={cn("text-[10px] font-mono", !paused && wsState === "open" && "border-primary/40 text-primary")}>
+              {!paused && wsState === "open" && <span className="pulse-dot inline-block w-1.5 h-1.5 rounded-full bg-primary text-primary mr-1.5" />}
+              {paused ? "PAUSED" : wsState === "open" ? "STREAMING" : wsState.toUpperCase()}
             </Badge>
           </div>
           {visibleLogs.length > 0 ? (
