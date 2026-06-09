@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useTelemetryStream, type TelemetryLog, type TelemetryDeploy } from "@/hooks/useTelemetryStream";
-import { Activity, AlertTriangle, Filter, GitCommit, Pause, Play, Search, ServerCrash } from "lucide-react";
+import { Activity, AlertTriangle, Download, Filter, GitCommit, Pause, Play, Search, ServerCrash } from "lucide-react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { ConnectionStatus } from "@/components/app/ConnectionStatus";
 import { MultiSelect, ALL_SERVICES, ALL_ENVS, type ServiceName, type EnvName } from "@/components/app/TargetSelector";
@@ -57,6 +58,64 @@ export default function ActivityPage() {
     return true;
   }), [entries, filter, search, selectedServices, selectedEnvs]);
 
+  const handleExport = () => {
+    if (filtered.length === 0) {
+      toast.error("No events to export with current filters.");
+      return;
+    }
+
+    try {
+      const headers = ["Timestamp", "Type", "Level/Status", "Service", "Message/Details", "Environment", "Author"];
+      const rows = filtered.map((e) => {
+        const time = new Date(e.at).toISOString();
+        if (e.kind === "deploy") {
+          return [
+            time,
+            "DEPLOY",
+            e.status || "",
+            e.service || "",
+            `Commit ${e.sha || ""}`,
+            e.env || "",
+            e.author || "",
+          ];
+        } else {
+          return [
+            time,
+            "LOG",
+            e.level || "",
+            e.service || "",
+            e.message || "",
+            "",
+            "",
+          ];
+        }
+      });
+
+      const csvContent = [
+        headers.join(","),
+        ...rows.map((row) =>
+          row.map((val) => `"${String(val).replace(/"/g, '""')}"`).join(",")
+        ),
+      ].join("\n");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, "-");
+      link.setAttribute("download", `opsmind-activity-${timestamp}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      
+      toast.success(`Successfully exported ${filtered.length} events to CSV.`);
+    } catch (error) {
+      console.error("Export failed:", error);
+      toast.error("Failed to export activity logs.");
+    }
+  };
+
   return (
     <DashboardLayout
       title="Activity"
@@ -89,7 +148,10 @@ export default function ActivityPage() {
           <Button variant="outline" size="sm" onClick={() => setPaused(!paused)} className="h-8 text-xs">
             {paused ? <><Play className="w-3.5 h-3.5 mr-1.5" />Resume</> : <><Pause className="w-3.5 h-3.5 mr-1.5" />Pause</>}
           </Button>
-          <Button variant="outline" size="sm" className="h-8 text-xs"><Filter className="w-3.5 h-3.5 mr-1.5" />Export</Button>
+          <Button variant="outline" size="sm" onClick={handleExport} className="h-8 text-xs">
+            <Download className="w-3.5 h-3.5 mr-1.5" />
+            Export
+          </Button>
         </>
       }
     >

@@ -3,7 +3,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
 import { 
   Bell, Search, Command, LogOut, Settings as SettingsIcon, User as UserIcon,
-  LayoutDashboard, FolderKanban, Network, Activity, BarChart3, AlertTriangle
+  LayoutDashboard, FolderKanban, Network, Activity, BarChart3, AlertTriangle, Mail
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,6 +47,48 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
   const [open, setOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const headerService = searchParams.get("service") || "all";
+
+  // State to track if self-user invitation is pending
+  const [isPendingInvite, setIsPendingInvite] = useState(false);
+  const [memberProfile, setMemberProfile] = useState<any>(null);
+
+  useEffect(() => {
+    if (user?.email) {
+      try {
+        const saved = localStorage.getItem("om_settings_members");
+        if (saved) {
+          const list = JSON.parse(saved);
+          const current = list.find((m: any) => m.email.toLowerCase() === user.email.toLowerCase());
+          if (current) {
+            setMemberProfile(current);
+            setIsPendingInvite(current.status === "pending");
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  }, [user]);
+
+  const handleAcceptInviteSelf = () => {
+    if (!user?.email) return;
+    try {
+      const saved = localStorage.getItem("om_settings_members");
+      if (saved) {
+        const list = JSON.parse(saved);
+        const updated = list.map((m: any) =>
+          m.email.toLowerCase() === user.email.toLowerCase() ? { ...m, status: "active" as const } : m
+        );
+        localStorage.setItem("om_settings_members", JSON.stringify(updated));
+        setIsPendingInvite(false);
+        toast.success("Welcome! You have successfully accepted the invitation and joined the workspace.");
+        window.location.reload();
+      }
+    } catch (e) {
+      console.error(e);
+      toast.error("Failed to accept invitation");
+    }
+  };
 
   // Run telemetry simulator (automatically handles leader election across tabs)
   useTelemetrySimulator();
@@ -339,6 +381,25 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
               </DropdownMenuContent>
             </DropdownMenu>
           </header>
+          
+          {/* Pending self-acceptance invite banner */}
+          {isPendingInvite && memberProfile && (
+            <div className="bg-primary/20 border-b border-primary/30 py-2.5 px-6 flex items-center justify-between text-xs font-mono text-primary flex-wrap gap-2 animate-in-down relative z-25">
+              <div className="flex items-center gap-2">
+                <Mail className="w-4 h-4 text-primary animate-pulse" />
+                <span>
+                  You have a pending invitation to join this workspace as a <strong>{memberProfile.role}</strong>.
+                </span>
+              </div>
+              <Button
+                size="sm"
+                onClick={handleAcceptInviteSelf}
+                className="h-7 text-[10px] bg-primary text-primary-foreground font-semibold px-3.5 hover:bg-primary/95 shadow-glow"
+              >
+                Accept & Join Team
+              </Button>
+            </div>
+          )}
 
           <main className="flex-1 overflow-auto">
             {(title || actions) && (

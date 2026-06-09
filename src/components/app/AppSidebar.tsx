@@ -1,7 +1,7 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, FolderKanban, Network, Activity,
-  BarChart3, Settings, Zap, Sparkles,
+  BarChart3, Settings, Zap, Sparkles, UserCheck,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent,
@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Logo } from "./Logo";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/contexts/AuthContext";
 
 const nav = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
@@ -20,6 +21,7 @@ const nav = [
 ];
 
 const secondary = [
+  { title: "Leader Console", url: "/leader-console", icon: UserCheck },
   { title: "Settings", url: "/settings", icon: Settings },
 ];
 
@@ -28,6 +30,32 @@ export function AppSidebar() {
   const collapsed = state === "collapsed";
   const { pathname } = useLocation();
   const isActive = (p: string) => pathname === p || pathname.startsWith(p + "/");
+  const { user } = useAuth();
+
+  // Check if current user is an Owner or Admin
+  let isLeader = false;
+  try {
+    const saved = localStorage.getItem("om_settings_members");
+    if (saved && user?.email) {
+      const list = JSON.parse(saved);
+      const current = list.find((m: any) => m.email.toLowerCase() === user.email.toLowerCase());
+      if (current) {
+        isLeader = current.role === "Owner" || current.role === "Admin";
+      } else {
+        // Default to true for user sravanthi@opsmind.io or similar
+        isLeader = user.email.toLowerCase() === "sravanthi@opsmind.io";
+      }
+    } else {
+      isLeader = true;
+    }
+  } catch (e) {
+    isLeader = true;
+  }
+
+  const visibleSecondary = secondary.filter((item) => {
+    if (item.url === "/leader-console") return isLeader;
+    return true;
+  });
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
@@ -68,7 +96,7 @@ export function AppSidebar() {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {secondary.map((item) => (
+              {visibleSecondary.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild isActive={isActive(item.url)} tooltip={item.title}
                     className={cn("h-9", isActive(item.url) && "bg-sidebar-accent text-foreground")}>
