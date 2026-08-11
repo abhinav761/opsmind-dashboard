@@ -7,7 +7,13 @@ import { StatusDot } from "@/components/app/StatusDot";
 import { Boxes, Database, Globe, Layers, Server, Workflow, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useDashboardFilters } from "@/hooks/useDashboardFilters";
-import { MultiSelect, ALL_SERVICES, ALL_ENVS, type ServiceName, type EnvName } from "@/components/app/TargetSelector";
+import {
+  MultiSelect,
+  ALL_SERVICES,
+  ALL_ENVS,
+  type ServiceName,
+  type EnvName,
+} from "@/components/app/TargetSelector";
 
 // Default positioning for a clean topology
 const defaultPositions: Record<string, { x: number; y: number }> = {
@@ -36,19 +42,18 @@ export default function Architecture() {
   const [filterRegion, setFilterRegion] = useState<string>("all");
   const [viewMode, setViewMode] = useState<"2D" | "3D">("2D");
 
-  const {
-    selectedServices,
-    setSelectedServices,
-    selectedEnvs,
-    setSelectedEnvs,
-  } = useDashboardFilters();
+  const { selectedServices, setSelectedServices, selectedEnvs, setSelectedEnvs } =
+    useDashboardFilters();
 
   const nodePositions = defaultPositions;
   const containerRef = useRef<HTMLDivElement>(null);
 
   const isMatch = (s: Service) => {
-    const matchService = selectedServices.length === 0 || selectedServices.includes(s.name as ServiceName);
-    const matchEnv = selectedEnvs.length === 0 || (s.envs && s.envs.some(e => selectedEnvs.includes(e as EnvName)));
+    const matchService =
+      selectedServices.length === 0 || selectedServices.includes(s.name as ServiceName);
+    const matchEnv =
+      selectedEnvs.length === 0 ||
+      (s.envs && s.envs.some((e) => selectedEnvs.includes(e as EnvName)));
     const matchKind = filterKind === "all" || s.kind === filterKind;
     const matchRegion = filterRegion === "all" || s.region === filterRegion;
     return matchService && matchEnv && matchKind && matchRegion;
@@ -61,16 +66,20 @@ export default function Architecture() {
   }, [filterKind, filterRegion, selectedServices, selectedEnvs, selected]);
 
   const links: [string, string][] = [];
-  services.forEach(s => s.dependsOn?.forEach(d => {
-    const target = services.find(x => x.id === d || x.name.includes(d));
-    if (target) links.push([s.id, target.id]);
-  }));
+  services.forEach((s) =>
+    s.dependsOn?.forEach((d) => {
+      const target = services.find((x) => x.id === d || x.name.includes(d));
+      if (target) links.push([s.id, target.id]);
+    })
+  );
 
-  const pos = (id: string) => nodePositions[id] ?? nodePositions[services.find(s => s.id === id)?.name ?? ""] ?? { x: 50, y: 50 };
+  const pos = (id: string) =>
+    nodePositions[id] ??
+    nodePositions[services.find((s) => s.id === id)?.name ?? ""] ?? { x: 50, y: 50 };
 
   const linkMatches = (aId: string, bId: string) => {
-    const serviceA = services.find(s => s.id === aId);
-    const serviceB = services.find(s => s.id === bId);
+    const serviceA = services.find((s) => s.id === aId);
+    const serviceB = services.find((s) => s.id === bId);
     return serviceA && serviceB && isMatch(serviceA) && isMatch(serviceB);
   };
 
@@ -133,13 +142,27 @@ export default function Architecture() {
               onChange={(e) => setFilterKind(e.target.value)}
               className="h-8 px-2.5 rounded-md border border-border bg-muted/40 text-xs font-mono text-foreground transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
-              <option value="all" className="bg-background text-foreground">All Tiers</option>
-              <option value="gateway" className="bg-background text-foreground">Gateway</option>
-              <option value="api" className="bg-background text-foreground">API Services</option>
-              <option value="worker" className="bg-background text-foreground">Workers</option>
-              <option value="db" className="bg-background text-foreground">Databases</option>
-              <option value="cache" className="bg-background text-foreground">Cache</option>
-              <option value="queue" className="bg-background text-foreground">Queues</option>
+              <option value="all" className="bg-background text-foreground">
+                All Tiers
+              </option>
+              <option value="gateway" className="bg-background text-foreground">
+                Gateway
+              </option>
+              <option value="api" className="bg-background text-foreground">
+                API Services
+              </option>
+              <option value="worker" className="bg-background text-foreground">
+                Workers
+              </option>
+              <option value="db" className="bg-background text-foreground">
+                Databases
+              </option>
+              <option value="cache" className="bg-background text-foreground">
+                Cache
+              </option>
+              <option value="queue" className="bg-background text-foreground">
+                Queues
+              </option>
             </select>
 
             <select
@@ -147,10 +170,18 @@ export default function Architecture() {
               onChange={(e) => setFilterRegion(e.target.value)}
               className="h-8 px-2.5 rounded-md border border-border bg-muted/40 text-xs font-mono text-foreground transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
-              <option value="all" className="bg-background text-foreground">All Regions</option>
-              <option value="us-east-1" className="bg-background text-foreground">us-east-1</option>
-              <option value="us-west-2" className="bg-background text-foreground">us-west-2</option>
-              <option value="eu-west-1" className="bg-background text-foreground">eu-west-1</option>
+              <option value="all" className="bg-background text-foreground">
+                All Regions
+              </option>
+              <option value="us-east-1" className="bg-background text-foreground">
+                us-east-1
+              </option>
+              <option value="us-west-2" className="bg-background text-foreground">
+                us-west-2
+              </option>
+              <option value="eu-west-1" className="bg-background text-foreground">
+                eu-west-1
+              </option>
             </select>
           </div>
 
@@ -161,18 +192,33 @@ export default function Architecture() {
           </div>
         </div>
       }
-    >      <div className="grid grid-cols-12 gap-4">
-        <div ref={containerRef} className="col-span-12 lg:col-span-9 card-surface rounded-lg relative overflow-hidden" style={{ minHeight: 640 }}>
+    >
+      <div className="grid grid-cols-12 gap-4">
+        <div
+          ref={containerRef}
+          className="col-span-12 lg:col-span-9 card-surface rounded-lg relative overflow-hidden"
+          style={{ minHeight: 640 }}
+        >
           {viewMode === "2D" ? (
             <>
               <div className="absolute inset-0 grid-bg opacity-40" />
-              <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full" preserveAspectRatio="none">
+              <svg
+                viewBox="0 0 100 100"
+                className="absolute inset-0 w-full h-full"
+                preserveAspectRatio="none"
+              >
                 {links.map(([a, b], i) => {
-                  const pa = pos(a), pb = pos(b);
-                  const sa = services.find(s => s.id === a);
-                  const sb = services.find(s => s.id === b);
-                  const stroke = sa?.status === "down" ? "hsl(var(--destructive))" : sa?.status === "degraded" ? "hsl(var(--warning))" : "hsl(var(--primary) / 0.5)";
-                  
+                  const pa = pos(a),
+                    pb = pos(b);
+                  const sa = services.find((s) => s.id === a);
+                  const sb = services.find((s) => s.id === b);
+                  const stroke =
+                    sa?.status === "down"
+                      ? "hsl(var(--destructive))"
+                      : sa?.status === "degraded"
+                        ? "hsl(var(--warning))"
+                        : "hsl(var(--primary) / 0.5)";
+
                   const matchA = sa ? isMatch(sa) : false;
                   const matchB = sb ? isMatch(sb) : false;
                   let lineOpacity = "0.08";
@@ -184,10 +230,15 @@ export default function Architecture() {
 
                   return (
                     <g key={i}>
-                      <line 
-                        x1={pa.x} y1={pa.y} x2={pb.x} y2={pb.y} 
-                        stroke={stroke} strokeWidth="0.15" strokeDasharray="0.5 0.6" 
-                        opacity={lineOpacity} 
+                      <line
+                        x1={pa.x}
+                        y1={pa.y}
+                        x2={pb.x}
+                        y2={pb.y}
+                        stroke={stroke}
+                        strokeWidth="0.15"
+                        strokeDasharray="0.5 0.6"
+                        opacity={lineOpacity}
                         className="transition-opacity duration-300"
                       />
                     </g>
@@ -198,7 +249,12 @@ export default function Architecture() {
               {services.map((s, idx) => {
                 const p = pos(s.id);
                 const Icon = kindIcons[s.kind] ?? Server;
-                const color = s.status === "down" ? "destructive" : s.status === "degraded" ? "warning" : "primary";
+                const color =
+                  s.status === "down"
+                    ? "destructive"
+                    : s.status === "degraded"
+                      ? "warning"
+                      : "primary";
                 const activeNode = isMatch(s);
                 return (
                   <button
@@ -212,30 +268,44 @@ export default function Architecture() {
                     style={{ left: `${p.x}%`, top: `${p.y}%`, animationDelay: `${idx * 50}ms` }}
                   >
                     <div className="relative">
-                      <div className={cn(
-                        "absolute inset-0 rounded-full blur-xl opacity-50 group-hover:opacity-100 transition-opacity",
-                        `bg-${color}/40`
-                      )} style={{ background: `hsl(var(--${color}) / 0.35)` }} />
-                      <div className={cn(
-                        "relative w-16 h-16 rounded-full border-2 grid place-items-center bg-card transition-all",
-                        "group-hover:scale-110",
-                        color === "primary" && "border-primary/60",
-                        color === "warning" && "border-warning/60",
-                        color === "destructive" && "border-destructive/60",
-                        selected?.id === s.id && "ring-2 ring-offset-2 ring-offset-background ring-primary"
-                      )}>
-                        <Icon className={cn("w-5 h-5",
-                          color === "primary" && "text-primary",
-                          color === "warning" && "text-warning",
-                          color === "destructive" && "text-destructive")} />
+                      <div
+                        className={cn(
+                          "absolute inset-0 rounded-full blur-xl opacity-50 group-hover:opacity-100 transition-opacity",
+                          `bg-${color}/40`
+                        )}
+                        style={{ background: `hsl(var(--${color}) / 0.35)` }}
+                      />
+                      <div
+                        className={cn(
+                          "relative w-16 h-16 rounded-full border-2 grid place-items-center bg-card transition-all",
+                          "group-hover:scale-110",
+                          color === "primary" && "border-primary/60",
+                          color === "warning" && "border-warning/60",
+                          color === "destructive" && "border-destructive/60",
+                          selected?.id === s.id &&
+                            "ring-2 ring-offset-2 ring-offset-background ring-primary"
+                        )}
+                      >
+                        <Icon
+                          className={cn(
+                            "w-5 h-5",
+                            color === "primary" && "text-primary",
+                            color === "warning" && "text-warning",
+                            color === "destructive" && "text-destructive"
+                          )}
+                        />
                         <div className="absolute -top-1 -right-1">
                           <StatusDot status={s.status} />
                         </div>
                       </div>
                     </div>
                     <div className="mt-2 text-center">
-                      <div className="text-xs font-mono font-medium whitespace-nowrap">{s.name}</div>
-                      <div className="text-[10px] text-muted-foreground font-mono">{s.latency}ms · {s.errorRate}%</div>
+                      <div className="text-xs font-mono font-medium whitespace-nowrap">
+                        {s.name}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground font-mono">
+                        {s.latency}ms · {s.errorRate}%
+                      </div>
                     </div>
                   </button>
                 );
@@ -261,17 +331,28 @@ export default function Architecture() {
             <div className="text-center py-12">
               <Boxes className="w-8 h-8 mx-auto text-muted-foreground/40" />
               <p className="text-sm text-muted-foreground mt-3">Select a node to inspect</p>
-              <p className="text-xs text-muted-foreground/60 mt-1 font-mono">{services.length} nodes · {links.length} links</p>
+              <p className="text-xs text-muted-foreground/60 mt-1 font-mono">
+                {services.length} nodes · {links.length} links
+              </p>
             </div>
           ) : (
             <div className="animate-in-up">
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <Badge variant="outline" className="text-[10px] uppercase font-mono mb-2">{selected.kind}</Badge>
+                  <Badge variant="outline" className="text-[10px] uppercase font-mono mb-2">
+                    {selected.kind}
+                  </Badge>
                   <h3 className="font-display font-semibold">{selected.name}</h3>
-                  <p className="text-xs text-muted-foreground font-mono mt-0.5">{selected.region}</p>
+                  <p className="text-xs text-muted-foreground font-mono mt-0.5">
+                    {selected.region}
+                  </p>
                 </div>
-                <button onClick={() => setSelected(null)} className="text-muted-foreground hover:text-foreground"><X className="w-4 h-4" /></button>
+                <button
+                  onClick={() => setSelected(null)}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
               <div className="flex items-center gap-2 py-3 px-3 rounded-md bg-muted/30 border border-border">
                 <StatusDot status={selected.status} />
@@ -284,7 +365,10 @@ export default function Architecture() {
                   ["Error rate", `${selected.errorRate}%`],
                   ["Region", selected.region],
                 ].map(([k, v]) => (
-                  <div key={k} className="flex items-center justify-between py-2 border-b border-border/50 text-xs">
+                  <div
+                    key={k}
+                    className="flex items-center justify-between py-2 border-b border-border/50 text-xs"
+                  >
                     <dt className="text-muted-foreground">{k}</dt>
                     <dd className="font-mono">{v}</dd>
                   </div>
@@ -292,15 +376,21 @@ export default function Architecture() {
               </dl>
               {selected.dependsOn && (
                 <div className="mt-4">
-                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2">Depends on</div>
+                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2">
+                    Depends on
+                  </div>
                   <div className="flex flex-wrap gap-1.5">
-                    {selected.dependsOn.map(d => (
-                      <Badge key={d} variant="outline" className="font-mono text-[10px]">{d}</Badge>
+                    {selected.dependsOn.map((d) => (
+                      <Badge key={d} variant="outline" className="font-mono text-[10px]">
+                        {d}
+                      </Badge>
                     ))}
                   </div>
                 </div>
               )}
-              <p className="text-[10px] text-muted-foreground/60 font-mono mt-6">// Click & drag mouse to rotate 3D camera</p>
+              <p className="text-[10px] text-muted-foreground/60 font-mono mt-6">
+                // Click & drag mouse to rotate 3D camera
+              </p>
             </div>
           )}
         </div>
@@ -346,9 +436,15 @@ function Topology3D({
   const yawRef = useRef<number>(-0.6);
   const pitchRef = useRef<number>(-0.45);
   const isDraggingRef = useRef<boolean>(false);
-  const dragStartRef = useRef<{ x: number; y: number; yaw: number; pitch: number; time: number }>({ x: 0, y: 0, yaw: 0, pitch: 0, time: 0 });
+  const dragStartRef = useRef<{ x: number; y: number; yaw: number; pitch: number; time: number }>({
+    x: 0,
+    y: 0,
+    yaw: 0,
+    pitch: 0,
+    time: 0,
+  });
   const clickStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-  
+
   const lastPointerRef = useRef<{ x: number; y: number; time: number }>({ x: 0, y: 0, time: 0 });
   const yawVelocityRef = useRef<number>(0);
   const pitchVelocityRef = useRef<number>(0);
@@ -471,7 +567,10 @@ function Topology3D({
 
         // Apply inertial velocity
         yawRef.current += yawVelocityRef.current;
-        pitchRef.current = Math.max(-1.4, Math.min(1.4, pitchRef.current + pitchVelocityRef.current));
+        pitchRef.current = Math.max(
+          -1.4,
+          Math.min(1.4, pitchRef.current + pitchVelocityRef.current)
+        );
 
         // Decay velocity
         yawVelocityRef.current *= 0.92;
@@ -514,7 +613,7 @@ function Topology3D({
         [-250, -250],
         [250, -250],
         [250, 250],
-        [-250, 250]
+        [-250, 250],
       ];
       ctx.strokeStyle = "rgba(160, 100, 255, 0.05)";
       ctx.setLineDash([4, 6]);
@@ -532,7 +631,7 @@ function Topology3D({
       const uniqueTiers = [140, 60, 0, -50, -100, -150];
       ctx.strokeStyle = "rgba(6, 182, 212, 0.02)";
       ctx.fillStyle = "rgba(6, 182, 212, 0.004)";
-      uniqueTiers.forEach(tz => {
+      uniqueTiers.forEach((tz) => {
         ctx.beginPath();
         const segments = 32;
         for (let i = 0; i <= segments; i++) {
@@ -557,15 +656,19 @@ function Topology3D({
       const currentSelectedEnvs = selectedEnvsRef.current;
 
       const currentIsMatch = (s: Service) => {
-        const matchService = currentSelectedServices.length === 0 || currentSelectedServices.includes(s.name as ServiceName);
-        const matchEnv = currentSelectedEnvs.length === 0 || (s.envs && s.envs.some(e => currentSelectedEnvs.includes(e as EnvName)));
+        const matchService =
+          currentSelectedServices.length === 0 ||
+          currentSelectedServices.includes(s.name as ServiceName);
+        const matchEnv =
+          currentSelectedEnvs.length === 0 ||
+          (s.envs && s.envs.some((e) => currentSelectedEnvs.includes(e as EnvName)));
         const matchKind = currentFilterKind === "all" || s.kind === currentFilterKind;
         const matchRegion = currentFilterRegion === "all" || s.region === currentFilterRegion;
         return matchService && matchEnv && matchKind && matchRegion;
       };
 
       // Project all nodes
-      const nodesWithProj = currentServices.map(s => {
+      const nodesWithProj = currentServices.map((s) => {
         const p2d = currentPositions[s.id] ?? defaultPositions[s.id] ?? { x: 50, y: 50 };
         const x3d = (p2d.x - 50) * 4.8;
         const y3d = (p2d.y - 50) * 4.8;
@@ -573,7 +676,7 @@ function Topology3D({
 
         const proj = project(x3d, y3d, z3d, yaw, pitch, width, height);
         const radius = 24 * proj.scale;
-        
+
         return {
           ...s,
           x3d,
@@ -584,7 +687,7 @@ function Topology3D({
           scale: proj.scale,
           depth: proj.depth,
           radius,
-          isActive: currentIsMatch(s)
+          isActive: currentIsMatch(s),
         };
       });
 
@@ -613,14 +716,16 @@ function Topology3D({
 
       // 4. Draw dependencies (links)
       const linksList: [string, string][] = [];
-      currentServices.forEach(s => s.dependsOn?.forEach(d => {
-        const target = currentServices.find(x => x.id === d || x.name.includes(d));
-        if (target) linksList.push([s.id, target.id]);
-      }));
+      currentServices.forEach((s) =>
+        s.dependsOn?.forEach((d) => {
+          const target = currentServices.find((x) => x.id === d || x.name.includes(d));
+          if (target) linksList.push([s.id, target.id]);
+        })
+      );
 
       linksList.forEach(([aId, bId]) => {
-        const na = nodesWithProj.find(n => n.id === aId);
-        const nb = nodesWithProj.find(n => n.id === bId);
+        const na = nodesWithProj.find((n) => n.id === aId);
+        const nb = nodesWithProj.find((n) => n.id === bId);
         if (!na || !nb) return;
 
         const isMatchA = na.isActive;
@@ -642,16 +747,16 @@ function Topology3D({
         if (isMatchA && isMatchB) {
           const colorA = getStatusColor(na.status);
           const colorB = getStatusColor(nb.status);
-          
+
           try {
             const grad = ctx.createLinearGradient(na.screenX, na.screenY, nb.screenX, nb.screenY);
             grad.addColorStop(0, colorA.replace(")", ", 0.4)").replace("hsl", "hsla"));
             grad.addColorStop(1, colorB.replace(")", ", 0.4)").replace("hsl", "hsla"));
             ctx.strokeStyle = grad;
-          } catch(e) {
+          } catch (e) {
             ctx.strokeStyle = `rgba(6, 182, 212, ${lineAlpha})`;
           }
-          
+
           ctx.shadowBlur = 4 * avgScale;
           ctx.shadowColor = colorA;
         }
@@ -667,8 +772,8 @@ function Topology3D({
           const speed = 0.00035;
           const packetOffsets = [0, 0.5];
           packetOffsets.forEach((offset) => {
-            const progress = (timestamp * speed + offset + (na.id.charCodeAt(0) * 0.07)) % 1;
-            
+            const progress = (timestamp * speed + offset + na.id.charCodeAt(0) * 0.07) % 1;
+
             // Interpolate coordinates in 3D for perfect perspective acceleration
             const px3d = na.x3d + progress * (nb.x3d - na.x3d);
             const py3d = na.y3d + progress * (nb.y3d - na.y3d);
@@ -691,11 +796,11 @@ function Topology3D({
 
       // 5. Draw nodes (sorted back-to-front so layering is correct)
       const sortedNodes = [...nodesWithProj].sort((a, b) => b.depth - a.depth);
-      
-      sortedNodes.forEach(node => {
+
+      sortedNodes.forEach((node) => {
         const isHovered = node.id === newHoveredId;
         const isSelected = currentSelected?.id === node.id;
-        
+
         ctx.save();
         if (!node.isActive) {
           ctx.globalAlpha = 0.15;
@@ -708,7 +813,7 @@ function Topology3D({
         ctx.save();
         ctx.shadowBlur = (isHovered ? 25 : isSelected ? 18 : 8) * node.scale;
         ctx.shadowColor = borderCol;
-        
+
         ctx.fillStyle = "rgb(15, 17, 23)";
         ctx.beginPath();
         ctx.arc(node.screenX, node.screenY, radius, 0, Math.PI * 2);
@@ -744,7 +849,7 @@ function Topology3D({
         ctx.fill();
 
         ctx.restore();
-        
+
         // Node labels
         ctx.save();
         if (!node.isActive) {
@@ -754,11 +859,15 @@ function Topology3D({
         ctx.textAlign = "center";
         ctx.font = `600 ${Math.max(9, Math.round(11 * node.scale))}px JetBrains Mono, monospace`;
         ctx.fillText(node.name, node.screenX, node.screenY + radius + 15 * node.scale);
-        
+
         if (node.status !== "down") {
           ctx.fillStyle = "rgb(148, 163, 184)";
           ctx.font = `500 ${Math.max(8, Math.round(9 * node.scale))}px JetBrains Mono, monospace`;
-          ctx.fillText(`${node.latency}ms · ${node.errorRate}%`, node.screenX, node.screenY + radius + 27 * node.scale);
+          ctx.fillText(
+            `${node.latency}ms · ${node.errorRate}%`,
+            node.screenX,
+            node.screenY + radius + 27 * node.scale
+          );
         } else {
           ctx.fillStyle = "rgb(239, 68, 68)";
           ctx.font = `600 ${Math.max(8, Math.round(9 * node.scale))}px JetBrains Mono, monospace`;
@@ -769,7 +878,7 @@ function Topology3D({
 
       // 6. Draw floating tooltip details
       if (newHoveredId) {
-        const hoveredNode = nodesWithProj.find(n => n.id === newHoveredId);
+        const hoveredNode = nodesWithProj.find((n) => n.id === newHoveredId);
         if (hoveredNode) {
           ctx.save();
           const tw = 165;
@@ -782,7 +891,7 @@ function Topology3D({
           ctx.lineWidth = 1;
           ctx.shadowBlur = 15;
           ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
-          
+
           const r = 6;
           ctx.beginPath();
           ctx.moveTo(tx + r, ty);
@@ -790,9 +899,9 @@ function Topology3D({
           ctx.quadraticCurveTo(tx + tw, ty, tx + tw, ty + r);
           ctx.lineTo(tx + tw, ty + th - r);
           ctx.quadraticCurveTo(tx + tw, ty + th, tx + tw - r, ty + th);
-          ctx.lineTo(tx + tw/2 + 6, ty + th);
-          ctx.lineTo(tx + tw/2, ty + th + 6);
-          ctx.lineTo(tx + tw/2 - 6, ty + th);
+          ctx.lineTo(tx + tw / 2 + 6, ty + th);
+          ctx.lineTo(tx + tw / 2, ty + th + 6);
+          ctx.lineTo(tx + tw / 2 - 6, ty + th);
           ctx.lineTo(tx + r, ty + th);
           ctx.quadraticCurveTo(tx, ty + th, tx, ty + th - r);
           ctx.lineTo(tx, ty + r);
@@ -809,7 +918,11 @@ function Topology3D({
 
           ctx.fillStyle = "rgb(156, 163, 175)";
           ctx.font = "bold 8px JetBrains Mono, monospace";
-          ctx.fillText(`${hoveredNode.kind.toUpperCase()} · ${hoveredNode.region}`, tx + 12, ty + 31);
+          ctx.fillText(
+            `${hoveredNode.kind.toUpperCase()} · ${hoveredNode.region}`,
+            tx + 12,
+            ty + 31
+          );
 
           ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
           ctx.beginPath();
@@ -826,10 +939,10 @@ function Topology3D({
           ctx.fillStyle = "rgb(209, 213, 219)";
           ctx.font = "500 9px JetBrains Mono, monospace";
           ctx.fillText(
-            hoveredNode.status === "down" 
-              ? `OFFLINE (err: 100%)` 
+            hoveredNode.status === "down"
+              ? `OFFLINE (err: 100%)`
               : `${hoveredNode.latency}ms · err: ${hoveredNode.errorRate}% · up: ${hoveredNode.uptime}%`,
-            tx + 22, 
+            tx + 22,
             ty + 53
           );
 
@@ -856,24 +969,24 @@ function Topology3D({
 
     canvas.setPointerCapture(e.pointerId);
     isDraggingRef.current = true;
-    
+
     dragStartRef.current = {
       x: e.clientX,
       y: e.clientY,
       yaw: yawRef.current,
       pitch: pitchRef.current,
-      time: performance.now()
+      time: performance.now(),
     };
-    
+
     clickStartRef.current = {
       x: e.clientX,
-      y: e.clientY
+      y: e.clientY,
     };
 
     lastPointerRef.current = {
       x: e.clientX,
       y: e.clientY,
-      time: performance.now()
+      time: performance.now(),
     };
 
     yawVelocityRef.current = 0;
@@ -887,13 +1000,13 @@ function Topology3D({
     const rect = canvas.getBoundingClientRect();
     const mx = e.clientX - rect.left;
     const my = e.clientY - rect.top;
-    
+
     mouseRef.current = { x: mx, y: my };
 
     if (!isDraggingRef.current) return;
 
     const now = performance.now();
-    
+
     const dx = e.clientX - lastPointerRef.current.x;
     const dy = e.clientY - lastPointerRef.current.y;
 
@@ -906,7 +1019,7 @@ function Topology3D({
     lastPointerRef.current = {
       x: e.clientX,
       y: e.clientY,
-      time: now
+      time: now,
     };
   };
 
@@ -920,10 +1033,10 @@ function Topology3D({
 
     const drag = clickStartRef.current;
     const dist = Math.sqrt(Math.pow(e.clientX - drag.x, 2) + Math.pow(e.clientY - drag.y, 2));
-    
+
     if (dist < 4) {
       if (hoveredNodeIdRef.current) {
-        const found = services.find(s => s.id === hoveredNodeIdRef.current);
+        const found = services.find((s) => s.id === hoveredNodeIdRef.current);
         if (found) setSelected(found);
       } else {
         setSelected(null);
@@ -942,7 +1055,14 @@ function Topology3D({
   );
 }
 
-const drawIcon = (ctx: CanvasRenderingContext2D, x: number, y: number, size: number, kind: string, color: string) => {
+const drawIcon = (
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  kind: string,
+  color: string
+) => {
   ctx.save();
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
@@ -967,10 +1087,10 @@ const drawIcon = (ctx: CanvasRenderingContext2D, x: number, y: number, size: num
     const h = size * 0.24;
     const gap = size * 0.08;
     for (let i = 0; i < 3; i++) {
-      const sy = y - size/2 + i * (h + gap) + h/2;
-      ctx.strokeRect(x - w/2, sy - h/2, w, h);
+      const sy = y - size / 2 + i * (h + gap) + h / 2;
+      ctx.strokeRect(x - w / 2, sy - h / 2, w, h);
       ctx.beginPath();
-      ctx.arc(x - w/2 + 4, sy, 1.2, 0, Math.PI * 2);
+      ctx.arc(x - w / 2 + 4, sy, 1.2, 0, Math.PI * 2);
       ctx.fill();
     }
   } else if (kind === "db") {
@@ -978,16 +1098,16 @@ const drawIcon = (ctx: CanvasRenderingContext2D, x: number, y: number, size: num
     const h = size * 0.22;
     const gap = size * 0.08;
     for (let i = 0; i < 3; i++) {
-      const sy = y - size/2 + i * (h + gap) + h/2;
+      const sy = y - size / 2 + i * (h + gap) + h / 2;
       ctx.beginPath();
-      ctx.ellipse(x, sy, w/2, h/2, 0, 0, Math.PI * 2);
+      ctx.ellipse(x, sy, w / 2, h / 2, 0, 0, Math.PI * 2);
       ctx.stroke();
       if (i < 2) {
         ctx.beginPath();
-        ctx.moveTo(x - w/2, sy);
-        ctx.lineTo(x - w/2, sy + h + gap);
-        ctx.moveTo(x + w/2, sy);
-        ctx.lineTo(x + w/2, sy + h + gap);
+        ctx.moveTo(x - w / 2, sy);
+        ctx.lineTo(x - w / 2, sy + h + gap);
+        ctx.moveTo(x + w / 2, sy);
+        ctx.lineTo(x + w / 2, sy + h + gap);
         ctx.stroke();
       }
     }
@@ -996,12 +1116,12 @@ const drawIcon = (ctx: CanvasRenderingContext2D, x: number, y: number, size: num
     const h = size * 0.22;
     const gap = size * 0.12;
     for (let i = 0; i < 3; i++) {
-      const sy = y + size/2 - i * (h + gap) - h/2;
+      const sy = y + size / 2 - i * (h + gap) - h / 2;
       ctx.beginPath();
-      ctx.moveTo(x, sy - h/2);
-      ctx.lineTo(x + w/2, sy);
-      ctx.lineTo(x, sy + h/2);
-      ctx.lineTo(x - w/2, sy);
+      ctx.moveTo(x, sy - h / 2);
+      ctx.lineTo(x + w / 2, sy);
+      ctx.lineTo(x, sy + h / 2);
+      ctx.lineTo(x - w / 2, sy);
       ctx.closePath();
       ctx.fillStyle = "rgba(15, 17, 23, 0.9)";
       ctx.fill();
@@ -1030,17 +1150,17 @@ const drawIcon = (ctx: CanvasRenderingContext2D, x: number, y: number, size: num
     const w = size * 0.7;
     const h = size * 0.7;
     const offset = 3;
-    ctx.strokeRect(x - w/2 + offset, y - h/2 - offset, w - offset, h - offset);
+    ctx.strokeRect(x - w / 2 + offset, y - h / 2 - offset, w - offset, h - offset);
     ctx.fillStyle = "rgba(15, 17, 23, 0.9)";
-    ctx.fillRect(x - w/2, y - h/2, w - offset, h - offset);
-    ctx.strokeRect(x - w/2, y - h/2, w - offset, h - offset);
+    ctx.fillRect(x - w / 2, y - h / 2, w - offset, h - offset);
+    ctx.strokeRect(x - w / 2, y - h / 2, w - offset, h - offset);
     ctx.beginPath();
-    ctx.moveTo(x - w/2, y - h/2);
-    ctx.lineTo(x - w/2 + offset, y - h/2 - offset);
-    ctx.moveTo(x + w/2 - offset, y - h/2);
-    ctx.lineTo(x + w/2, y - h/2 - offset);
-    ctx.moveTo(x - w/2, y + h/2 - offset);
-    ctx.lineTo(x - w/2 + offset, y + h/2 - 2 * offset);
+    ctx.moveTo(x - w / 2, y - h / 2);
+    ctx.lineTo(x - w / 2 + offset, y - h / 2 - offset);
+    ctx.moveTo(x + w / 2 - offset, y - h / 2);
+    ctx.lineTo(x + w / 2, y - h / 2 - offset);
+    ctx.moveTo(x - w / 2, y + h / 2 - offset);
+    ctx.lineTo(x - w / 2 + offset, y + h / 2 - 2 * offset);
     ctx.stroke();
   }
 

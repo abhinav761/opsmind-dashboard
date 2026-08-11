@@ -26,6 +26,7 @@ node_modules
 # OS generated files
 .DS_Store
 Thumbs.db
+desktop.ini
 
 # Editor directories and files
 .vscode/*
@@ -43,11 +44,11 @@ Thumbs.db
 # Misc
 *.local
 
+# TypeScript build info
+*.tsbuildinfo
+
 # Gemini & Supabase local directories
 .gemini/
 .supabase/
 supabase/.temp/
-
-# Local setup documentation with credentials
-setup.md
 

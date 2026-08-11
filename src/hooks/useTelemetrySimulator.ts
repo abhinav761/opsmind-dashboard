@@ -60,7 +60,10 @@ export function useTelemetrySimulator() {
       const cpu = Math.round(40 + Math.sin(tick / 8) * 15 + Math.random() * 8);
       const mem = Math.round(55 + Math.random() * 3);
       const net = Math.round(20 + Math.cos(tick / 12) * 10 + Math.random() * 5);
-      const errorRate = Math.random() < 0.15 ? Number((Math.random() * 2 + 1).toFixed(2)) : Number((Math.random() * 0.2).toFixed(2));
+      const errorRate =
+        Math.random() < 0.15
+          ? Number((Math.random() * 2 + 1).toFixed(2))
+          : Number((Math.random() * 0.2).toFixed(2));
 
       try {
         await supabase.from("telemetry_metrics").insert({
@@ -86,7 +89,8 @@ export function useTelemetrySimulator() {
       if (!isLeaderRef.current) return;
 
       const levelRoll = Math.random();
-      const level = levelRoll < 0.7 ? "info" : levelRoll < 0.9 ? "warn" : levelRoll < 0.98 ? "error" : "debug";
+      const level =
+        levelRoll < 0.7 ? "info" : levelRoll < 0.9 ? "warn" : levelRoll < 0.98 ? "error" : "debug";
       const service = services[Math.floor(Math.random() * services.length)].name;
 
       let message = "";
@@ -164,16 +168,52 @@ export function useTelemetrySimulator() {
         if (count < 5 && Math.random() < 0.4) {
           // Generate new incident
           const templates = [
-            { title: "High error rate on auth-service logins", severity: "sev1", service: "auth-service" },
-            { title: "postgres-primary replication lag warning", severity: "sev2", service: "postgres-primary" },
-            { title: "redis-cluster connection timeout", severity: "sev2", service: "redis-cluster" },
-            { title: "metrics-ingest buffer queue full", severity: "sev2", service: "metrics-ingest" },
-            { title: "edge-gateway latency spike in us-west-2", severity: "sev3", service: "edge-gateway" },
-            { title: "api-core database connection pool saturated", severity: "sev1", service: "api-core" },
-            { title: "anomaly-detector CPU utilization > 95%", severity: "sev3", service: "anomaly-detector" },
+            {
+              title: "High error rate on auth-service logins",
+              severity: "sev1",
+              service: "auth-service",
+            },
+            {
+              title: "postgres-primary replication lag warning",
+              severity: "sev2",
+              service: "postgres-primary",
+            },
+            {
+              title: "redis-cluster connection timeout",
+              severity: "sev2",
+              service: "redis-cluster",
+            },
+            {
+              title: "metrics-ingest buffer queue full",
+              severity: "sev2",
+              service: "metrics-ingest",
+            },
+            {
+              title: "edge-gateway latency spike in us-west-2",
+              severity: "sev3",
+              service: "edge-gateway",
+            },
+            {
+              title: "api-core database connection pool saturated",
+              severity: "sev1",
+              service: "api-core",
+            },
+            {
+              title: "anomaly-detector CPU utilization > 95%",
+              severity: "sev3",
+              service: "anomaly-detector",
+            },
             { title: "event-bus message delivery delay", severity: "sev2", service: "event-bus" },
-            { title: "auth-service token validation failure rate elevated", severity: "sev1", service: "auth-service" },
-            { title: "postgres-primary lock contention detected", severity: "sev1", service: "postgres-primary" }
+            {
+              title: "auth-service token validation failure rate elevated",
+              severity: "sev1",
+              service: "auth-service",
+            },
+            {
+              title: "postgres-primary lock contention detected",
+              severity: "sev1",
+              service: "postgres-primary",
+            },
           ];
 
           const template = templates[Math.floor(Math.random() * templates.length)];

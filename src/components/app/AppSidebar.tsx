@@ -1,12 +1,27 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
 import {
-  LayoutDashboard, FolderKanban, Network, Activity,
-  BarChart3, Settings, Zap, Sparkles, UserCheck,
+  LayoutDashboard,
+  FolderKanban,
+  Network,
+  Activity,
+  BarChart3,
+  Settings,
+  Zap,
+  Sparkles,
+  UserCheck,
 } from "lucide-react";
 import {
-  Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent,
-  SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem,
-  SidebarHeader, SidebarFooter, useSidebar,
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarHeader,
+  SidebarFooter,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { Logo } from "./Logo";
 import { cn } from "@/lib/utils";
@@ -74,11 +89,16 @@ export function AppSidebar() {
             <SidebarMenu>
               {nav.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild isActive={isActive(item.url)} tooltip={item.title}
+                  <SidebarMenuButton
+                    asChild
+                    isActive={isActive(item.url)}
+                    tooltip={item.title}
                     className={cn(
                       "h-9 transition-colors",
-                      isActive(item.url) && "bg-sidebar-accent text-foreground border-l-2 border-primary rounded-l-none"
-                    )}>
+                      isActive(item.url) &&
+                        "bg-sidebar-accent text-foreground border-l-2 border-primary rounded-l-none"
+                    )}
+                  >
                     <NavLink to={item.url}>
                       <item.icon className="w-4 h-4 shrink-0" />
                       <span className="text-sm">{item.title}</span>
@@ -98,8 +118,12 @@ export function AppSidebar() {
             <SidebarMenu>
               {visibleSecondary.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild isActive={isActive(item.url)} tooltip={item.title}
-                    className={cn("h-9", isActive(item.url) && "bg-sidebar-accent text-foreground")}>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={isActive(item.url)}
+                    tooltip={item.title}
+                    className={cn("h-9", isActive(item.url) && "bg-sidebar-accent text-foreground")}
+                  >
                     <NavLink to={item.url}>
                       <item.icon className="w-4 h-4" />
                       <span className="text-sm">{item.title}</span>

@@ -39,57 +39,52 @@ export function ConnectionStatus({
   const remainingMs = nextRetryAt ? Math.max(0, nextRetryAt - now) : 0;
   const remainingSec = Math.ceil(remainingMs / 1000);
 
-  const tone =
-    paused
-      ? "muted"
-      : state === "open"
-      ? "ok"
-      : state === "connecting"
-      ? "warn"
-      : "err";
+  const tone = paused ? "muted" : state === "open" ? "ok" : state === "connecting" ? "warn" : "err";
 
   const toneClass =
     tone === "ok"
       ? "border-primary/40 text-primary bg-primary/5"
       : tone === "warn"
-      ? "border-warning/40 text-warning bg-warning/5"
-      : tone === "muted"
-      ? "border-border text-muted-foreground bg-muted/30"
-      : "border-destructive/40 text-destructive bg-destructive/5";
+        ? "border-warning/40 text-warning bg-warning/5"
+        : tone === "muted"
+          ? "border-border text-muted-foreground bg-muted/30"
+          : "border-destructive/40 text-destructive bg-destructive/5";
 
   const dotClass =
     tone === "ok"
       ? "bg-primary text-primary"
       : tone === "warn"
-      ? "bg-warning text-warning"
-      : tone === "muted"
-      ? "bg-muted-foreground text-muted-foreground"
-      : "bg-destructive text-destructive";
+        ? "bg-warning text-warning"
+        : tone === "muted"
+          ? "bg-muted-foreground text-muted-foreground"
+          : "bg-destructive text-destructive";
 
   const text = paused
     ? "PAUSED"
     : state === "open"
-    ? `LIVE · ${label}`
-    : state === "connecting"
-    ? "CONNECTING"
-    : state === "error"
-    ? `ERROR ${remainingSec > 0 ? `(${remainingSec}s)` : ""}`
-    : `OFFLINE ${remainingSec > 0 ? `(${remainingSec}s)` : ""}`;
+      ? `LIVE · ${label}`
+      : state === "connecting"
+        ? "CONNECTING"
+        : state === "error"
+          ? `ERROR ${remainingSec > 0 ? `(${remainingSec}s)` : ""}`
+          : `OFFLINE ${remainingSec > 0 ? `(${remainingSec}s)` : ""}`;
 
   const showReconnect = !paused && state !== "open" && state !== "connecting";
 
   return (
-    <div className={cn(
-      "flex items-center gap-1.5 shrink-0 select-none",
-      compact ? "w-[110px]" : "w-[145px]",
-      compact && "gap-1"
-    )}>
+    <div
+      className={cn(
+        "flex items-center gap-1.5 shrink-0 select-none",
+        compact ? "w-[110px]" : "w-[145px]",
+        compact && "gap-1"
+      )}
+    >
       <Badge variant="outline" className={cn("font-mono text-[10px] shrink-0", toneClass)}>
         <span
           className={cn(
             "pulse-dot w-1.5 h-1.5 rounded-full mr-1.5",
             dotClass,
-            (state === "open" || state === "connecting") && !paused && "animate-pulse",
+            (state === "open" || state === "connecting") && !paused && "animate-pulse"
           )}
         />
         {text}
@@ -104,7 +99,7 @@ export function ConnectionStatus({
             "h-7 w-7 rounded-md shrink-0",
             showReconnect
               ? "text-destructive hover:text-destructive hover:bg-destructive/10"
-              : "text-muted-foreground hover:text-foreground",
+              : "text-muted-foreground hover:text-foreground"
           )}
           title={showReconnect ? "Reconnect now" : "Force reconnect"}
         >
@@ -115,9 +110,7 @@ export function ConnectionStatus({
       {state === "error" && !paused && (
         <WifiOff className="w-3 h-3 text-destructive sr-only" aria-hidden />
       )}
-      {state === "open" && !paused && (
-        <Wifi className="w-3 h-3 text-primary sr-only" aria-hidden />
-      )}
+      {state === "open" && !paused && <Wifi className="w-3 h-3 text-primary sr-only" aria-hidden />}
     </div>
   );
 }

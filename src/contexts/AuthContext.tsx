@@ -1,6 +1,6 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { User, Session } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabase';
+import { createContext, useContext, useEffect, useState } from "react";
+import { User, Session } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabase";
 
 type AuthContextType = {
   user: User | null;
@@ -26,7 +26,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     // Check if there is a local simulated session first
     const savedUser = localStorage.getItem("om_mock_auth_user");
     const savedSession = localStorage.getItem("om_mock_auth_session");
-    
+
     if (savedUser && savedSession) {
       setUser(JSON.parse(savedUser));
       setSession(JSON.parse(savedSession));
@@ -42,7 +42,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     });
 
     // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       // Only update if there is no simulated session active
       if (!localStorage.getItem("om_mock_auth_user")) {
         setSession(session);
@@ -57,7 +59,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const loginSimulated = (email: string) => {
     const name = email.split("@")[0];
     const displayName = name.charAt(0).toUpperCase() + name.slice(1);
-    
+
     const u: User = {
       id: `mock-${name}-${Date.now()}`,
       app_metadata: {},

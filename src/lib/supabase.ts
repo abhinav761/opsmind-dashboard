@@ -1,13 +1,22 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient } from "@supabase/supabase-js";
 
+/**
+ * Single Supabase client for the dashboard.
+ *
+ * Reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from the build env.
+ * For backward compatibility setups that still define `VITE_SUPABASE_PUBLISHABLE_KEY`,
+ * that key is accepted as a fallback. We throw at module load when neither is
+ * set — a silent `localhost:54321` fallback previously masked broken configs.
+ */
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabaseAnonKey =
+  import.meta.env.VITE_SUPABASE_ANON_KEY ?? import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 if (!supabaseUrl || !supabaseAnonKey) {
-  console.warn('Missing Supabase environment variables');
+  throw new Error(
+    "Missing Supabase environment variables. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env."
+  );
 }
 
-export const supabase = createClient(
-  supabaseUrl || 'http://localhost:54321', // Fallback for dev if not set
-  supabaseAnonKey || 'public-anon-key'
-);
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export { supabaseUrl, supabaseAnonKey };

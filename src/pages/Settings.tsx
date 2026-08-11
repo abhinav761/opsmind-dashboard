@@ -40,16 +40,17 @@ import {
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { getStoredProjects } from "@/lib/mock";
+import type { TeamMemberRole, TeamMemberStatus } from "@/types/team";
 
 interface TeamMember {
   id: string;
   name: string;
   email: string;
-  role: string;
+  role: TeamMemberRole;
   isOwner?: boolean;
   projectAccess: string[];
   envAccess: string[];
-  status: "active" | "pending";
+  status: TeamMemberStatus;
 }
 
 interface ApiToken {
@@ -79,9 +80,34 @@ export default function Settings() {
     const saved = localStorage.getItem("om_settings_members");
     if (saved) return JSON.parse(saved);
     return [
-      { id: "1", name: "Sravanthi", email: "sravanthi@opsmind.io", role: "Owner", isOwner: true, projectAccess: ["*"], envAccess: ["*"], status: "active" },
-      { id: "2", name: "Alex Rivera", email: "alex@opsmind.io", role: "Admin", projectAccess: ["opsmind-core", "edge"], envAccess: ["prod", "staging"], status: "active" },
-      { id: "3", name: "Sarah Chen", email: "sarah@opsmind.io", role: "Member", projectAccess: ["web"], envAccess: ["dev"], status: "active" },
+      {
+        id: "1",
+        name: "Sravanthi",
+        email: "sravanthi@opsmind.io",
+        role: "Owner",
+        isOwner: true,
+        projectAccess: ["*"],
+        envAccess: ["*"],
+        status: "active",
+      },
+      {
+        id: "2",
+        name: "Alex Rivera",
+        email: "alex@opsmind.io",
+        role: "Admin",
+        projectAccess: ["opsmind-core", "edge"],
+        envAccess: ["prod", "staging"],
+        status: "active",
+      },
+      {
+        id: "3",
+        name: "Sarah Chen",
+        email: "sarah@opsmind.io",
+        role: "Member",
+        projectAccess: ["web"],
+        envAccess: ["dev"],
+        status: "active",
+      },
     ];
   });
 
@@ -92,7 +118,7 @@ export default function Settings() {
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [inviteName, setInviteName] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState("Member");
+  const [inviteRole, setInviteRole] = useState<TeamMemberRole>("developer");
 
   // Project permissions form state
   const [allProjectsChecked, setAllProjectsChecked] = useState(true);
@@ -104,7 +130,11 @@ export default function Settings() {
 
   // Email simulation states
   const [inviteStep, setInviteStep] = useState<"form" | "sending" | "success">("form");
-  const [sentEmailDetails, setSentEmailDetails] = useState<{ to: string; subject: string; body: string } | null>(null);
+  const [sentEmailDetails, setSentEmailDetails] = useState<{
+    to: string;
+    subject: string;
+    body: string;
+  } | null>(null);
   const [simulatingMemberId, setSimulatingMemberId] = useState<string | null>(null);
 
   const toggleInviteProject = (slug: string) => {
@@ -144,16 +174,19 @@ export default function Settings() {
     // Compile mock email contents
     const projectNames = finalProjects.includes("*")
       ? "All Projects"
-      : availableProjects.filter(p => finalProjects.includes(p.slug)).map(p => p.name).join(", ");
-    
+      : availableProjects
+          .filter((p) => finalProjects.includes(p.slug))
+          .map((p) => p.name)
+          .join(", ");
+
     const envNames = finalEnvs.includes("*")
       ? "All Environments"
-      : finalEnvs.map(env => env.toUpperCase()).join(", ");
+      : finalEnvs.map((env) => env.toUpperCase()).join(", ");
 
     setSentEmailDetails({
       to: inviteEmail,
       subject: "You've been invited to join the OpsMind console",
-      body: `Hi ${inviteName},\n\nSravanthi has invited you to join the OpsMind workspace.\n\nYou have been granted access to:\n- Projects: ${projectNames}\n- Environments: ${envNames}\n\nClick the button below to accept the invitation and configure your profile.`
+      body: `Hi ${inviteName},\n\nSravanthi has invited you to join the OpsMind workspace.\n\nYou have been granted access to:\n- Projects: ${projectNames}\n- Environments: ${envNames}\n\nClick the button below to accept the invitation and configure your profile.`,
     });
 
     const newId = Date.now().toString();
@@ -178,9 +211,7 @@ export default function Settings() {
   };
 
   const handleAcceptInviteSimulated = (id: string) => {
-    setMembers((prev) =>
-      prev.map((m) => (m.id === id ? { ...m, status: "active" } : m))
-    );
+    setMembers((prev) => prev.map((m) => (m.id === id ? { ...m, status: "active" } : m)));
     const member = members.find((m) => m.id === id) || { name: inviteName };
     toast.success(`${member.name} has accepted the invitation and joined the team!`);
     handleResetInviteDialog();
@@ -191,7 +222,7 @@ export default function Settings() {
     setInviteStep("form");
     setInviteName("");
     setInviteEmail("");
-    setInviteRole("Member");
+    setInviteRole("developer");
     setAllProjectsChecked(true);
     setSelectedInviteProjects([]);
     setAllEnvsChecked(true);
@@ -229,8 +260,20 @@ export default function Settings() {
     const saved = localStorage.getItem("om_settings_tokens");
     if (saved) return JSON.parse(saved);
     return [
-      { id: "1", name: "ci-pipeline", prefix: "om_live_a4f8…c12", scope: "deploy:write", lastUsed: "2m ago" },
-      { id: "2", name: "grafana-export", prefix: "om_live_9c01…d3f", scope: "metrics:read", lastUsed: "1h ago" },
+      {
+        id: "1",
+        name: "ci-pipeline",
+        prefix: "om_live_a4f8…c12",
+        scope: "deploy:write",
+        lastUsed: "2m ago",
+      },
+      {
+        id: "2",
+        name: "grafana-export",
+        prefix: "om_live_9c01…d3f",
+        scope: "metrics:read",
+        lastUsed: "1h ago",
+      },
       { id: "3", name: "dev-laptop", prefix: "om_dev_77b2…91a", scope: "*", lastUsed: "3d ago" },
     ];
   });
@@ -267,7 +310,7 @@ export default function Settings() {
 
     setTokens((prev) => [newToken, ...prev]);
     setGeneratedKey(key);
-    
+
     // Reset form
     setTokenName("");
     setTokenScope("metrics:read");
@@ -346,7 +389,10 @@ export default function Settings() {
   };
 
   return (
-    <DashboardLayout title="Settings" subtitle="Manage profile, team, notifications, and API access">
+    <DashboardLayout
+      title="Settings"
+      subtitle="Manage profile, team, notifications, and API access"
+    >
       <div className="grid grid-cols-12 gap-6">
         {/* Navigation Sidebar */}
         <nav className="col-span-12 lg:col-span-3 space-y-1 lg:sticky lg:top-20 h-fit">
@@ -363,7 +409,9 @@ export default function Settings() {
                 )}
               >
                 <span>{s.label}</span>
-                {activeSection === s.id && <span className="w-1.5 h-1.5 rounded-full bg-primary-foreground inline-block" />}
+                {activeSection === s.id && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary-foreground inline-block" />
+                )}
               </button>
             ))}
           </div>
@@ -371,7 +419,6 @@ export default function Settings() {
 
         {/* Sections Content */}
         <div className="col-span-12 lg:col-span-9 space-y-6">
-          
           {/* TEAM SECTION */}
           <Section
             id="team"
@@ -386,7 +433,10 @@ export default function Settings() {
           >
             <div className="divide-y divide-border/40 font-mono">
               {members.map((m) => (
-                <div key={m.id} className="flex items-start justify-between py-4 first:pt-0 last:pb-0">
+                <div
+                  key={m.id}
+                  className="flex items-start justify-between py-4 first:pt-0 last:pb-0"
+                >
                   <div className="flex items-start gap-3">
                     <div className="w-9 h-9 rounded-full bg-gradient-glow grid place-items-center text-primary-foreground border border-primary/20 shrink-0 mt-0.5 animate-in-fade">
                       <UserCircle2 className="w-5 h-5 text-primary" />
@@ -395,43 +445,79 @@ export default function Settings() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm font-medium text-foreground">{m.name}</span>
                         {m.status === "pending" ? (
-                          <Badge variant="outline" className="text-[9px] uppercase tracking-wider bg-muted/60 text-muted-foreground border-border font-bold">
+                          <Badge
+                            variant="outline"
+                            className="text-[9px] uppercase tracking-wider bg-muted/60 text-muted-foreground border-border font-bold"
+                          >
                             Pending Invite
                           </Badge>
                         ) : (
-                          <Badge variant={m.isOwner ? "default" : "outline"} className="text-[9px] uppercase tracking-wider scale-90">
+                          <Badge
+                            variant={m.isOwner ? "default" : "outline"}
+                            className="text-[9px] uppercase tracking-wider scale-90"
+                          >
                             {m.role}
                           </Badge>
                         )}
                       </div>
                       <p className="text-xs text-muted-foreground mt-0.5">{m.email}</p>
-                      
+
                       {/* Projects & Environments access rights display */}
-                      <div className={cn(
-                        "flex gap-1.5 mt-2 flex-wrap items-center text-[10px] transition-opacity",
-                        m.status === "pending" ? "opacity-60" : "opacity-100"
-                      )}>
-                        <span className="text-muted-foreground/60 font-semibold uppercase tracking-wider text-[8px]">Projects:</span>
+                      <div
+                        className={cn(
+                          "flex gap-1.5 mt-2 flex-wrap items-center text-[10px] transition-opacity",
+                          m.status === "pending" ? "opacity-60" : "opacity-100"
+                        )}
+                      >
+                        <span className="text-muted-foreground/60 font-semibold uppercase tracking-wider text-[8px]">
+                          Projects:
+                        </span>
                         {m.projectAccess && m.projectAccess.includes("*") ? (
-                          <Badge variant="secondary" className="text-[9px] bg-primary/5 text-primary border-primary/10">All Projects</Badge>
+                          <Badge
+                            variant="secondary"
+                            className="text-[9px] bg-primary/5 text-primary border-primary/10"
+                          >
+                            All Projects
+                          </Badge>
                         ) : (
-                          m.projectAccess && m.projectAccess.map(pSlug => (
-                            <Badge key={pSlug} variant="secondary" className="text-[9px] border-border bg-muted/10 font-normal">{pSlug}</Badge>
+                          m.projectAccess &&
+                          m.projectAccess.map((pSlug) => (
+                            <Badge
+                              key={pSlug}
+                              variant="secondary"
+                              className="text-[9px] border-border bg-muted/10 font-normal"
+                            >
+                              {pSlug}
+                            </Badge>
                           ))
                         )}
-                        
-                        <span className="text-muted-foreground/60 font-semibold uppercase tracking-wider text-[8px] ml-2">Environments:</span>
+
+                        <span className="text-muted-foreground/60 font-semibold uppercase tracking-wider text-[8px] ml-2">
+                          Environments:
+                        </span>
                         {m.envAccess && m.envAccess.includes("*") ? (
-                          <Badge variant="secondary" className="text-[9px] bg-primary/5 text-primary border-primary/10">All Envs</Badge>
+                          <Badge
+                            variant="secondary"
+                            className="text-[9px] bg-primary/5 text-primary border-primary/10"
+                          >
+                            All Envs
+                          </Badge>
                         ) : (
-                          m.envAccess && m.envAccess.map(env => (
-                            <Badge key={env} variant="secondary" className="text-[9px] uppercase border-border bg-muted/10 font-normal">{env}</Badge>
+                          m.envAccess &&
+                          m.envAccess.map((env) => (
+                            <Badge
+                              key={env}
+                              variant="secondary"
+                              className="text-[9px] uppercase border-border bg-muted/10 font-normal"
+                            >
+                              {env}
+                            </Badge>
                           ))
                         )}
                       </div>
                     </div>
                   </div>
-                  
+
                   {m.status === "pending" ? (
                     <div className="flex items-center gap-1.5 shrink-0">
                       <Button
@@ -472,7 +558,11 @@ export default function Settings() {
           </Section>
 
           {/* NOTIFICATIONS SECTION */}
-          <Section id="notifications" title="Notifications" desc="Choose which events reach you in realtime">
+          <Section
+            id="notifications"
+            title="Notifications"
+            desc="Choose which events reach you in realtime"
+          >
             <div className="divide-y divide-border/40 font-mono">
               {[
                 {
@@ -500,10 +590,15 @@ export default function Settings() {
                   val: notifications.weekly,
                 },
               ].map((row) => (
-                <div key={row.id} className="flex items-center justify-between py-4 first:pt-0 last:pb-0">
+                <div
+                  key={row.id}
+                  className="flex items-center justify-between py-4 first:pt-0 last:pb-0"
+                >
                   <div className="pr-4">
                     <p className="text-sm font-medium text-foreground">{row.t}</p>
-                    <p className="text-xs text-muted-foreground mt-1 max-w-lg leading-relaxed">{row.d}</p>
+                    <p className="text-xs text-muted-foreground mt-1 max-w-lg leading-relaxed">
+                      {row.d}
+                    </p>
                   </div>
                   <Switch
                     checked={row.val}
@@ -520,7 +615,12 @@ export default function Settings() {
             title="API tokens"
             desc="For CI pipelines, telemetry scripts, & programmatic access"
             action={
-              <Button size="sm" variant="outline" onClick={() => setIsTokenOpen(true)} className="h-8 text-xs">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setIsTokenOpen(true)}
+                className="h-8 text-xs"
+              >
                 <Plus className="w-3.5 h-3.5 mr-1.5" />
                 New token
               </Button>
@@ -543,7 +643,10 @@ export default function Settings() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm font-medium text-foreground">{t.name}</span>
-                        <Badge variant="outline" className="text-[9px] font-mono border-primary/20 text-primary uppercase scale-90">
+                        <Badge
+                          variant="outline"
+                          className="text-[9px] font-mono border-primary/20 text-primary uppercase scale-90"
+                        >
                           {t.scope}
                         </Badge>
                       </div>
@@ -551,7 +654,9 @@ export default function Settings() {
                     </div>
                     <div className="hidden sm:flex flex-col items-end shrink-0">
                       <span className="text-[10px] text-muted-foreground/80">last active</span>
-                      <span className="text-xs text-foreground font-medium mt-0.5">{t.lastUsed}</span>
+                      <span className="text-xs text-foreground font-medium mt-0.5">
+                        {t.lastUsed}
+                      </span>
                     </div>
                     <div className="flex gap-1">
                       <Button
@@ -585,7 +690,12 @@ export default function Settings() {
             title="Billing & Quotas"
             desc="Control subscription tiers and monitor metric usages"
             action={
-              <Button size="sm" variant="outline" onClick={() => setIsUpgradeOpen(true)} className="h-8 text-xs border-primary/20 text-primary hover:bg-primary/10">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setIsUpgradeOpen(true)}
+                className="h-8 text-xs border-primary/20 text-primary hover:bg-primary/10"
+              >
                 <CreditCard className="w-3.5 h-3.5 mr-1.5" />
                 Change Plan
               </Button>
@@ -594,18 +704,24 @@ export default function Settings() {
             <div className="space-y-6 font-mono">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="p-4 border border-border/60 bg-muted/10 rounded-lg">
-                  <span className="text-[10px] text-muted-foreground uppercase font-semibold">Active Plan</span>
+                  <span className="text-[10px] text-muted-foreground uppercase font-semibold">
+                    Active Plan
+                  </span>
                   <div className="text-lg font-bold text-foreground mt-1 flex items-center gap-1.5">
                     {billingPlan}
                     <Sparkles className="w-4 h-4 text-primary animate-pulse" />
                   </div>
                 </div>
                 <div className="p-4 border border-border/60 bg-muted/10 rounded-lg">
-                  <span className="text-[10px] text-muted-foreground uppercase font-semibold">Recurring Rate</span>
+                  <span className="text-[10px] text-muted-foreground uppercase font-semibold">
+                    Recurring Rate
+                  </span>
                   <p className="text-lg font-bold text-foreground mt-1">{plan.price}</p>
                 </div>
                 <div className="p-4 border border-border/60 bg-muted/10 rounded-lg">
-                  <span className="text-[10px] text-muted-foreground uppercase font-semibold">SLA Health</span>
+                  <span className="text-[10px] text-muted-foreground uppercase font-semibold">
+                    SLA Health
+                  </span>
                   <p className="text-lg font-bold text-primary mt-1">100% Guaranteed</p>
                 </div>
               </div>
@@ -613,7 +729,9 @@ export default function Settings() {
               {/* Usage quotas progress */}
               <div className="p-5 border border-border bg-muted/10 rounded-lg relative overflow-hidden">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-medium text-foreground">Monthly Ingestion Quota</span>
+                  <span className="text-xs font-medium text-foreground">
+                    Monthly Ingestion Quota
+                  </span>
                   <span className="text-xs font-bold text-foreground">
                     {plan.value.toLocaleString()} / {plan.limit} events
                   </span>
@@ -622,7 +740,11 @@ export default function Settings() {
                   <div
                     className={cn(
                       "h-full rounded-full transition-all duration-500",
-                      quotaPercent > 85 ? "bg-destructive shadow-destructive" : quotaPercent > 65 ? "bg-warning shadow-warning" : "bg-primary shadow-glow"
+                      quotaPercent > 85
+                        ? "bg-destructive shadow-destructive"
+                        : quotaPercent > 65
+                          ? "bg-warning shadow-warning"
+                          : "bg-primary shadow-glow"
                     )}
                     style={{ width: `${quotaPercent}%` }}
                   />
@@ -634,14 +756,18 @@ export default function Settings() {
               </div>
             </div>
           </Section>
-
         </div>
       </div>
 
       {/* --- DIALOG MODALS --- */}
 
       {/* 1. INVITE MEMBER DIALOG */}
-      <Dialog open={isInviteOpen} onOpenChange={(open) => { if (!open) handleResetInviteDialog(); }}>
+      <Dialog
+        open={isInviteOpen}
+        onOpenChange={(open) => {
+          if (!open) handleResetInviteDialog();
+        }}
+      >
         <DialogContent className="sm:max-w-[480px] border-border bg-card/95 backdrop-blur-xl max-h-[90vh] overflow-y-auto">
           {inviteStep === "form" && (
             <form onSubmit={handleInviteSubmit}>
@@ -656,7 +782,9 @@ export default function Settings() {
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="name" className="text-xs">Full Name</Label>
+                  <Label htmlFor="name" className="text-xs">
+                    Full Name
+                  </Label>
                   <Input
                     id="name"
                     placeholder="Alex Chen"
@@ -667,7 +795,9 @@ export default function Settings() {
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="email" className="text-xs">Email Address</Label>
+                  <Label htmlFor="email" className="text-xs">
+                    Email Address
+                  </Label>
                   <Input
                     id="email"
                     type="email"
@@ -678,10 +808,15 @@ export default function Settings() {
                     required
                   />
                 </div>
-                
+
                 <div className="grid gap-2">
-                  <Label htmlFor="role" className="text-xs">Organization Role</Label>
-                  <Select value={inviteRole} onValueChange={setInviteRole}>
+                  <Label htmlFor="role" className="text-xs">
+                    Organization Role
+                  </Label>
+                  <Select
+                    value={inviteRole}
+                    onValueChange={(val) => setInviteRole(val as TeamMemberRole)}
+                  >
                     <SelectTrigger id="role" className="bg-muted/40 border-border h-9">
                       <SelectValue placeholder="Select a role" />
                     </SelectTrigger>
@@ -708,12 +843,15 @@ export default function Settings() {
                           if (val === true) setSelectedInviteProjects([]);
                         }}
                       />
-                      <label htmlFor="all-projects" className="text-[11px] text-muted-foreground cursor-pointer select-none">
+                      <label
+                        htmlFor="all-projects"
+                        className="text-[11px] text-muted-foreground cursor-pointer select-none"
+                      >
                         All Projects (*)
                       </label>
                     </div>
                   </div>
-                  
+
                   {!allProjectsChecked && (
                     <div className="grid grid-cols-2 gap-2 p-3 bg-muted/20 border border-border/60 rounded-lg max-h-[140px] overflow-y-auto">
                       {availableProjects.map((p) => {
@@ -742,7 +880,9 @@ export default function Settings() {
                 {/* --- Environment Access Selection --- */}
                 <div className="grid gap-2.5 mt-1">
                   <div className="flex items-center justify-between">
-                    <Label className="text-xs font-semibold text-foreground">Environment Access</Label>
+                    <Label className="text-xs font-semibold text-foreground">
+                      Environment Access
+                    </Label>
                     <div className="flex items-center gap-1.5">
                       <Checkbox
                         id="all-envs"
@@ -752,12 +892,15 @@ export default function Settings() {
                           if (val === true) setSelectedInviteEnvs([]);
                         }}
                       />
-                      <label htmlFor="all-envs" className="text-[11px] text-muted-foreground cursor-pointer select-none">
+                      <label
+                        htmlFor="all-envs"
+                        className="text-[11px] text-muted-foreground cursor-pointer select-none"
+                      >
                         All Environments (*)
                       </label>
                     </div>
                   </div>
-                  
+
                   {!allEnvsChecked && (
                     <div className="flex gap-4 p-3 bg-muted/20 border border-border/60 rounded-lg justify-start">
                       {(["prod", "staging", "dev"] as const).map((env) => {
@@ -783,7 +926,12 @@ export default function Settings() {
                 </div>
               </div>
               <DialogFooter>
-                <Button type="button" variant="outline" onClick={handleResetInviteDialog} className="h-9 text-xs">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleResetInviteDialog}
+                  className="h-9 text-xs"
+                >
                   Cancel
                 </Button>
                 <Button type="submit" className="h-9 text-xs shadow-glow">
@@ -798,7 +946,8 @@ export default function Settings() {
               <Loader2 className="w-8 h-8 text-primary animate-spin mb-4" />
               <h4 className="font-semibold text-base text-foreground">Dispatching Invitation...</h4>
               <p className="text-xs text-muted-foreground max-w-xs mt-2 leading-relaxed">
-                Contacting SMTP servers, generating secure invitation link, and routing credentials for {inviteEmail}.
+                Contacting SMTP servers, generating secure invitation link, and routing credentials
+                for {inviteEmail}.
               </p>
             </div>
           )}
@@ -821,23 +970,29 @@ export default function Settings() {
                   <Send className="w-2.5 h-2.5 animate-pulse" /> Sent via SMTP
                 </div>
                 <div className="flex gap-2 border-b border-border/40 pb-2">
-                  <span className="font-semibold text-muted-foreground w-14 shrink-0 text-left">From:</span>
+                  <span className="font-semibold text-muted-foreground w-14 shrink-0 text-left">
+                    From:
+                  </span>
                   <span className="text-foreground">invitations@opsmind.io</span>
                 </div>
                 <div className="flex gap-2 border-b border-border/40 pb-2">
-                  <span className="font-semibold text-muted-foreground w-14 shrink-0 text-left">To:</span>
+                  <span className="font-semibold text-muted-foreground w-14 shrink-0 text-left">
+                    To:
+                  </span>
                   <span className="text-foreground">{sentEmailDetails?.to}</span>
                 </div>
                 <div className="flex gap-2 border-b border-border/40 pb-2">
-                  <span className="font-semibold text-muted-foreground w-14 shrink-0 text-left">Subject:</span>
+                  <span className="font-semibold text-muted-foreground w-14 shrink-0 text-left">
+                    Subject:
+                  </span>
                   <span className="text-foreground font-semibold">{sentEmailDetails?.subject}</span>
                 </div>
-                
+
                 <div className="pt-2 text-muted-foreground leading-relaxed text-xs font-sans space-y-4">
                   <p className="whitespace-pre-line">{sentEmailDetails?.body}</p>
-                  
+
                   <div className="pt-3 pb-1 flex justify-center">
-                    <Button 
+                    <Button
                       type="button"
                       onClick={() => {
                         if (simulatingMemberId) {
@@ -853,7 +1008,11 @@ export default function Settings() {
               </div>
 
               <DialogFooter className="pt-2">
-                <Button onClick={handleResetInviteDialog} variant="outline" className="h-9 text-xs w-full">
+                <Button
+                  onClick={handleResetInviteDialog}
+                  variant="outline"
+                  className="h-9 text-xs w-full"
+                >
                   Close and Keep Pending
                 </Button>
               </DialogFooter>
@@ -877,7 +1036,9 @@ export default function Settings() {
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="grid gap-2">
-                <Label htmlFor="tokenName" className="text-xs">Token Name / Description</Label>
+                <Label htmlFor="tokenName" className="text-xs">
+                  Token Name / Description
+                </Label>
                 <Input
                   id="tokenName"
                   placeholder="e.g. github-actions-ci"
@@ -888,7 +1049,9 @@ export default function Settings() {
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="tokenScope" className="text-xs">API Scope / Permission</Label>
+                <Label htmlFor="tokenScope" className="text-xs">
+                  API Scope / Permission
+                </Label>
                 <Select value={tokenScope} onValueChange={setTokenScope}>
                   <SelectTrigger id="tokenScope" className="bg-muted/40 border-border h-9">
                     <SelectValue placeholder="Select a scope" />
@@ -903,7 +1066,12 @@ export default function Settings() {
               </div>
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setIsTokenOpen(false)} className="h-9 text-xs">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsTokenOpen(false)}
+                className="h-9 text-xs"
+              >
                 Cancel
               </Button>
               <Button type="submit" className="h-9 text-xs shadow-glow">
@@ -915,7 +1083,12 @@ export default function Settings() {
       </Dialog>
 
       {/* 3. SECRET KEY GENERATED DIALOG */}
-      <Dialog open={generatedKey !== null} onOpenChange={(open) => { if (!open) setGeneratedKey(null); }}>
+      <Dialog
+        open={generatedKey !== null}
+        onOpenChange={(open) => {
+          if (!open) setGeneratedKey(null);
+        }}
+      >
         <DialogContent className="sm:max-w-[460px] border-border bg-card/95 backdrop-blur-xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-primary">
@@ -932,7 +1105,9 @@ export default function Settings() {
               <Button
                 size="icon"
                 variant="ghost"
-                onClick={() => { if (generatedKey) handleCopy(generatedKey, "Secret API Key"); }}
+                onClick={() => {
+                  if (generatedKey) handleCopy(generatedKey, "Secret API Key");
+                }}
                 className="h-8 w-8 text-muted-foreground hover:text-foreground shrink-0"
               >
                 <Copy className="w-4 h-4" />
@@ -940,7 +1115,10 @@ export default function Settings() {
             </div>
           </div>
           <DialogFooter>
-            <Button onClick={() => setGeneratedKey(null)} className="h-9 text-xs w-full shadow-glow">
+            <Button
+              onClick={() => setGeneratedKey(null)}
+              className="h-9 text-xs w-full shadow-glow"
+            >
               I have saved the key safely
             </Button>
           </DialogFooter>
@@ -1008,10 +1186,18 @@ export default function Settings() {
                   </h4>
                   <div className="mt-2.5 flex items-baseline">
                     <span className="text-xl font-bold text-foreground">{planItem.price}</span>
-                    {planItem.freq && <span className="text-[10px] text-muted-foreground ml-1">/{planItem.freq}</span>}
+                    {planItem.freq && (
+                      <span className="text-[10px] text-muted-foreground ml-1">
+                        /{planItem.freq}
+                      </span>
+                    )}
                   </div>
-                  <p className="text-[10px] text-primary/95 font-bold mt-1.5 uppercase font-mono">{planItem.events} events</p>
-                  <p className="text-[10px] text-muted-foreground mt-2 leading-relaxed">{planItem.desc}</p>
+                  <p className="text-[10px] text-primary/95 font-bold mt-1.5 uppercase font-mono">
+                    {planItem.events} events
+                  </p>
+                  <p className="text-[10px] text-muted-foreground mt-2 leading-relaxed">
+                    {planItem.desc}
+                  </p>
                 </div>
                 <Button
                   size="sm"

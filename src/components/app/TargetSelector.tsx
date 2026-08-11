@@ -48,8 +48,8 @@ export function MultiSelect<T extends string>({
   const display = isAll
     ? allLabel
     : values.length === 1
-    ? values[0]
-    : `${values.length} ${label.toLowerCase()}`;
+      ? values[0]
+      : `${values.length} ${label.toLowerCase()}`;
 
   const toggle = (v: T) => {
     const set = new Set(values.length === options.length ? [] : values);
@@ -66,7 +66,7 @@ export function MultiSelect<T extends string>({
           size="sm"
           className={cn(
             "h-8 font-mono text-xs gap-1.5",
-            !isAll && "border-primary/40 text-primary bg-primary/5",
+            !isAll && "border-primary/40 text-primary bg-primary/5"
           )}
         >
           <Icon className="w-3.5 h-3.5" />
@@ -74,10 +74,7 @@ export function MultiSelect<T extends string>({
           <ChevronDown className="w-3 h-3 opacity-60" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        className="w-52 bg-card/95 backdrop-blur-md border-border"
-      >
+      <DropdownMenuContent align="end" className="w-52 bg-card/95 backdrop-blur-md border-border">
         <DropdownMenuLabel className="text-[10px] uppercase font-mono text-muted-foreground tracking-wider">
           {label}
         </DropdownMenuLabel>
@@ -87,9 +84,7 @@ export function MultiSelect<T extends string>({
           onClick={() => onChange([])}
           className="w-full flex items-center gap-2 px-2 py-1.5 text-xs font-mono hover:bg-muted/40 rounded-sm"
         >
-          <Check
-            className={cn("w-3 h-3", isAll ? "opacity-100 text-primary" : "opacity-0")}
-          />
+          <Check className={cn("w-3 h-3", isAll ? "opacity-100 text-primary" : "opacity-0")} />
           {allLabel}
         </button>
         <DropdownMenuSeparator className="bg-border/50" />

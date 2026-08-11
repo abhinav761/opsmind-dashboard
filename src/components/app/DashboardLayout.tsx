@@ -1,9 +1,20 @@
 import { ReactNode, useEffect, useState } from "react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
-import { 
-  Bell, Search, Command, LogOut, Settings as SettingsIcon, User as UserIcon,
-  LayoutDashboard, FolderKanban, Network, Activity, BarChart3, AlertTriangle, Mail
+import {
+  Bell,
+  Search,
+  Command,
+  LogOut,
+  Settings as SettingsIcon,
+  User as UserIcon,
+  LayoutDashboard,
+  FolderKanban,
+  Network,
+  Activity,
+  BarChart3,
+  AlertTriangle,
+  Mail,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -77,11 +88,15 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
       if (saved) {
         const list = JSON.parse(saved);
         const updated = list.map((m: any) =>
-          m.email.toLowerCase() === user.email.toLowerCase() ? { ...m, status: "active" as const } : m
+          m.email.toLowerCase() === user.email.toLowerCase()
+            ? { ...m, status: "active" as const }
+            : m
         );
         localStorage.setItem("om_settings_members", JSON.stringify(updated));
         setIsPendingInvite(false);
-        toast.success("Welcome! You have successfully accepted the invitation and joined the workspace.");
+        toast.success(
+          "Welcome! You have successfully accepted the invitation and joined the workspace."
+        );
         window.location.reload();
       }
     } catch (e) {
@@ -96,10 +111,10 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
   const activeIncidentsList = incidents.filter((i) => i.status !== "resolved");
   const hasSev1 = activeIncidentsList.some((i) => i.severity === "sev1");
   const hasSev2 = activeIncidentsList.some((i) => i.severity === "sev2");
-  
+
   let statusText = "all systems operational";
   let statusDotColor = "bg-primary text-primary";
-  
+
   if (activeIncidentsList.length > 0) {
     if (hasSev1) {
       statusText = "system status: critical";
@@ -165,7 +180,7 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
               }
             }
           }
-          
+
           setIncidents((prev) => {
             if (payload.eventType === "DELETE") {
               const deletedInc = payload.old as any;
@@ -173,7 +188,7 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
             }
             const data = newInc || oldInc;
             if (!data) return prev;
-            
+
             const idx = prev.findIndex((i) => i.id === data.id);
             if (idx > -1) {
               const next = [...prev];
@@ -191,7 +206,8 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
     };
   }, []);
 
-  const displayName = user?.user_metadata?.display_name || user?.user_metadata?.full_name || user?.email || "User";
+  const displayName =
+    user?.user_metadata?.display_name || user?.user_metadata?.full_name || user?.email || "User";
   const initials = displayName
     .split(" ")
     .map((n: string) => n[0])
@@ -207,7 +223,9 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
           <header className="h-14 border-b border-border flex items-center px-4 gap-3 sticky top-0 z-30 bg-background/80 backdrop-blur-xl">
             <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
             <div className="hidden md:flex items-center gap-2 ml-2 text-xs text-muted-foreground font-mono">
-              <span className={cn("pulse-dot inline-block w-1.5 h-1.5 rounded-full", statusDotColor)} />
+              <span
+                className={cn("pulse-dot inline-block w-1.5 h-1.5 rounded-full", statusDotColor)}
+              />
               <span>{statusText}</span>
             </div>
             <div className="flex-grow max-w-lg mx-auto hidden lg:flex items-center gap-2">
@@ -228,26 +246,41 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
                 }}
                 className="h-8 px-2.5 rounded-md border border-border bg-muted/40 text-xs font-mono text-foreground transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               >
-                <option value="all" className="bg-background text-foreground">All applications</option>
-                <option value="api-core" className="bg-background text-foreground">api-core</option>
-                <option value="edge-gateway" className="bg-background text-foreground">edge-gateway</option>
-                <option value="auth-service" className="bg-background text-foreground">auth-service</option>
-                <option value="event-bus" className="bg-background text-foreground">event-bus</option>
-                <option value="metrics-ingest" className="bg-background text-foreground">metrics-ingest</option>
-                <option value="postgres-primary" className="bg-background text-foreground">postgres-primary</option>
-                <option value="redis-cluster" className="bg-background text-foreground">redis-cluster</option>
-                <option value="anomaly-detector" className="bg-background text-foreground">anomaly-detector</option>
+                <option value="all" className="bg-background text-foreground">
+                  All applications
+                </option>
+                <option value="api-core" className="bg-background text-foreground">
+                  api-core
+                </option>
+                <option value="edge-gateway" className="bg-background text-foreground">
+                  edge-gateway
+                </option>
+                <option value="auth-service" className="bg-background text-foreground">
+                  auth-service
+                </option>
+                <option value="event-bus" className="bg-background text-foreground">
+                  event-bus
+                </option>
+                <option value="metrics-ingest" className="bg-background text-foreground">
+                  metrics-ingest
+                </option>
+                <option value="postgres-primary" className="bg-background text-foreground">
+                  postgres-primary
+                </option>
+                <option value="redis-cluster" className="bg-background text-foreground">
+                  redis-cluster
+                </option>
+                <option value="anomaly-detector" className="bg-background text-foreground">
+                  anomaly-detector
+                </option>
               </select>
 
-              <div 
-                className="relative flex-grow cursor-pointer"
-                onClick={() => setOpen(true)}
-              >
+              <div className="relative flex-grow cursor-pointer" onClick={() => setOpen(true)}>
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
-                <Input 
-                  placeholder="Search services, deploys, logs..." 
-                  className="pl-9 pr-12 h-8 bg-muted/40 border-border text-sm cursor-pointer select-none" 
-                  readOnly 
+                <Input
+                  placeholder="Search services, deploys, logs..."
+                  className="pl-9 pr-12 h-8 bg-muted/40 border-border text-sm cursor-pointer select-none"
+                  readOnly
                 />
                 <kbd className="absolute right-2 top-1/2 -translate-y-1/2 hidden md:inline-flex items-center gap-0.5 text-[10px] font-mono text-muted-foreground border border-border rounded px-1.5 py-0.5">
                   <Command className="w-2.5 h-2.5" />K
@@ -256,18 +289,30 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
             </div>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground relative mr-2">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 text-muted-foreground relative mr-2"
+                >
                   <Bell className="w-4 h-4" />
                   {incidents.filter((i) => i.status !== "resolved").length > 0 && (
                     <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-destructive animate-pulse" />
                   )}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-80 mt-1 border-border bg-card/90 backdrop-blur-md" align="end" forceMount>
+              <DropdownMenuContent
+                className="w-80 mt-1 border-border bg-card/90 backdrop-blur-md"
+                align="end"
+                forceMount
+              >
                 <DropdownMenuLabel className="font-display font-semibold flex items-center justify-between text-xs py-2 px-3 text-foreground">
-                  <span>Active incidents ({incidents.filter((i) => i.status !== "resolved").length})</span>
+                  <span>
+                    Active incidents ({incidents.filter((i) => i.status !== "resolved").length})
+                  </span>
                   {incidents.filter((i) => i.status !== "resolved").length > 0 && (
-                    <Badge variant="destructive" className="text-[9px] uppercase scale-90">critical</Badge>
+                    <Badge variant="destructive" className="text-[9px] uppercase scale-90">
+                      critical
+                    </Badge>
                   )}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="bg-border/50" />
@@ -277,73 +322,85 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
                       No active incidents
                     </div>
                   ) : (
-                    incidents.filter((i) => i.status !== "resolved").map((inc) => (
-                      <div 
-                        key={inc.id} 
-                        className="p-3 text-xs flex flex-col gap-1.5 hover:bg-muted/20 cursor-pointer"
-                        onClick={() => {
-                          if (window.location.pathname !== "/dashboard") {
-                            navigate(`/dashboard?highlightIncident=${inc.id}`);
-                          } else {
-                            const el = document.getElementById(`incident-${inc.id}`);
-                            if (el) {
-                              el.scrollIntoView({ behavior: "smooth", block: "center" });
-                              el.classList.add("ring-2", "ring-primary", "animate-pulse");
-                              setTimeout(() => {
-                                el.classList.remove("ring-2", "ring-primary", "animate-pulse");
-                              }, 3000);
-                            }
-                          }
-                        }}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[10px] text-muted-foreground uppercase flex items-center gap-1">
-                            <span className={cn(
-                              "w-1.5 h-1.5 rounded-full",
-                              inc.severity === "sev1" ? "bg-destructive" : inc.severity === "sev2" ? "bg-warning" : "bg-muted-foreground"
-                            )} />
-                            {inc.severity} · {inc.service}
-                          </span>
-                          <span className="text-[9px] text-muted-foreground font-mono">
-                            {Math.max(0, Math.round((Date.now() - new Date(inc.at).getTime()) / 60000))}m ago
-                          </span>
-                        </div>
-                        <p className="font-medium text-foreground/90 truncate">{inc.title}</p>
-                        <div className="flex justify-end gap-1.5 pt-1">
-                          <button
-                            onClick={async (e) => {
-                              e.stopPropagation();
-                              try {
-                                const nextStatus = inc.status === "open" ? "ack" : "resolved";
-                                const { error } = await supabase
-                                  .from("telemetry_incidents")
-                                  .update({ status: nextStatus })
-                                  .eq("id", inc.id);
-                                if (error) throw error;
-                              } catch (err: any) {
-                                toast.error(err.message || "Failed to update incident");
+                    incidents
+                      .filter((i) => i.status !== "resolved")
+                      .map((inc) => (
+                        <div
+                          key={inc.id}
+                          className="p-3 text-xs flex flex-col gap-1.5 hover:bg-muted/20 cursor-pointer"
+                          onClick={() => {
+                            if (window.location.pathname !== "/dashboard") {
+                              navigate(`/dashboard?highlightIncident=${inc.id}`);
+                            } else {
+                              const el = document.getElementById(`incident-${inc.id}`);
+                              if (el) {
+                                el.scrollIntoView({ behavior: "smooth", block: "center" });
+                                el.classList.add("ring-2", "ring-primary", "animate-pulse");
+                                setTimeout(() => {
+                                  el.classList.remove("ring-2", "ring-primary", "animate-pulse");
+                                }, 3000);
                               }
-                            }}
-                            className="px-2 py-0.5 rounded bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 text-[9px] font-mono uppercase transition-colors"
-                          >
-                            {inc.status === "open" ? "Acknowledge" : "Resolve"}
-                          </button>
+                            }
+                          }}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-[10px] text-muted-foreground uppercase flex items-center gap-1">
+                              <span
+                                className={cn(
+                                  "w-1.5 h-1.5 rounded-full",
+                                  inc.severity === "sev1"
+                                    ? "bg-destructive"
+                                    : inc.severity === "sev2"
+                                      ? "bg-warning"
+                                      : "bg-muted-foreground"
+                                )}
+                              />
+                              {inc.severity} · {inc.service}
+                            </span>
+                            <span className="text-[9px] text-muted-foreground font-mono">
+                              {Math.max(
+                                0,
+                                Math.round((Date.now() - new Date(inc.at).getTime()) / 60000)
+                              )}
+                              m ago
+                            </span>
+                          </div>
+                          <p className="font-medium text-foreground/90 truncate">{inc.title}</p>
+                          <div className="flex justify-end gap-1.5 pt-1">
+                            <button
+                              onClick={async (e) => {
+                                e.stopPropagation();
+                                try {
+                                  const nextStatus = inc.status === "open" ? "ack" : "resolved";
+                                  const { error } = await supabase
+                                    .from("telemetry_incidents")
+                                    .update({ status: nextStatus })
+                                    .eq("id", inc.id);
+                                  if (error) throw error;
+                                } catch (err: any) {
+                                  toast.error(err.message || "Failed to update incident");
+                                }
+                              }}
+                              className="px-2 py-0.5 rounded bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 text-[9px] font-mono uppercase transition-colors"
+                            >
+                              {inc.status === "open" ? "Acknowledge" : "Resolve"}
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    ))
+                      ))
                   )}
                 </div>
               </DropdownMenuContent>
             </DropdownMenu>
-            
+
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button className="outline-none focus:ring-2 focus:ring-primary/20 rounded-full shrink-0">
                   {user?.user_metadata?.avatar_url ? (
-                    <img 
-                      src={user.user_metadata.avatar_url} 
-                      alt="Profile" 
-                      className="w-8 h-8 rounded-full object-cover border border-primary/20 hover:border-primary/40 transition-colors shadow-glow" 
+                    <img
+                      src={user.user_metadata.avatar_url}
+                      alt="Profile"
+                      className="w-8 h-8 rounded-full object-cover border border-primary/20 hover:border-primary/40 transition-colors shadow-glow"
                     />
                   ) : (
                     <div className="w-8 h-8 rounded-full bg-gradient-primary grid place-items-center text-[11px] font-bold text-primary-foreground hover:opacity-90 transition-opacity shadow-glow">
@@ -352,26 +409,33 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
                   )}
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56 mt-1 border-border bg-card/90 backdrop-blur-md" align="end" forceMount>
+              <DropdownMenuContent
+                className="w-56 mt-1 border-border bg-card/90 backdrop-blur-md"
+                align="end"
+                forceMount
+              >
                 <DropdownMenuLabel className="font-normal">
                   <div className="flex flex-col space-y-1">
                     <p className="text-sm font-medium leading-none text-foreground">
-                      {user?.user_metadata?.display_name || user?.user_metadata?.full_name || "User"}
+                      {user?.user_metadata?.display_name ||
+                        user?.user_metadata?.full_name ||
+                        "User"}
                     </p>
-                    <p className="text-xs leading-none text-muted-foreground">
-                      {user?.email}
-                    </p>
+                    <p className="text-xs leading-none text-muted-foreground">{user?.email}</p>
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="bg-border/50" />
                 <DropdownMenuItem asChild>
-                  <Link to="/profile" className="w-full flex items-center gap-2 cursor-pointer text-muted-foreground hover:text-foreground">
+                  <Link
+                    to="/profile"
+                    className="w-full flex items-center gap-2 cursor-pointer text-muted-foreground hover:text-foreground"
+                  >
                     <UserIcon className="w-4 h-4" />
                     <span>Edit profile</span>
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator className="bg-border/50" />
-                <DropdownMenuItem 
+                <DropdownMenuItem
                   onClick={() => signOut()}
                   className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer flex items-center gap-2"
                 >
@@ -381,14 +445,15 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
               </DropdownMenuContent>
             </DropdownMenu>
           </header>
-          
+
           {/* Pending self-acceptance invite banner */}
           {isPendingInvite && memberProfile && (
             <div className="bg-primary/20 border-b border-primary/30 py-2.5 px-6 flex items-center justify-between text-xs font-mono text-primary flex-wrap gap-2 animate-in-down relative z-25">
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-primary animate-pulse" />
                 <span>
-                  You have a pending invitation to join this workspace as a <strong>{memberProfile.role}</strong>.
+                  You have a pending invitation to join this workspace as a{" "}
+                  <strong>{memberProfile.role}</strong>.
                 </span>
               </div>
               <Button
@@ -405,7 +470,9 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
             {(title || actions) && (
               <div className="px-6 lg:px-8 pt-8 pb-6 flex items-start justify-between gap-4 flex-wrap">
                 <div>
-                  {title && <h1 className="font-display text-2xl lg:text-3xl font-bold">{title}</h1>}
+                  {title && (
+                    <h1 className="font-display text-2xl lg:text-3xl font-bold">{title}</h1>
+                  )}
                   {subtitle && <p className="text-sm text-muted-foreground/90 mt-1">{subtitle}</p>}
                 </div>
                 {actions && <div className="flex items-center gap-2">{actions}</div>}
@@ -420,25 +487,50 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
         <CommandInput placeholder="Type a command or search..." />
         <CommandList className="bg-card border-border">
           <CommandEmpty>No results found.</CommandEmpty>
-          
+
           <CommandGroup heading="Navigation">
-            <CommandItem onSelect={() => { navigate("/dashboard"); setOpen(false); }}>
+            <CommandItem
+              onSelect={() => {
+                navigate("/dashboard");
+                setOpen(false);
+              }}
+            >
               <LayoutDashboard className="mr-2 h-4 w-4" />
               <span>Go to Dashboard</span>
             </CommandItem>
-            <CommandItem onSelect={() => { navigate("/projects"); setOpen(false); }}>
+            <CommandItem
+              onSelect={() => {
+                navigate("/projects");
+                setOpen(false);
+              }}
+            >
               <FolderKanban className="mr-2 h-4 w-4" />
               <span>Go to Projects</span>
             </CommandItem>
-            <CommandItem onSelect={() => { navigate("/architecture"); setOpen(false); }}>
+            <CommandItem
+              onSelect={() => {
+                navigate("/architecture");
+                setOpen(false);
+              }}
+            >
               <Network className="mr-2 h-4 w-4" />
               <span>Go to Architecture Map</span>
             </CommandItem>
-            <CommandItem onSelect={() => { navigate("/activity"); setOpen(false); }}>
+            <CommandItem
+              onSelect={() => {
+                navigate("/activity");
+                setOpen(false);
+              }}
+            >
               <Activity className="mr-2 h-4 w-4" />
               <span>Go to Activity Log</span>
             </CommandItem>
-            <CommandItem onSelect={() => { navigate("/analytics"); setOpen(false); }}>
+            <CommandItem
+              onSelect={() => {
+                navigate("/analytics");
+                setOpen(false);
+              }}
+            >
               <BarChart3 className="mr-2 h-4 w-4" />
               <span>Go to Analytics & Intelligence</span>
             </CommandItem>
@@ -448,22 +540,30 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
 
           <CommandGroup heading="Services / Applications">
             {services
-              .filter(s => headerService === "all" || s.name === headerService)
+              .filter((s) => headerService === "all" || s.name === headerService)
               .map((s) => (
-                <CommandItem 
-                  key={s.id} 
+                <CommandItem
+                  key={s.id}
                   onSelect={() => {
                     navigate(`/activity?service=${s.name}`);
                     setOpen(false);
                   }}
                   className="cursor-pointer"
                 >
-                  <span className={cn(
-                    "w-2 h-2 rounded-full mr-2",
-                    s.status === "healthy" ? "bg-primary" : s.status === "degraded" ? "bg-warning" : "bg-destructive"
-                  )} />
+                  <span
+                    className={cn(
+                      "w-2 h-2 rounded-full mr-2",
+                      s.status === "healthy"
+                        ? "bg-primary"
+                        : s.status === "degraded"
+                          ? "bg-warning"
+                          : "bg-destructive"
+                    )}
+                  />
                   <span className="font-mono text-xs">{s.name}</span>
-                  <span className="ml-auto text-[10px] text-muted-foreground uppercase font-mono">{s.status}</span>
+                  <span className="ml-auto text-[10px] text-muted-foreground uppercase font-mono">
+                    {s.status}
+                  </span>
                 </CommandItem>
               ))}
           </CommandGroup>
@@ -472,9 +572,13 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
 
           <CommandGroup heading="Active Incidents">
             {incidents
-              .filter((i) => i.status !== "resolved" && (headerService === "all" || i.service === headerService))
+              .filter(
+                (i) =>
+                  i.status !== "resolved" &&
+                  (headerService === "all" || i.service === headerService)
+              )
               .map((inc) => (
-                <CommandItem 
+                <CommandItem
                   key={inc.id}
                   onSelect={async () => {
                     try {
@@ -493,7 +597,9 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
                 >
                   <AlertTriangle className="mr-2 h-4 w-4 text-warning shrink-0" />
                   <span className="truncate text-xs">{inc.title}</span>
-                  <span className="ml-auto font-mono text-[9px] uppercase border border-border rounded px-1.5 py-0.5">{inc.severity}</span>
+                  <span className="ml-auto font-mono text-[9px] uppercase border border-border rounded px-1.5 py-0.5">
+                    {inc.severity}
+                  </span>
                 </CommandItem>
               ))}
           </CommandGroup>

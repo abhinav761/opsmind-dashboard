@@ -13,7 +13,9 @@ export function useDashboardFilters() {
     }
     const singleServiceUrl = searchParams.get("service");
     if (singleServiceUrl !== null) {
-      return singleServiceUrl && singleServiceUrl !== "all" ? [singleServiceUrl as ServiceName] : [];
+      return singleServiceUrl && singleServiceUrl !== "all"
+        ? [singleServiceUrl as ServiceName]
+        : [];
     }
     const saved = localStorage.getItem("opsmind_selected_services");
     if (saved) {
@@ -109,7 +111,8 @@ export function useDashboardFilters() {
     if (servicesUrl !== null) {
       nextServices = servicesUrl ? (servicesUrl.split(",") as ServiceName[]) : [];
     } else if (singleServiceUrl !== null) {
-      nextServices = singleServiceUrl && singleServiceUrl !== "all" ? [singleServiceUrl as ServiceName] : [];
+      nextServices =
+        singleServiceUrl && singleServiceUrl !== "all" ? [singleServiceUrl as ServiceName] : [];
     } else {
       const saved = localStorage.getItem("opsmind_selected_services");
       if (saved) {

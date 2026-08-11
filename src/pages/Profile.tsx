@@ -17,7 +17,9 @@ export default function Profile() {
 
   useEffect(() => {
     if (user) {
-      setDisplayNameInput(user?.user_metadata?.display_name || user?.user_metadata?.full_name || "");
+      setDisplayNameInput(
+        user?.user_metadata?.display_name || user?.user_metadata?.full_name || ""
+      );
       setRoleInput(user?.user_metadata?.role || "Engineering lead");
       setTimezoneInput(user?.user_metadata?.timezone || "UTC−5 / America/New_York");
       setAvatarUrlInput(user?.user_metadata?.avatar_url || "");
@@ -37,7 +39,7 @@ export default function Profile() {
           role: roleInput,
           timezone: timezoneInput,
           avatar_url: avatarUrlInput,
-        }
+        },
       });
       if (error) throw error;
       toast.success("Profile updated successfully!");
@@ -54,56 +56,63 @@ export default function Profile() {
         <section className="card-surface rounded-lg p-6">
           <header className="mb-5">
             <h3 className="font-display font-semibold">Profile Settings</h3>
-            <p className="text-xs text-muted-foreground mt-0.5">Update your display details, role, and timezone</p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Update your display details, role, and timezone
+            </p>
           </header>
           <form onSubmit={handleSaveProfile} className="space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label className="text-xs text-muted-foreground">Display name</Label>
-                <Input 
-                  value={displayNameInput} 
-                  onChange={(e) => setDisplayNameInput(e.target.value)} 
+                <Input
+                  value={displayNameInput}
+                  onChange={(e) => setDisplayNameInput(e.target.value)}
                   className="bg-muted/30 border-border"
                   required
                 />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs text-muted-foreground">Email</Label>
-                <Input 
-                  value={userEmail} 
-                  disabled 
+                <Input
+                  value={userEmail}
+                  disabled
                   type="email"
                   className="bg-muted/30 border-border disabled:opacity-60 disabled:cursor-not-allowed"
                 />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs text-muted-foreground">Role</Label>
-                <Input 
-                  value={roleInput} 
-                  onChange={(e) => setRoleInput(e.target.value)} 
+                <Input
+                  value={roleInput}
+                  onChange={(e) => setRoleInput(e.target.value)}
                   className="bg-muted/30 border-border"
                 />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs text-muted-foreground">Timezone</Label>
-                <Input 
-                  value={timezoneInput} 
-                  onChange={(e) => setTimezoneInput(e.target.value)} 
+                <Input
+                  value={timezoneInput}
+                  onChange={(e) => setTimezoneInput(e.target.value)}
                   className="bg-muted/30 border-border"
                 />
               </div>
               <div className="space-y-1.5 md:col-span-2">
                 <Label className="text-xs text-muted-foreground">Avatar URL</Label>
-                <Input 
-                  value={avatarUrlInput} 
-                  onChange={(e) => setAvatarUrlInput(e.target.value)} 
+                <Input
+                  value={avatarUrlInput}
+                  onChange={(e) => setAvatarUrlInput(e.target.value)}
                   placeholder="https://example.com/avatar.png"
                   className="bg-muted/30 border-border"
                 />
               </div>
             </div>
             <div className="flex justify-end mt-6 pt-4 border-t border-border/50">
-              <Button type="submit" disabled={isSaving} size="sm" className="bg-gradient-primary text-primary-foreground">
+              <Button
+                type="submit"
+                disabled={isSaving}
+                size="sm"
+                className="bg-gradient-primary text-primary-foreground"
+              >
                 {isSaving ? "Saving..." : "Save changes"}
               </Button>
             </div>

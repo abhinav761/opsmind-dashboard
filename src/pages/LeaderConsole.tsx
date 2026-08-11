@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { DashboardLayout } from "@/components/app/DashboardLayout";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -27,16 +28,17 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { getStoredProjects, Project } from "@/lib/mock";
+import type { TeamMemberRole, TeamMemberStatus } from "@/types/team";
 
 interface TeamMember {
   id: string;
   name: string;
   email: string;
-  role: string;
+  role: TeamMemberRole;
   isOwner?: boolean;
   projectAccess: string[];
   envAccess: string[];
-  status: "active" | "pending";
+  status: TeamMemberStatus;
 }
 
 export default function LeaderConsole() {
@@ -81,9 +83,34 @@ export default function LeaderConsole() {
     const saved = localStorage.getItem("om_settings_members");
     if (saved) return JSON.parse(saved);
     return [
-      { id: "1", name: "Sravanthi", email: "sravanthi@opsmind.io", role: "Owner", isOwner: true, projectAccess: ["*"], envAccess: ["*"], status: "active" },
-      { id: "2", name: "Alex Rivera", email: "alex@opsmind.io", role: "Admin", projectAccess: ["opsmind-core", "edge"], envAccess: ["prod", "staging"], status: "active" },
-      { id: "3", name: "Sarah Chen", email: "sarah@opsmind.io", role: "Member", projectAccess: ["web"], envAccess: ["dev"], status: "active" },
+      {
+        id: "1",
+        name: "Sravanthi",
+        email: "sravanthi@opsmind.io",
+        role: "Owner",
+        isOwner: true,
+        projectAccess: ["*"],
+        envAccess: ["*"],
+        status: "active",
+      },
+      {
+        id: "2",
+        name: "Alex Rivera",
+        email: "alex@opsmind.io",
+        role: "Admin",
+        projectAccess: ["opsmind-core", "edge"],
+        envAccess: ["prod", "staging"],
+        status: "active",
+      },
+      {
+        id: "3",
+        name: "Sarah Chen",
+        email: "sarah@opsmind.io",
+        role: "Member",
+        projectAccess: ["web"],
+        envAccess: ["dev"],
+        status: "active",
+      },
     ];
   });
 
@@ -168,10 +195,8 @@ export default function LeaderConsole() {
     toast.success(`Updated ${env.toUpperCase()} environment access for ${memberName}`);
   };
 
-  const handleChangeRole = (memberId: string, role: string) => {
-    setMembers((prev) =>
-      prev.map((m) => (m.id === memberId ? { ...m, role } : m))
-    );
+  const handleChangeRole = (memberId: string, role: TeamMemberRole) => {
+    setMembers((prev) => prev.map((m) => (m.id === memberId ? { ...m, role } : m)));
     const memberName = members.find((m) => m.id === memberId)?.name || "Member";
     toast.success(`Role for ${memberName} updated to ${role}`);
   };
@@ -192,7 +217,7 @@ export default function LeaderConsole() {
 
   // Audit alerts (e.g. Viewer has prod access)
   const auditAlerts = members.filter((m) => {
-    const isViewer = m.role === "Viewer";
+    const isViewer = m.role === "viewer";
     const hasProd = m.envAccess.includes("*") || m.envAccess.includes("prod");
     return isViewer && hasProd;
   });
@@ -219,10 +244,14 @@ export default function LeaderConsole() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div className="card-surface rounded-lg p-4 flex items-center justify-between border border-border/50 font-mono">
           <div>
-            <span className="text-[10px] text-muted-foreground uppercase font-semibold">Active Members</span>
+            <span className="text-[10px] text-muted-foreground uppercase font-semibold">
+              Active Members
+            </span>
             <h3 className="text-2xl font-bold text-foreground mt-1">{activeCount}</h3>
             {pendingCount > 0 && (
-              <span className="text-[10px] text-muted-foreground">+{pendingCount} pending acceptance</span>
+              <span className="text-[10px] text-muted-foreground">
+                +{pendingCount} pending acceptance
+              </span>
             )}
           </div>
           <div className="w-10 h-10 rounded-full bg-primary/10 border border-primary/20 grid place-items-center">
@@ -232,7 +261,9 @@ export default function LeaderConsole() {
 
         <div className="card-surface rounded-lg p-4 flex items-center justify-between border border-border/50 font-mono">
           <div>
-            <span className="text-[10px] text-muted-foreground uppercase font-semibold">Total Projects</span>
+            <span className="text-[10px] text-muted-foreground uppercase font-semibold">
+              Total Projects
+            </span>
             <h3 className="text-2xl font-bold text-foreground mt-1">{projects.length}</h3>
             <span className="text-[10px] text-muted-foreground">in active repository</span>
           </div>
@@ -243,9 +274,13 @@ export default function LeaderConsole() {
 
         <div className="card-surface rounded-lg p-4 flex items-center justify-between border border-border/50 font-mono">
           <div>
-            <span className="text-[10px] text-muted-foreground uppercase font-semibold">Project Coverage</span>
+            <span className="text-[10px] text-muted-foreground uppercase font-semibold">
+              Project Coverage
+            </span>
             <h3 className="text-2xl font-bold text-foreground mt-1">{coveragePercent}%</h3>
-            <span className="text-[10px] text-muted-foreground">{assignedSlugs.size} of {projects.length} staffed</span>
+            <span className="text-[10px] text-muted-foreground">
+              {assignedSlugs.size} of {projects.length} staffed
+            </span>
           </div>
           <div className="w-10 h-10 rounded-full bg-primary/10 border border-primary/20 grid place-items-center">
             <ShieldCheck className="w-5 h-5 text-primary" />
@@ -254,23 +289,29 @@ export default function LeaderConsole() {
 
         <div className="card-surface rounded-lg p-4 flex items-center justify-between border border-border/50 font-mono">
           <div>
-            <span className="text-[10px] text-muted-foreground uppercase font-semibold">Audit Alerts</span>
-            <h3 className={cn(
-              "text-2xl font-bold mt-1",
-              auditAlerts.length > 0 ? "text-warning animate-pulse" : "text-emerald-400"
-            )}>
+            <span className="text-[10px] text-muted-foreground uppercase font-semibold">
+              Audit Alerts
+            </span>
+            <h3
+              className={cn(
+                "text-2xl font-bold mt-1",
+                auditAlerts.length > 0 ? "text-warning animate-pulse" : "text-emerald-400"
+              )}
+            >
               {auditAlerts.length}
             </h3>
             <span className="text-[10px] text-muted-foreground">
               {auditAlerts.length > 0 ? "Viewers with Prod Access" : "Zero access risks"}
             </span>
           </div>
-          <div className={cn(
-            "w-10 h-10 rounded-full grid place-items-center border",
-            auditAlerts.length > 0
-              ? "bg-warning/10 border-warning/20"
-              : "bg-emerald-500/10 border-emerald-500/20"
-          )}>
+          <div
+            className={cn(
+              "w-10 h-10 rounded-full grid place-items-center border",
+              auditAlerts.length > 0
+                ? "bg-warning/10 border-warning/20"
+                : "bg-emerald-500/10 border-emerald-500/20"
+            )}
+          >
             {auditAlerts.length > 0 ? (
               <ShieldAlert className="w-5 h-5 text-warning" />
             ) : (
@@ -285,13 +326,18 @@ export default function LeaderConsole() {
         <div className="mb-6 p-4 border border-warning/20 bg-warning/5 rounded-lg flex items-start gap-3 text-xs text-warning/90 font-mono leading-relaxed">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <div>
-            <p className="font-semibold text-warning">Security Audit Warning: Access Policies Violated</p>
+            <p className="font-semibold text-warning">
+              Security Audit Warning: Access Policies Violated
+            </p>
             <p className="mt-1">
-              The following team members are set to **Viewer** role but have access to the **Production (prod)** environment. Consider removing their production scopes below:
+              The following team members are set to **Viewer** role but have access to the
+              **Production (prod)** environment. Consider removing their production scopes below:
             </p>
             <ul className="list-disc list-inside mt-2 font-medium">
               {auditAlerts.map((a) => (
-                <li key={a.id}>{a.name} ({a.email})</li>
+                <li key={a.id}>
+                  {a.name} ({a.email})
+                </li>
               ))}
             </ul>
           </div>
@@ -306,7 +352,8 @@ export default function LeaderConsole() {
             Project & Environment Access Matrix
           </h3>
           <p className="text-xs text-muted-foreground mt-1">
-            Map project scopes and environment accesses directly to team members. Changes persist in local storage.
+            Map project scopes and environment accesses directly to team members. Changes persist in
+            local storage.
           </p>
         </header>
 
@@ -333,12 +380,17 @@ export default function LeaderConsole() {
                           <div className="flex items-center gap-1.5">
                             <span className="font-semibold text-foreground truncate">{m.name}</span>
                             {m.status === "pending" && (
-                              <Badge variant="outline" className="text-[8px] tracking-wider uppercase font-bold scale-90 border-border bg-muted text-muted-foreground shrink-0">
+                              <Badge
+                                variant="outline"
+                                className="text-[8px] tracking-wider uppercase font-bold scale-90 border-border bg-muted text-muted-foreground shrink-0"
+                              >
                                 Pending
                               </Badge>
                             )}
                           </div>
-                          <span className="text-[10px] text-muted-foreground truncate block mt-0.5">{m.email}</span>
+                          <span className="text-[10px] text-muted-foreground truncate block mt-0.5">
+                            {m.email}
+                          </span>
                         </div>
                       </div>
                     </td>
@@ -346,11 +398,13 @@ export default function LeaderConsole() {
                     {/* Role Dropdown Selector */}
                     <td className="px-5 py-4">
                       {isOwner ? (
-                        <Badge className="text-[9px] uppercase tracking-wider px-2 py-0.5">Owner</Badge>
+                        <Badge className="text-[9px] uppercase tracking-wider px-2 py-0.5">
+                          Owner
+                        </Badge>
                       ) : (
                         <Select
                           value={m.role}
-                          onValueChange={(val) => handleChangeRole(m.id, val)}
+                          onValueChange={(val) => handleChangeRole(m.id, val as TeamMemberRole)}
                         >
                           <SelectTrigger className="h-8 bg-muted/30 border-border text-[11px] font-mono w-28">
                             <SelectValue />
@@ -373,7 +427,8 @@ export default function LeaderConsole() {
                       ) : (
                         <div className="flex flex-wrap gap-x-4 gap-y-2">
                           {projects.map((p) => {
-                            const hasAccess = m.projectAccess.includes("*") || m.projectAccess.includes(p.slug);
+                            const hasAccess =
+                              m.projectAccess.includes("*") || m.projectAccess.includes(p.slug);
                             return (
                               <label
                                 key={p.id}
@@ -409,7 +464,8 @@ export default function LeaderConsole() {
                       ) : (
                         <div className="flex gap-2">
                           {(["prod", "staging", "dev"] as const).map((env) => {
-                            const isEnvAllowed = m.envAccess.includes("*") || m.envAccess.includes(env);
+                            const isEnvAllowed =
+                              m.envAccess.includes("*") || m.envAccess.includes(env);
                             return (
                               <button
                                 key={env}
@@ -421,8 +477,8 @@ export default function LeaderConsole() {
                                     ? env === "prod"
                                       ? "border-destructive/20 bg-destructive/10 text-destructive-foreground"
                                       : env === "staging"
-                                      ? "border-warning/20 bg-warning/10 text-warning-foreground"
-                                      : "border-primary/20 bg-primary/10 text-primary"
+                                        ? "border-warning/20 bg-warning/10 text-warning-foreground"
+                                        : "border-primary/20 bg-primary/10 text-primary"
                                     : "border-border text-muted-foreground hover:bg-muted/40"
                                 )}
                               >

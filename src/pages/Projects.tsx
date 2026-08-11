@@ -4,17 +4,45 @@ import { DashboardLayout } from "@/components/app/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { getStoredProjects, saveStoredProjects, Project } from "@/lib/mock";
-import { 
-  ArrowUpRight, FolderKanban, Plus, MoreVertical, ExternalLink, 
-  Play, Pause, Activity, Cpu, Globe, TrendingUp, Laptop, 
-  Search, ShieldAlert, Award, User, HardDrive
+import {
+  ArrowUpRight,
+  FolderKanban,
+  Plus,
+  MoreVertical,
+  ExternalLink,
+  Play,
+  Pause,
+  Activity,
+  Cpu,
+  Globe,
+  TrendingUp,
+  Laptop,
+  Search,
+  ShieldAlert,
+  Award,
+  User,
+  HardDrive,
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { AreaChart, Area, ResponsiveContainer } from "recharts";
 
@@ -77,7 +105,7 @@ function Sparkline({ data, status }: { data: number[]; status: string }) {
   const chartData = data.map((v, i) => ({ id: i, value: v }));
   let strokeColor = "hsl(var(--primary))";
   let fillColor = "url(#primaryGlow)";
-  
+
   if (status === "incident") {
     strokeColor = "hsl(var(--destructive))";
     fillColor = "url(#destructiveGlow)";
@@ -88,7 +116,7 @@ function Sparkline({ data, status }: { data: number[]; status: string }) {
     strokeColor = "hsl(var(--accent))";
     fillColor = "url(#accentGlow)";
   }
-  
+
   return (
     <div className="h-8 w-full mt-2 opacity-80 group-hover:opacity-100 transition-opacity">
       <ResponsiveContainer width="100%" height="100%">
@@ -134,7 +162,7 @@ export default function Projects() {
   useEffect(() => {
     saveStoredProjects(projectList);
   }, [projectList]);
-  
+
   // New project states
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
@@ -163,13 +191,23 @@ export default function Projects() {
         const idx = Math.floor(Math.random() * prev.length);
         const next = [...prev];
         const proj = next[idx];
-        
+
         const deltaHealth = Math.random() > 0.85 ? (Math.random() > 0.5 ? 1 : -1) : 0;
         const newHealth = Math.min(100, Math.max(70, proj.health + deltaHealth));
-        
-        const newLatency = [...proj.sparklines.latency.slice(1), Math.round(proj.sparklines.latency[proj.sparklines.latency.length - 1] + (Math.random() - 0.5) * 8)];
-        const newTraffic = [...proj.sparklines.traffic.slice(1), Math.round(proj.sparklines.traffic[proj.sparklines.traffic.length - 1] + (Math.random() - 0.5) * 40)];
-        
+
+        const newLatency = [
+          ...proj.sparklines.latency.slice(1),
+          Math.round(
+            proj.sparklines.latency[proj.sparklines.latency.length - 1] + (Math.random() - 0.5) * 8
+          ),
+        ];
+        const newTraffic = [
+          ...proj.sparklines.traffic.slice(1),
+          Math.round(
+            proj.sparklines.traffic[proj.sparklines.traffic.length - 1] + (Math.random() - 0.5) * 40
+          ),
+        ];
+
         next[idx] = {
           ...proj,
           health: newHealth,
@@ -177,7 +215,7 @@ export default function Projects() {
             ...proj.sparklines,
             latency: newLatency,
             traffic: newTraffic,
-          }
+          },
         };
         return next;
       });
@@ -187,13 +225,16 @@ export default function Projects() {
 
   const handleNameChange = (val: string) => {
     setName(val);
-    setSlug(val.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""));
+    setSlug(
+      val
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "")
+    );
   };
 
   const toggleEnv = (env: "prod" | "staging" | "dev") => {
-    setEnvs((prev) => 
-      prev.includes(env) ? prev.filter((e) => e !== env) : [...prev, env]
-    );
+    setEnvs((prev) => (prev.includes(env) ? prev.filter((e) => e !== env) : [...prev, env]));
   };
 
   const handleCreate = (e: React.FormEvent) => {
@@ -221,18 +262,21 @@ export default function Projects() {
       region,
       cloud,
       uptime,
-      infra: infraInput.split(",").map(s => s.trim()).filter(Boolean),
+      infra: infraInput
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
       latestActivity: {
         description: "project workspace created",
         time: "1m ago",
-        status: "success"
+        status: "success",
       },
       sparklines: {
         latency: Array.from({ length: 11 }).map(() => Math.round(30 + Math.random() * 80)),
         deploys: Array.from({ length: 11 }).map(() => Math.round(Math.random() * 5)),
         traffic: Array.from({ length: 11 }).map(() => Math.round(400 + Math.random() * 600)),
-        errorRate: Array.from({ length: 11 }).map(() => Math.random() * 1.5)
-      }
+        errorRate: Array.from({ length: 11 }).map(() => Math.random() * 1.5),
+      },
     };
 
     setProjectList((prev) => [...prev, newProject]);
@@ -254,7 +298,7 @@ export default function Projects() {
   };
 
   const handleToggleMaintenance = (projectId: string) => {
-    setProjectList((prev) => 
+    setProjectList((prev) =>
       prev.map((p) => {
         if (p.id === projectId) {
           const nextStatus = p.status === "maintenance" ? "healthy" : "maintenance";
@@ -267,16 +311,13 @@ export default function Projects() {
   };
 
   const handleTriggerDeploy = (projectId: string) => {
-    const proj = projectList.find(p => p.id === projectId);
+    const proj = projectList.find((p) => p.id === projectId);
     if (!proj) return;
-    toast.promise(
-      new Promise((resolve) => setTimeout(resolve, 1500)),
-      {
-        loading: `Triggering deployment for ${proj.name}...`,
-        success: `Deployment pipeline triggered for ${proj.name}!`,
-        error: "Failed to trigger deployment",
-      }
-    );
+    toast.promise(new Promise((resolve) => setTimeout(resolve, 1500)), {
+      loading: `Triggering deployment for ${proj.name}...`,
+      success: `Deployment pipeline triggered for ${proj.name}!`,
+      error: "Failed to trigger deployment",
+    });
   };
 
   const filteredProjects = useMemo(() => {
@@ -308,19 +349,20 @@ export default function Projects() {
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button size="sm" className="h-8 bg-gradient-primary text-primary-foreground">
-              <Plus className="w-3.5 h-3.5 mr-1.5" />New project
+              <Plus className="w-3.5 h-3.5 mr-1.5" />
+              New project
             </Button>
           </DialogTrigger>
           <DialogContent className="border-border bg-card/95 backdrop-blur-md max-w-sm max-h-[85vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="font-display text-lg">Create New Project</DialogTitle>
-              <DialogDescription>
-                Create a static workspace locally.
-              </DialogDescription>
+              <DialogDescription>Create a static workspace locally.</DialogDescription>
             </DialogHeader>
             <form onSubmit={handleCreate} className="space-y-4 mt-2">
               <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase text-muted-foreground">Project Name</label>
+                <label className="text-xs font-mono uppercase text-muted-foreground">
+                  Project Name
+                </label>
                 <Input
                   value={name}
                   onChange={(e) => handleNameChange(e.target.value)}
@@ -339,7 +381,9 @@ export default function Projects() {
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase text-muted-foreground">Description</label>
+                <label className="text-xs font-mono uppercase text-muted-foreground">
+                  Description
+                </label>
                 <Textarea
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
@@ -361,7 +405,9 @@ export default function Projects() {
                   </select>
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-mono uppercase text-muted-foreground">Region</label>
+                  <label className="text-xs font-mono uppercase text-muted-foreground">
+                    Region
+                  </label>
                   <Input
                     value={region}
                     onChange={(e) => setRegion(e.target.value)}
@@ -372,7 +418,9 @@ export default function Projects() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-mono uppercase text-muted-foreground">Owner Team</label>
+                  <label className="text-xs font-mono uppercase text-muted-foreground">
+                    Owner Team
+                  </label>
                   <Input
                     value={owner}
                     onChange={(e) => setOwner(e.target.value)}
@@ -381,7 +429,9 @@ export default function Projects() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-mono uppercase text-muted-foreground">Target Uptime %</label>
+                  <label className="text-xs font-mono uppercase text-muted-foreground">
+                    Target Uptime %
+                  </label>
                   <Input
                     type="number"
                     step="0.01"
@@ -394,7 +444,9 @@ export default function Projects() {
                 </div>
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase text-muted-foreground">Infrastructure Stack (comma separated)</label>
+                <label className="text-xs font-mono uppercase text-muted-foreground">
+                  Infrastructure Stack (comma separated)
+                </label>
                 <Input
                   value={infraInput}
                   onChange={(e) => setInfraInput(e.target.value)}
@@ -403,7 +455,9 @@ export default function Projects() {
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase text-muted-foreground">Environments</label>
+                <label className="text-xs font-mono uppercase text-muted-foreground">
+                  Environments
+                </label>
                 <div className="grid grid-cols-3 gap-2">
                   {(["prod", "staging", "dev"] as const).map((e) => (
                     <button
@@ -424,7 +478,9 @@ export default function Projects() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-mono uppercase text-muted-foreground">Services</label>
+                  <label className="text-xs font-mono uppercase text-muted-foreground">
+                    Services
+                  </label>
                   <Input
                     type="number"
                     min={1}
@@ -434,7 +490,9 @@ export default function Projects() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-mono uppercase text-muted-foreground">Deploys / wk</label>
+                  <label className="text-xs font-mono uppercase text-muted-foreground">
+                    Deploys / wk
+                  </label>
                   <Input
                     type="number"
                     min={0}
@@ -445,8 +503,14 @@ export default function Projects() {
                 </div>
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <Button type="button" variant="outline" size="sm" onClick={() => setOpen(false)}>Cancel</Button>
-                <Button type="submit" size="sm" className="bg-gradient-primary text-primary-foreground">
+                <Button type="button" variant="outline" size="sm" onClick={() => setOpen(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  size="sm"
+                  className="bg-gradient-primary text-primary-foreground"
+                >
                   Create Project
                 </Button>
               </div>
@@ -472,10 +536,18 @@ export default function Projects() {
             onChange={(e) => setEnvFilter(e.target.value)}
             className="h-8 px-2.5 rounded-md border border-border bg-card/40 text-xs font-mono text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
-            <option value="all" className="bg-background">All Environments</option>
-            <option value="prod" className="bg-background">Production (prod)</option>
-            <option value="staging" className="bg-background">Staging (staging)</option>
-            <option value="dev" className="bg-background">Development (dev)</option>
+            <option value="all" className="bg-background">
+              All Environments
+            </option>
+            <option value="prod" className="bg-background">
+              Production (prod)
+            </option>
+            <option value="staging" className="bg-background">
+              Staging (staging)
+            </option>
+            <option value="dev" className="bg-background">
+              Development (dev)
+            </option>
           </select>
 
           <select
@@ -483,12 +555,24 @@ export default function Projects() {
             onChange={(e) => setStatusFilter(e.target.value)}
             className="h-8 px-2.5 rounded-md border border-border bg-card/40 text-xs font-mono text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
-            <option value="all" className="bg-background">All Statuses</option>
-            <option value="healthy" className="bg-background">Healthy</option>
-            <option value="degraded" className="bg-background">Degraded</option>
-            <option value="incident" className="bg-background">Incident</option>
-            <option value="scaling" className="bg-background">Scaling</option>
-            <option value="maintenance" className="bg-background">Maintenance</option>
+            <option value="all" className="bg-background">
+              All Statuses
+            </option>
+            <option value="healthy" className="bg-background">
+              Healthy
+            </option>
+            <option value="degraded" className="bg-background">
+              Degraded
+            </option>
+            <option value="incident" className="bg-background">
+              Incident
+            </option>
+            <option value="scaling" className="bg-background">
+              Scaling
+            </option>
+            <option value="maintenance" className="bg-background">
+              Maintenance
+            </option>
           </select>
 
           <select
@@ -496,10 +580,18 @@ export default function Projects() {
             onChange={(e) => setCloudFilter(e.target.value)}
             className="h-8 px-2.5 rounded-md border border-border bg-card/40 text-xs font-mono text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
-            <option value="all" className="bg-background">All Clouds</option>
-            <option value="AWS" className="bg-background">AWS</option>
-            <option value="GCP" className="bg-background">GCP</option>
-            <option value="Azure" className="bg-background">Azure</option>
+            <option value="all" className="bg-background">
+              All Clouds
+            </option>
+            <option value="AWS" className="bg-background">
+              AWS
+            </option>
+            <option value="GCP" className="bg-background">
+              GCP
+            </option>
+            <option value="Azure" className="bg-background">
+              Azure
+            </option>
           </select>
 
           <select
@@ -507,10 +599,18 @@ export default function Projects() {
             onChange={(e) => setSortBy(e.target.value as any)}
             className="h-8 px-2.5 rounded-md border border-border bg-card/40 text-xs font-mono text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
-            <option value="health" className="bg-background">Sort by Health</option>
-            <option value="services" className="bg-background">Sort by Services</option>
-            <option value="deploys" className="bg-background">Sort by Deploys</option>
-            <option value="name" className="bg-background">Alphabetical (A-Z)</option>
+            <option value="health" className="bg-background">
+              Sort by Health
+            </option>
+            <option value="services" className="bg-background">
+              Sort by Services
+            </option>
+            <option value="deploys" className="bg-background">
+              Sort by Deploys
+            </option>
+            <option value="name" className="bg-background">
+              Alphabetical (A-Z)
+            </option>
           </select>
 
           {(search || envFilter !== "all" || statusFilter !== "all" || cloudFilter !== "all") && (
@@ -536,9 +636,12 @@ export default function Projects() {
           <div className="w-12 h-12 rounded-full bg-muted/40 border border-border grid place-items-center mb-4">
             <ShieldAlert className="w-6 h-6 text-muted-foreground/60" />
           </div>
-          <h3 className="font-display font-semibold text-base text-foreground">No projects found</h3>
+          <h3 className="font-display font-semibold text-base text-foreground">
+            No projects found
+          </h3>
           <p className="text-xs text-muted-foreground mt-2 max-w-xs leading-relaxed">
-            We couldn't find any workspaces matching your filters. Reset search criteria or add a new project.
+            We couldn't find any workspaces matching your filters. Reset search criteria or add a
+            new project.
           </p>
           <div className="flex gap-2.5 mt-5">
             <Button
@@ -566,8 +669,8 @@ export default function Projects() {
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredProjects.map((p, i) => (
-            <div 
-              key={p.id} 
+            <div
+              key={p.id}
               tabIndex={0}
               onClick={() => navigate(`/projects/${p.slug}`)}
               onKeyDown={(e) => {
@@ -576,7 +679,7 @@ export default function Projects() {
                   navigate(`/projects/${p.slug}`);
                 }
               }}
-              className="relative group overflow-hidden rounded-lg border border-border/40 bg-card/60 backdrop-blur-sm p-5 transition-all duration-300 hover:scale-[1.01] hover:border-primary/40 hover:shadow-[0_0_30px_rgba(0,255,200,0.08)] cursor-pointer before:absolute before:inset-0 before:bg-[radial-gradient(circle_at_top,rgba(0,255,200,0.06),transparent_60%)] before:pointer-events-none animate-in-up focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40" 
+              className="relative group overflow-hidden rounded-lg border border-border/40 bg-card/60 backdrop-blur-sm p-5 transition-all duration-300 hover:scale-[1.01] hover:border-primary/40 hover:shadow-[0_0_30px_rgba(0,255,200,0.08)] cursor-pointer before:absolute before:inset-0 before:bg-[radial-gradient(circle_at_top,rgba(0,255,200,0.06),transparent_60%)] before:pointer-events-none animate-in-up focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
               style={{ animationDelay: `${i * 60}ms` }}
             >
               {/* Header */}
@@ -597,24 +700,58 @@ export default function Projects() {
                   {renderStatusBadge(p.status)}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                      <Button variant="ghost" size="icon" className="w-7 h-7 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="w-7 h-7 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground"
+                      >
                         <MoreVertical className="w-4 h-4" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="bg-card/95 border-border backdrop-blur-md w-40">
-                      <DropdownMenuLabel className="text-[10px] font-mono uppercase text-muted-foreground">Actions</DropdownMenuLabel>
-                      <DropdownMenuItem className="cursor-pointer flex items-center gap-2 text-xs" onClick={(e) => { e.stopPropagation(); navigate(`/projects/${p.slug}`); }}>
+                    <DropdownMenuContent
+                      align="end"
+                      className="bg-card/95 border-border backdrop-blur-md w-40"
+                    >
+                      <DropdownMenuLabel className="text-[10px] font-mono uppercase text-muted-foreground">
+                        Actions
+                      </DropdownMenuLabel>
+                      <DropdownMenuItem
+                        className="cursor-pointer flex items-center gap-2 text-xs"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigate(`/projects/${p.slug}`);
+                        }}
+                      >
                         <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" /> Open console
                       </DropdownMenuItem>
-                      <DropdownMenuItem className="cursor-pointer flex items-center gap-2 text-xs" onClick={(e) => { e.stopPropagation(); handleTriggerDeploy(p.id); }}>
+                      <DropdownMenuItem
+                        className="cursor-pointer flex items-center gap-2 text-xs"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleTriggerDeploy(p.id);
+                        }}
+                      >
                         <Play className="w-3.5 h-3.5 text-muted-foreground" /> Deploy code
                       </DropdownMenuItem>
-                      <DropdownMenuItem className="cursor-pointer flex items-center gap-2 text-xs" onClick={(e) => { e.stopPropagation(); navigate("/activity"); }}>
+                      <DropdownMenuItem
+                        className="cursor-pointer flex items-center gap-2 text-xs"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigate("/activity");
+                        }}
+                      >
                         <Activity className="w-3.5 h-3.5 text-muted-foreground" /> View activity
                       </DropdownMenuItem>
                       <DropdownMenuSeparator className="bg-border" />
-                      <DropdownMenuItem className="cursor-pointer text-yellow-500 focus:text-yellow-400 flex items-center gap-2 text-xs" onClick={(e) => { e.stopPropagation(); handleToggleMaintenance(p.id); }}>
-                        <Pause className="w-3.5 h-3.5" /> {p.status === "maintenance" ? "Resume project" : "Pause project"}
+                      <DropdownMenuItem
+                        className="cursor-pointer text-yellow-500 focus:text-yellow-400 flex items-center gap-2 text-xs"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleMaintenance(p.id);
+                        }}
+                      >
+                        <Pause className="w-3.5 h-3.5" />{" "}
+                        {p.status === "maintenance" ? "Resume project" : "Pause project"}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -622,17 +759,37 @@ export default function Projects() {
               </div>
 
               {/* Description */}
-              <p className="text-xs text-muted-foreground/80 leading-relaxed min-h-[32px]">{p.description}</p>
+              <p className="text-xs text-muted-foreground/80 leading-relaxed min-h-[32px]">
+                {p.description}
+              </p>
 
               {/* Infra / Stack */}
               <div className="flex flex-wrap items-center gap-1 mt-3">
-                <Badge variant="outline" className="text-[9px] uppercase font-mono bg-primary/5 text-primary border-primary/25">{p.cloud}</Badge>
-                <Badge variant="outline" className="text-[9px] font-mono bg-muted/20 text-muted-foreground border-border/50">{p.region}</Badge>
+                <Badge
+                  variant="outline"
+                  className="text-[9px] uppercase font-mono bg-primary/5 text-primary border-primary/25"
+                >
+                  {p.cloud}
+                </Badge>
+                <Badge
+                  variant="outline"
+                  className="text-[9px] font-mono bg-muted/20 text-muted-foreground border-border/50"
+                >
+                  {p.region}
+                </Badge>
                 {p.infra.slice(0, 3).map((t) => (
-                  <Badge key={t} variant="outline" className="text-[9px] font-mono bg-muted/10 text-muted-foreground/80 border-border/30">{t}</Badge>
+                  <Badge
+                    key={t}
+                    variant="outline"
+                    className="text-[9px] font-mono bg-muted/10 text-muted-foreground/80 border-border/30"
+                  >
+                    {t}
+                  </Badge>
                 ))}
                 {p.infra.length > 3 && (
-                  <span className="text-[9px] font-mono text-muted-foreground/60 ml-0.5">+{p.infra.length - 3}</span>
+                  <span className="text-[9px] font-mono text-muted-foreground/60 ml-0.5">
+                    +{p.infra.length - 3}
+                  </span>
                 )}
               </div>
 
@@ -649,22 +806,34 @@ export default function Projects() {
               <div className="mt-4 pt-3 border-t border-border/30 grid grid-cols-4 gap-2 text-center text-xs">
                 <div className="border-r border-border/30 pr-1">
                   <div className="font-display font-bold text-foreground">{p.health}%</div>
-                  <div className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">Health</div>
+                  <div className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">
+                    Health
+                  </div>
                 </div>
                 <div className="border-r border-border/30 pr-1">
                   <div className="font-display font-bold text-foreground">{p.services}</div>
-                  <div className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">Services</div>
+                  <div className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">
+                    Services
+                  </div>
                 </div>
                 <div className="border-r border-border/30 pr-1">
                   <div className="font-display font-bold text-primary">{p.deploysWeek}</div>
-                  <div className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">Deploys</div>
+                  <div className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">
+                    Deploys
+                  </div>
                 </div>
                 <div>
-                  <div className={cn(
-                    "font-display font-bold",
-                    p.status === "incident" ? "text-destructive" : "text-foreground"
-                  )}>{p.status === "incident" ? "1" : "0"}</div>
-                  <div className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">Incidents</div>
+                  <div
+                    className={cn(
+                      "font-display font-bold",
+                      p.status === "incident" ? "text-destructive" : "text-foreground"
+                    )}
+                  >
+                    {p.status === "incident" ? "1" : "0"}
+                  </div>
+                  <div className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">
+                    Incidents
+                  </div>
                 </div>
               </div>
 
@@ -672,12 +841,18 @@ export default function Projects() {
               <div className="mt-4 pt-3 border-t border-border/30 flex items-center justify-between text-[10px] font-mono text-muted-foreground/70">
                 <div className="truncate flex items-center gap-1 max-w-[70%]">
                   <span className="text-muted-foreground">Activity:</span>
-                  <span className={cn(
-                    "truncate font-medium",
-                    p.latestActivity.status === "failed" ? "text-red-400" :
-                    p.latestActivity.status === "warning" ? "text-amber-400" :
-                    "text-emerald-400"
-                  )}>{p.latestActivity.description}</span>
+                  <span
+                    className={cn(
+                      "truncate font-medium",
+                      p.latestActivity.status === "failed"
+                        ? "text-red-400"
+                        : p.latestActivity.status === "warning"
+                          ? "text-amber-400"
+                          : "text-emerald-400"
+                    )}
+                  >
+                    {p.latestActivity.description}
+                  </span>
                 </div>
                 <span>{p.latestActivity.time}</span>
               </div>
@@ -685,13 +860,15 @@ export default function Projects() {
               {/* Environment badges list */}
               <div className="absolute bottom-0 left-0 w-full h-1 bg-border/20 flex">
                 {p.env.map((env) => (
-                  <div 
-                    key={env} 
+                  <div
+                    key={env}
                     className={cn(
                       "flex-1 h-full",
-                      env === "prod" ? "bg-emerald-500/40" : 
-                      env === "staging" ? "bg-amber-500/40" : 
-                      "bg-primary/40"
+                      env === "prod"
+                        ? "bg-emerald-500/40"
+                        : env === "staging"
+                          ? "bg-amber-500/40"
+                          : "bg-primary/40"
                     )}
                     title={env}
                   />
