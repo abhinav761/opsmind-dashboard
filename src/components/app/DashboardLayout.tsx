@@ -231,6 +231,7 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
             <div className="flex-grow max-w-lg mx-auto hidden lg:flex items-center gap-2">
               {/* Service/Application selector button */}
               <select
+                aria-label="Filter by application"
                 value={headerService}
                 onChange={(e) => {
                   const s = e.target.value;
