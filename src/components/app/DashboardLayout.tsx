@@ -231,6 +231,7 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
             <div className="flex-grow max-w-lg mx-auto hidden lg:flex items-center gap-2">
               {/* Service/Application selector button */}
               <select
+                aria-label="Filter by application"
                 value={headerService}
                 onChange={(e) => {
                   const s = e.target.value;
@@ -292,6 +293,7 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label="Notifications and active incidents"
                   className="h-8 w-8 text-muted-foreground relative mr-2"
                 >
                   <Bell className="w-4 h-4" />
@@ -395,11 +397,14 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="outline-none focus:ring-2 focus:ring-primary/20 rounded-full shrink-0">
+                <button
+                  aria-label="Account menu"
+                  className="outline-none focus:ring-2 focus:ring-primary/20 rounded-full shrink-0"
+                >
                   {user?.user_metadata?.avatar_url ? (
                     <img
                       src={user.user_metadata.avatar_url}
-                      alt="Profile"
+                      alt="User profile photo"
                       className="w-8 h-8 rounded-full object-cover border border-primary/20 hover:border-primary/40 transition-colors shadow-glow"
                     />
                   ) : (

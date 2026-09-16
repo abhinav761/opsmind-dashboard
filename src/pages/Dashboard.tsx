@@ -435,6 +435,7 @@ export default function Dashboard() {
                     Service
                   </label>
                   <select
+                    aria-label="Service to deploy"
                     value={deployService}
                     onChange={(e) => setDeployService(e.target.value)}
                     className="w-full h-9 rounded-md border border-border bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"

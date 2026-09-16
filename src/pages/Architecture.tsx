@@ -138,6 +138,7 @@ export default function Architecture() {
             </div>
 
             <select
+              aria-label="Filter services by type"
               value={filterKind}
               onChange={(e) => setFilterKind(e.target.value)}
               className="h-8 px-2.5 rounded-md border border-border bg-muted/40 text-xs font-mono text-foreground transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -166,6 +167,7 @@ export default function Architecture() {
             </select>
 
             <select
+              aria-label="Filter services by region"
               value={filterRegion}
               onChange={(e) => setFilterRegion(e.target.value)}
               className="h-8 px-2.5 rounded-md border border-border bg-muted/40 text-xs font-mono text-foreground transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"

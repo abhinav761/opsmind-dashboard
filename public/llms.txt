@@ -1,0 +1,9 @@
+# OpsMind
+
+> OpsMind is a realtime engineering observability and productivity platform that combines infrastructure metrics, deployment activity, incidents, and workflow analytics in one dashboard.
+
+OpsMind is built for developers, small engineering teams, and people learning DevOps and system design. It streams live telemetry (metrics, logs, deployments, incidents), visualises service dependencies as an interactive architecture map, and turns engineering activity into analytics and operational insights.
+
+## Pages
+
+- [Home](/): Platform overview, features, architecture and dashboard previews.
