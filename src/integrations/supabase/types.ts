@@ -14,7 +14,123 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      telemetry_deploys: {
+        Row: {
+          at: string
+          author: string
+          duration: number
+          env: string
+          id: string
+          service: string
+          sha: string
+          status: string
+        }
+        Insert: {
+          at?: string
+          author: string
+          duration: number
+          env: string
+          id?: string
+          service: string
+          sha: string
+          status: string
+        }
+        Update: {
+          at?: string
+          author?: string
+          duration?: number
+          env?: string
+          id?: string
+          service?: string
+          sha?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      telemetry_incidents: {
+        Row: {
+          at: string
+          id: string
+          service: string
+          severity: string
+          status: string
+          title: string
+        }
+        Insert: {
+          at?: string
+          id?: string
+          service: string
+          severity: string
+          status: string
+          title: string
+        }
+        Update: {
+          at?: string
+          id?: string
+          service?: string
+          severity?: string
+          status?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      telemetry_logs: {
+        Row: {
+          at: string
+          id: string
+          level: string
+          message: string
+          service: string
+        }
+        Insert: {
+          at?: string
+          id?: string
+          level: string
+          message: string
+          service: string
+        }
+        Update: {
+          at?: string
+          id?: string
+          level?: string
+          message?: string
+          service?: string
+        }
+        Relationships: []
+      }
+      telemetry_metrics: {
+        Row: {
+          at: string
+          cpu: number
+          error_rate: number
+          id: number
+          latency: number
+          mem: number
+          net: number
+          rps: number
+        }
+        Insert: {
+          at?: string
+          cpu: number
+          error_rate: number
+          id?: number
+          latency: number
+          mem: number
+          net: number
+          rps: number
+        }
+        Update: {
+          at?: string
+          cpu?: number
+          error_rate?: number
+          id?: number
+          latency?: number
+          mem?: number
+          net?: number
+          rps?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
