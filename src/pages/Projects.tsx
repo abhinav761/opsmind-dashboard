@@ -395,6 +395,7 @@ export default function Projects() {
                 <div className="space-y-1.5">
                   <label className="text-xs font-mono uppercase text-muted-foreground">Cloud</label>
                   <select
+                    aria-label="Cloud provider"
                     value={cloud}
                     onChange={(e) => setCloud(e.target.value as any)}
                     className="w-full h-9 rounded-md border border-border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -532,6 +533,7 @@ export default function Projects() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <select
+            aria-label="Filter by environment"
             value={envFilter}
             onChange={(e) => setEnvFilter(e.target.value)}
             className="h-8 px-2.5 rounded-md border border-border bg-card/40 text-xs font-mono text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -551,6 +553,7 @@ export default function Projects() {
           </select>
 
           <select
+            aria-label="Filter by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="h-8 px-2.5 rounded-md border border-border bg-card/40 text-xs font-mono text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -576,6 +579,7 @@ export default function Projects() {
           </select>
 
           <select
+            aria-label="Filter by cloud provider"
             value={cloudFilter}
             onChange={(e) => setCloudFilter(e.target.value)}
             className="h-8 px-2.5 rounded-md border border-border bg-card/40 text-xs font-mono text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -595,6 +599,7 @@ export default function Projects() {
           </select>
 
           <select
+            aria-label="Sort projects by"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as any)}
             className="h-8 px-2.5 rounded-md border border-border bg-card/40 text-xs font-mono text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
