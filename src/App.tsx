@@ -18,6 +18,7 @@ import Profile from "./pages/Profile.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import Login from "./pages/Login.tsx";
 import OAuthConsent from "./pages/OAuthConsent.tsx";
+import ObservabilityGuide from "./pages/ObservabilityGuide.tsx";
 import { RouteSeo } from "@/components/app/RouteSeo";
 
 const queryClient = new QueryClient();
@@ -34,6 +35,10 @@ const App = () => (
             {/* Public Routes */}
             <Route path="/" element={<Index />} />
             <Route path="/login" element={<Login />} />
+            <Route
+              path="/guides/observability-best-practices"
+              element={<ObservabilityGuide />}
+            />
             <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
 
             {/* Protected Routes */}

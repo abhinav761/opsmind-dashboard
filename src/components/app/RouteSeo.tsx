@@ -9,6 +9,11 @@ const ROUTE_META: Record<string, Meta> = {
     description:
       "Realtime observability, deploy intelligence, and engineering workflow analytics in one dark, fast console.",
   },
+  "/guides/observability-best-practices": {
+    title: "What is Observability: Best Practices for Senior Engineering Teams — OpsMind",
+    description:
+      "Observability explained for senior engineering teams: how it differs from monitoring, the roles of metrics, logs and traces, and eight practices for reliable systems.",
+  },
   "/login": {
     title: "Sign in — OpsMind",
     description: "Sign in to your OpsMind workspace to view realtime service health and deploys.",
