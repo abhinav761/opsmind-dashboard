@@ -7,3 +7,7 @@ OpsMind is built for developers, small engineering teams, and people learning De
 ## Pages
 
 - [Home](/): Platform overview, features, architecture and dashboard previews.
+
+## Guides
+
+- [What is observability: best practices for senior engineering teams](/guides/observability-best-practices): How observability differs from monitoring, the roles of metrics, logs and traces, and eight production practices.

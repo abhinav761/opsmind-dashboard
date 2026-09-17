@@ -480,6 +480,12 @@ export default function Index() {
           <span className="ml-2 font-mono">/ © 2026</span>
         </div>
         <div className="flex items-center gap-6 font-mono">
+          <Link
+            to="/guides/observability-best-practices"
+            className="hover:text-primary transition-colors"
+          >
+            observability guide
+          </Link>
           <span>status: operational</span>
           <span>region: us-east-1</span>
         </div>
