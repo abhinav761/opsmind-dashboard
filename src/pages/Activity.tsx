@@ -137,6 +137,16 @@ export default function ActivityPage() {
             e.env || "",
             e.author || "",
           ];
+        } else if (e.kind === "agent") {
+          return [
+            time,
+            "AGENT",
+            e.status || "",
+            e.agent || "",
+            e.summary || e.tool || "",
+            "",
+            `${e.duration_ms}ms`,
+          ];
         } else {
           return [time, "LOG", e.level || "", e.service || "", e.message || "", "", ""];
         }
@@ -219,6 +229,28 @@ export default function ActivityPage() {
         </>
       }
     >
+      {agentAlerts.length > 0 && (
+        <div className="mb-4 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 flex items-start gap-3">
+          <Bot className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
+          <div className="text-xs font-mono">
+            <p className="text-destructive font-semibold">
+              {agentAlerts.length} failed agent tool call{agentAlerts.length > 1 ? "s" : ""}
+            </p>
+            <p className="text-muted-foreground mt-0.5">
+              latest: {agentAlerts[0].summary ?? agentAlerts[0].tool} · {agentAlerts[0].agent}
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="ml-auto h-7 text-[10px] font-mono"
+            onClick={() => setFilter("agent")}
+          >
+            View agent events
+          </Button>
+        </div>
+      )}
+
       <div className="card-surface rounded-lg p-4 mb-4 flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[240px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
