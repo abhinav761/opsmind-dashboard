@@ -45,7 +45,7 @@ export default function ActivityPage() {
     setPaused,
   } = useDashboardFilters();
 
-  const [filter, setFilter] = useState<"all" | "error" | "deploy" | "warn">("all");
+  const [filter, setFilter] = useState<"all" | "error" | "deploy" | "warn" | "agent">("all");
   const [search, setSearch] = useState("");
   const [entries, setEntries] = useState<Entry[]>([]);
 
@@ -231,7 +231,7 @@ export default function ActivityPage() {
         </div>
 
         <div className="flex gap-1 p-1 rounded-md bg-muted/30 border border-border">
-          {(["all", "error", "warn", "deploy"] as const).map((f) => (
+          {(["all", "error", "warn", "deploy", "agent"] as const).map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
