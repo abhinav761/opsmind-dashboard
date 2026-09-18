@@ -65,27 +65,48 @@ export default function ActivityPage() {
     },
   });
 
+  const { events: agentEvents, alerts: agentAlerts } = useAgentActivity(80);
+
   const matchesService = (svc: string) =>
     selectedServices.length === 0 || (selectedServices as string[]).includes(svc);
   const matchesEnv = (env: string) =>
     selectedEnvs.length === 0 || (selectedEnvs as string[]).includes(env);
 
+  const merged = useMemo<Entry[]>(() => {
+    const agents: Entry[] = agentEvents.map((e) => ({ kind: "agent" as const, ...e }));
+    return [...entries, ...agents].sort(
+      (a, b) => new Date(b.at).getTime() - new Date(a.at).getTime()
+    );
+  }, [entries, agentEvents]);
+
   const filtered = useMemo(
     () =>
-      entries.filter((e) => {
-        if (!matchesService(e.service)) return false;
+      merged.filter((e) => {
+        if (e.kind !== "agent" && !matchesService(e.service)) return false;
         if (e.kind === "deploy" && !matchesEnv(e.env)) return false;
-        if (filter === "error" && !(e.kind === "log" && e.level === "error")) return false;
+        if (
+          filter === "error" &&
+          !(
+            (e.kind === "log" && e.level === "error") ||
+            (e.kind === "agent" && e.status === "error")
+          )
+        )
+          return false;
         if (filter === "warn" && !(e.kind === "log" && e.level === "warn")) return false;
         if (filter === "deploy" && e.kind !== "deploy") return false;
+        if (filter === "agent" && e.kind !== "agent") return false;
         if (search) {
           const hay =
-            e.kind === "log" ? `${e.service} ${e.message}` : `${e.service} ${e.sha} ${e.author}`;
+            e.kind === "log"
+              ? `${e.service} ${e.message}`
+              : e.kind === "deploy"
+                ? `${e.service} ${e.sha} ${e.author}`
+                : `${e.agent} ${e.tool} ${e.summary ?? ""}`;
           if (!hay.toLowerCase().includes(search.toLowerCase())) return false;
         }
         return true;
       }),
-    [entries, filter, search, selectedServices, selectedEnvs]
+    [merged, filter, search, selectedServices, selectedEnvs]
   );
 
   const handleExport = () => {
