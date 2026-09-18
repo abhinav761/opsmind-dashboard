@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      agent_activity: {
+        Row: {
+          agent: string
+          at: string
+          duration_ms: number
+          id: string
+          severity: string
+          status: string
+          summary: string | null
+          tool: string
+          user_id: string | null
+        }
+        Insert: {
+          agent?: string
+          at?: string
+          duration_ms?: number
+          id?: string
+          severity?: string
+          status?: string
+          summary?: string | null
+          tool: string
+          user_id?: string | null
+        }
+        Update: {
+          agent?: string
+          at?: string
+          duration_ms?: number
+          id?: string
+          severity?: string
+          status?: string
+          summary?: string | null
+          tool?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       telemetry_deploys: {
         Row: {
           at: string
