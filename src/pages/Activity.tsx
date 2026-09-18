@@ -27,8 +27,13 @@ import {
   type ServiceName,
   type EnvName,
 } from "@/components/app/TargetSelector";
+import { useAgentActivity, type AgentEvent } from "@/hooks/useAgentActivity";
+import { Bot } from "lucide-react";
 
-type Entry = ({ kind: "log" } & TelemetryLog) | ({ kind: "deploy" } & TelemetryDeploy);
+type Entry =
+  | ({ kind: "log" } & TelemetryLog)
+  | ({ kind: "deploy" } & TelemetryDeploy)
+  | ({ kind: "agent" } & AgentEvent);
 
 export default function ActivityPage() {
   const {
