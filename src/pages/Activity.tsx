@@ -27,8 +27,13 @@ import {
   type ServiceName,
   type EnvName,
 } from "@/components/app/TargetSelector";
+import { useAgentActivity, type AgentEvent } from "@/hooks/useAgentActivity";
+import { Bot } from "lucide-react";
 
-type Entry = ({ kind: "log" } & TelemetryLog) | ({ kind: "deploy" } & TelemetryDeploy);
+type Entry =
+  | ({ kind: "log" } & TelemetryLog)
+  | ({ kind: "deploy" } & TelemetryDeploy)
+  | ({ kind: "agent" } & AgentEvent);
 
 export default function ActivityPage() {
   const {
@@ -40,7 +45,7 @@ export default function ActivityPage() {
     setPaused,
   } = useDashboardFilters();
 
-  const [filter, setFilter] = useState<"all" | "error" | "deploy" | "warn">("all");
+  const [filter, setFilter] = useState<"all" | "error" | "deploy" | "warn" | "agent">("all");
   const [search, setSearch] = useState("");
   const [entries, setEntries] = useState<Entry[]>([]);
 
@@ -60,27 +65,48 @@ export default function ActivityPage() {
     },
   });
 
+  const { events: agentEvents, alerts: agentAlerts } = useAgentActivity(80);
+
   const matchesService = (svc: string) =>
     selectedServices.length === 0 || (selectedServices as string[]).includes(svc);
   const matchesEnv = (env: string) =>
     selectedEnvs.length === 0 || (selectedEnvs as string[]).includes(env);
 
+  const merged = useMemo<Entry[]>(() => {
+    const agents: Entry[] = agentEvents.map((e) => ({ kind: "agent" as const, ...e }));
+    return [...entries, ...agents].sort(
+      (a, b) => new Date(b.at).getTime() - new Date(a.at).getTime()
+    );
+  }, [entries, agentEvents]);
+
   const filtered = useMemo(
     () =>
-      entries.filter((e) => {
-        if (!matchesService(e.service)) return false;
+      merged.filter((e) => {
+        if (e.kind !== "agent" && !matchesService(e.service)) return false;
         if (e.kind === "deploy" && !matchesEnv(e.env)) return false;
-        if (filter === "error" && !(e.kind === "log" && e.level === "error")) return false;
+        if (
+          filter === "error" &&
+          !(
+            (e.kind === "log" && e.level === "error") ||
+            (e.kind === "agent" && e.status === "error")
+          )
+        )
+          return false;
         if (filter === "warn" && !(e.kind === "log" && e.level === "warn")) return false;
         if (filter === "deploy" && e.kind !== "deploy") return false;
+        if (filter === "agent" && e.kind !== "agent") return false;
         if (search) {
           const hay =
-            e.kind === "log" ? `${e.service} ${e.message}` : `${e.service} ${e.sha} ${e.author}`;
+            e.kind === "log"
+              ? `${e.service} ${e.message}`
+              : e.kind === "deploy"
+                ? `${e.service} ${e.sha} ${e.author}`
+                : `${e.agent} ${e.tool} ${e.summary ?? ""}`;
           if (!hay.toLowerCase().includes(search.toLowerCase())) return false;
         }
         return true;
       }),
-    [entries, filter, search, selectedServices, selectedEnvs]
+    [merged, filter, search, selectedServices, selectedEnvs]
   );
 
   const handleExport = () => {
@@ -110,6 +136,16 @@ export default function ActivityPage() {
             `Commit ${e.sha || ""}`,
             e.env || "",
             e.author || "",
+          ];
+        } else if (e.kind === "agent") {
+          return [
+            time,
+            "AGENT",
+            e.status || "",
+            e.agent || "",
+            e.summary || e.tool || "",
+            "",
+            `${e.duration_ms}ms`,
           ];
         } else {
           return [time, "LOG", e.level || "", e.service || "", e.message || "", "", ""];
@@ -193,6 +229,28 @@ export default function ActivityPage() {
         </>
       }
     >
+      {agentAlerts.length > 0 && (
+        <div className="mb-4 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 flex items-start gap-3">
+          <Bot className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
+          <div className="text-xs font-mono">
+            <p className="text-destructive font-semibold">
+              {agentAlerts.length} failed agent tool call{agentAlerts.length > 1 ? "s" : ""}
+            </p>
+            <p className="text-muted-foreground mt-0.5">
+              latest: {agentAlerts[0].summary ?? agentAlerts[0].tool} · {agentAlerts[0].agent}
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="ml-auto h-7 text-[10px] font-mono"
+            onClick={() => setFilter("agent")}
+          >
+            View agent events
+          </Button>
+        </div>
+      )}
+
       <div className="card-surface rounded-lg p-4 mb-4 flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[240px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
@@ -205,7 +263,7 @@ export default function ActivityPage() {
         </div>
 
         <div className="flex gap-1 p-1 rounded-md bg-muted/30 border border-border">
-          {(["all", "error", "warn", "deploy"] as const).map((f) => (
+          {(["all", "error", "warn", "deploy", "agent"] as const).map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
@@ -339,6 +397,31 @@ function TimelineRow({ entry }: { entry: Entry }) {
     minute: "2-digit",
     second: "2-digit",
   });
+  if (entry.kind === "agent") {
+    return (
+      <div className="px-5 py-3 flex items-start gap-4 hover:bg-muted/20 font-mono text-xs animate-in-up">
+        <span className="text-muted-foreground/60 w-20 shrink-0">{time}</span>
+        <Bot
+          className={cn(
+            "w-3.5 h-3.5 mt-0.5 shrink-0",
+            entry.status === "error" ? "text-destructive" : "text-accent"
+          )}
+        />
+        <span
+          className={cn(
+            "w-12 shrink-0 uppercase text-[10px] font-semibold",
+            entry.status === "error" ? "text-destructive" : "text-accent"
+          )}
+        >
+          AGENT
+        </span>
+        <span className="text-foreground shrink-0">{entry.agent}</span>
+        <span className="text-primary shrink-0">{entry.tool}</span>
+        <span className="text-muted-foreground truncate">{entry.summary ?? ""}</span>
+        <span className="ml-auto text-muted-foreground/70 shrink-0">{entry.duration_ms}ms</span>
+      </div>
+    );
+  }
   if (entry.kind === "deploy") {
     return (
       <div className="px-5 py-3 flex items-start gap-4 hover:bg-muted/20 font-mono text-xs animate-in-up">
@@ -377,6 +460,7 @@ function TimelineRow({ entry }: { entry: Entry }) {
       </div>
     );
   }
+  if (entry.kind !== "log") return null;
   return (
     <div className="px-5 py-3 flex items-start gap-4 hover:bg-muted/20 font-mono text-xs animate-in-up">
       <span className="text-muted-foreground/60 w-20 shrink-0">{time}</span>

@@ -51,6 +51,7 @@ import {
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
 import { ConnectionStatus } from "@/components/app/ConnectionStatus";
+import { AgentActivityPanel } from "@/components/app/AgentActivityPanel";
 import {
   MultiSelect,
   ALL_SERVICES,
@@ -621,6 +622,11 @@ export default function Dashboard() {
               </div>
             )}
           </div>
+        </div>
+
+        {/* Connected AI agents (MCP) */}
+        <div className="col-span-12 lg:col-span-8">
+          <AgentActivityPanel />
         </div>
 
         {/* Incidents */}

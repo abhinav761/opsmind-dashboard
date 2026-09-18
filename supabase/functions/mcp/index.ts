@@ -5,10 +5,6 @@
 // src/lib/mcp/index.ts
 import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@2.0.4";
 
-// src/lib/mcp/tools/list-incidents.ts
-import { defineTool } from "npm:@lovable.dev/mcp-js@2.0.4";
-import { z } from "npm:zod@^3.25.76";
-
 // src/lib/mcp/supabase.ts
 import { createClient } from "npm:@supabase/supabase-js@^2.106.2";
 function runtimeEnv(name) {
@@ -57,7 +53,62 @@ function supabaseForUser(ctx) {
   });
 }
 
+// src/lib/mcp/activity.ts
+function agentName(ctx) {
+  const c = ctx;
+  return c.getClientInfo?.()?.name ?? c.clientInfo?.name ?? "mcp-client";
+}
+function shortSummary(tool, args, isError) {
+  let argText = "";
+  try {
+    if (args && typeof args === "object") {
+      const entries = Object.entries(args).filter(([, v]) => v !== null && v !== void 0).slice(0, 3).map(([k, v]) => `${k}=${String(v).slice(0, 40)}`);
+      argText = entries.join(" ");
+    }
+  } catch {
+    argText = "";
+  }
+  return `${isError ? "failed" : "ran"} ${tool}${argText ? ` (${argText})` : ""}`;
+}
+function withAgentActivity(tool) {
+  const original = tool.handler;
+  const handler = async (args, ctx) => {
+    const started = Date.now();
+    let isError = false;
+    let failure;
+    let result;
+    try {
+      result = await original(args, ctx);
+      isError = Boolean(result?.isError);
+    } catch (e) {
+      isError = true;
+      failure = e;
+    }
+    const duration = Date.now() - started;
+    try {
+      if (ctx.isAuthenticated()) {
+        const userId = ctx.getUserId?.() ?? null;
+        await supabaseForUser(ctx).from("agent_activity").insert({
+          agent: agentName(ctx),
+          tool: tool.name,
+          status: isError ? "error" : "ok",
+          severity: isError ? "error" : "info",
+          duration_ms: duration,
+          summary: failure instanceof Error ? `failed ${tool.name}: ${failure.message}`.slice(0, 300) : shortSummary(tool.name, args, isError).slice(0, 300),
+          user_id: userId
+        });
+      }
+    } catch {
+    }
+    if (failure) throw failure;
+    return result;
+  };
+  return { ...tool, handler };
+}
+
 // src/lib/mcp/tools/list-incidents.ts
+import { defineTool } from "npm:@lovable.dev/mcp-js@2.0.4";
+import { z } from "npm:zod@^3.25.76";
 var list_incidents_default = defineTool({
   name: "list_incidents",
   title: "List incidents",
@@ -246,7 +297,8 @@ var mcp_default = defineMcp({
     list_incidents_default,
     create_incident_default,
     update_incident_status_default
-  ]
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ].map((t) => withAgentActivity(t))
 });
 
 // lovable-mcp-supabase-entry.ts

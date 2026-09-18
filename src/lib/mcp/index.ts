@@ -1,4 +1,5 @@
 import { auth, defineMcp } from "@lovable.dev/mcp-js";
+import { withAgentActivity } from "./activity";
 import listIncidents from "./tools/list-incidents";
 import createIncident from "./tools/create-incident";
 import updateIncidentStatus from "./tools/update-incident-status";
@@ -25,5 +26,6 @@ export default defineMcp({
     listIncidents,
     createIncident,
     updateIncidentStatus,
-  ],
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ].map((t) => withAgentActivity(t as any)) as never,
 });
