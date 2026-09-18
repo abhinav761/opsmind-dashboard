@@ -397,6 +397,31 @@ function TimelineRow({ entry }: { entry: Entry }) {
     minute: "2-digit",
     second: "2-digit",
   });
+  if (entry.kind === "agent") {
+    return (
+      <div className="px-5 py-3 flex items-start gap-4 hover:bg-muted/20 font-mono text-xs animate-in-up">
+        <span className="text-muted-foreground/60 w-20 shrink-0">{time}</span>
+        <Bot
+          className={cn(
+            "w-3.5 h-3.5 mt-0.5 shrink-0",
+            entry.status === "error" ? "text-destructive" : "text-accent"
+          )}
+        />
+        <span
+          className={cn(
+            "w-12 shrink-0 uppercase text-[10px] font-semibold",
+            entry.status === "error" ? "text-destructive" : "text-accent"
+          )}
+        >
+          AGENT
+        </span>
+        <span className="text-foreground shrink-0">{entry.agent}</span>
+        <span className="text-primary shrink-0">{entry.tool}</span>
+        <span className="text-muted-foreground truncate">{entry.summary ?? ""}</span>
+        <span className="ml-auto text-muted-foreground/70 shrink-0">{entry.duration_ms}ms</span>
+      </div>
+    );
+  }
   if (entry.kind === "deploy") {
     return (
       <div className="px-5 py-3 flex items-start gap-4 hover:bg-muted/20 font-mono text-xs animate-in-up">
