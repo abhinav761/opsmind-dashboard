@@ -460,6 +460,7 @@ function TimelineRow({ entry }: { entry: Entry }) {
       </div>
     );
   }
+  if (entry.kind !== "log") return null;
   return (
     <div className="px-5 py-3 flex items-start gap-4 hover:bg-muted/20 font-mono text-xs animate-in-up">
       <span className="text-muted-foreground/60 w-20 shrink-0">{time}</span>
