@@ -611,6 +611,7 @@ export default function Settings() {
           </Section>
 
           {/* AGENT INTEGRATIONS (MCP) */}
+
           <Section
             id="agents"
             title="Agents (MCP)"
