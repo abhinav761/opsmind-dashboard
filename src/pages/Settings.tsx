@@ -71,6 +71,7 @@ export default function Settings() {
   const sections = [
     { id: "team", label: "Team" },
     { id: "notifications", label: "Notifications" },
+    { id: "agents", label: "Agents (MCP)" },
     { id: "api-tokens", label: "API tokens" },
     { id: "billing", label: "Billing" },
   ];
@@ -607,6 +608,15 @@ export default function Settings() {
                 </div>
               ))}
             </div>
+          </Section>
+
+          {/* AGENT INTEGRATIONS (MCP) */}
+          <Section
+            id="agents"
+            title="Agents (MCP)"
+            desc="Connect Claude, ChatGPT, Cursor or any MCP client to OpsMind"
+          >
+            <AgentConnectionCard />
           </Section>
 
           {/* API TOKENS SECTION */}
