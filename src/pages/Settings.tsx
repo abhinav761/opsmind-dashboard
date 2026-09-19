@@ -38,6 +38,7 @@ import {
   Send,
 } from "lucide-react";
 import { toast } from "sonner";
+import { AgentConnectionCard } from "@/components/app/AgentConnectionCard";
 import { cn } from "@/lib/utils";
 import { getStoredProjects } from "@/lib/mock";
 import type { TeamMemberRole, TeamMemberStatus } from "@/types/team";
