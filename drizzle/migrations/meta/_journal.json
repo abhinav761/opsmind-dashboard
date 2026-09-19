@@ -8,6 +8,13 @@
       "when": 1789738002031,
       "tag": "0000_create_agent_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1789801758779,
+      "tag": "0001_create_alert_rules_and_rca_reports",
+      "breakpoints": true
     }
   ]
 }

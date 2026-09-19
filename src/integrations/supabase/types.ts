@@ -50,6 +50,105 @@ export type Database = {
         }
         Relationships: []
       }
+      alert_rules: {
+        Row: {
+          comparator: string
+          created_at: string
+          enabled: boolean
+          id: string
+          kind: string
+          mute_days: string[]
+          mute_end: string | null
+          mute_start: string | null
+          mute_until: string | null
+          name: string
+          notify_email: boolean
+          notify_in_app: boolean
+          notify_webhook: string | null
+          service: string
+          severity: string
+          threshold: number
+          updated_at: string
+          user_id: string
+          window_minutes: number
+        }
+        Insert: {
+          comparator?: string
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          kind: string
+          mute_days?: string[]
+          mute_end?: string | null
+          mute_start?: string | null
+          mute_until?: string | null
+          name: string
+          notify_email?: boolean
+          notify_in_app?: boolean
+          notify_webhook?: string | null
+          service?: string
+          severity?: string
+          threshold?: number
+          updated_at?: string
+          user_id?: string
+          window_minutes?: number
+        }
+        Update: {
+          comparator?: string
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          kind?: string
+          mute_days?: string[]
+          mute_end?: string | null
+          mute_start?: string | null
+          mute_until?: string | null
+          name?: string
+          notify_email?: boolean
+          notify_in_app?: boolean
+          notify_webhook?: string | null
+          service?: string
+          severity?: string
+          threshold?: number
+          updated_at?: string
+          user_id?: string
+          window_minutes?: number
+        }
+        Relationships: []
+      }
+      rca_reports: {
+        Row: {
+          analysis: string
+          created_at: string
+          id: string
+          inputs: Json
+          service: string
+          time_range: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          analysis: string
+          created_at?: string
+          id?: string
+          inputs?: Json
+          service?: string
+          time_range?: string
+          title: string
+          user_id?: string
+        }
+        Update: {
+          analysis?: string
+          created_at?: string
+          id?: string
+          inputs?: Json
+          service?: string
+          time_range?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       telemetry_deploys: {
         Row: {
           at: string
