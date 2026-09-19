@@ -160,6 +160,42 @@ export default function ObservabilityGuide() {
         </section>
 
         <section className="space-y-5">
+          <h2 className="font-display text-2xl font-bold">How the OpsMind dashboard maps to this</h2>
+          <p className="text-muted-foreground leading-relaxed">
+            The dashboard is built around the same model, so nothing here stays theoretical:
+          </p>
+          <ul className="space-y-3">
+            {[
+              [
+                "Metrics",
+                "The top row and charts stream request rate, p95 latency, CPU, memory and error rate over a live WebSocket connection, with service and environment selectors to narrow the view.",
+              ],
+              [
+                "Logs",
+                "Activity carries the structured log stream — level, service, message — searchable and filterable, pausable while you read, and exportable as CSV for a postmortem.",
+              ],
+              [
+                "Traces and dependencies",
+                "Architecture renders the service map: each node is a service with live health, each edge a dependency, so you can follow a failing request's path through the system while the incident is open.",
+              ],
+              [
+                "Deploys and incidents",
+                "Releases and open incidents sit on the same timeline as telemetry, so a latency jump can be attributed to a change instead of guessed at.",
+              ],
+              [
+                "Agents",
+                "AI assistants connected over MCP report their own tool calls — latency, errors and which tool ran — on the dashboard and in the activity feed, so automation is observable too.",
+              ],
+            ].map(([title, body]) => (
+              <li key={title} className="card-surface rounded-xl p-5">
+                <h3 className="font-display font-semibold">{title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed mt-1">{body}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="space-y-5">
           <h2 className="font-display text-2xl font-bold">A workable starting point</h2>
           <p className="text-muted-foreground leading-relaxed">
             For a small team, a credible baseline is: one SLO per user-facing service, RED metrics

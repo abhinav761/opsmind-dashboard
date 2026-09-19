@@ -48,6 +48,12 @@ export default function Index() {
             <a href="#features" className="hover:text-foreground transition-colors">
               Features
             </a>
+            <Link
+              to="/guides/observability-best-practices"
+              className="hidden sm:inline hover:text-foreground transition-colors"
+            >
+              Guide
+            </Link>
             <a href="#platform" className="hover:text-foreground transition-colors">
               Platform
             </a>
