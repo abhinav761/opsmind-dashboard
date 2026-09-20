@@ -7,7 +7,7 @@ import { Logo } from "@/components/app/Logo";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { useAuth } from "@/contexts/AuthContext";
+import { MOCK_AUTH_ENABLED, useAuth, type UserRole } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 
 export default function Login() {
@@ -261,47 +261,66 @@ export default function Login() {
           </div>
 
           {/* Local testing credentials bypass */}
-          <div className="border-t border-border/40 pt-5 mt-4 space-y-4 font-sans">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground font-mono flex items-center gap-1.5 justify-center">
-              <Sparkles className="w-3.5 h-3.5 text-primary animate-pulse" />
-              Simulated Accounts (Local Testing)
-            </h3>
-            <p className="text-[10px] text-muted-foreground text-center leading-relaxed max-w-[280px] mx-auto">
-              Click to instantly bypass Supabase auth and simulate logging in with different member
-              roles.
-            </p>
-            <div className="grid gap-2">
-              {[
-                { name: "Sravanthi", email: "sravanthi@opsmind.io", label: "Team Leader / Owner" },
-                { name: "Alex Rivera", email: "alex@opsmind.io", label: "Team Admin" },
-                { name: "Sarah Chen", email: "sarah@opsmind.io", label: "Team Member" },
-              ].map((account) => (
-                <button
-                  key={account.email}
-                  type="button"
-                  onClick={() => {
-                    if (loginSimulated) {
-                      loginSimulated(account.email);
-                      toast.success(`Logged in as ${account.name} (${account.label})`);
-                      navigate("/dashboard");
-                    }
-                  }}
-                  className="flex items-center justify-between p-2.5 border border-border/60 bg-muted/10 hover:bg-muted/20 hover:border-primary/30 rounded-lg text-left transition-colors font-mono text-[10px]"
-                >
-                  <div className="min-w-0 pr-2">
-                    <div className="font-semibold text-foreground truncate">{account.name}</div>
-                    <div className="text-[9px] text-muted-foreground truncate">{account.email}</div>
-                  </div>
-                  <Badge
-                    variant="outline"
-                    className="text-[8px] uppercase tracking-wider border-primary/20 text-primary bg-primary/5 shrink-0 scale-90"
+          {MOCK_AUTH_ENABLED && (
+            <div className="border-t border-border/40 pt-5 mt-4 space-y-4 font-sans">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground font-mono flex items-center gap-1.5 justify-center">
+                <Sparkles className="w-3.5 h-3.5 text-primary animate-pulse" />
+                Simulated Accounts (Local Testing)
+              </h3>
+              <p className="text-[10px] text-muted-foreground text-center leading-relaxed max-w-[280px] mx-auto">
+                Click to instantly bypass Supabase auth and simulate logging in with different
+                member roles.
+              </p>
+              <div className="grid gap-2">
+                {[
+                  {
+                    name: "Sravanthi",
+                    email: "sravanthi@opsmind.io",
+                    label: "Team Leader / Owner",
+                    role: "Owner",
+                  },
+                  {
+                    name: "Alex Rivera",
+                    email: "alex@opsmind.io",
+                    label: "Team Admin",
+                    role: "Admin",
+                  },
+                  {
+                    name: "Sarah Chen",
+                    email: "sarah@opsmind.io",
+                    label: "Team Member",
+                    role: "Member",
+                  },
+                ].map((account) => (
+                  <button
+                    key={account.email}
+                    type="button"
+                    onClick={() => {
+                      if (loginSimulated) {
+                        loginSimulated(account.email, account.role as UserRole);
+                        toast.success(`Logged in as ${account.name} (${account.label})`);
+                        navigate("/dashboard");
+                      }
+                    }}
+                    className="flex items-center justify-between p-2.5 border border-border/60 bg-muted/10 hover:bg-muted/20 hover:border-primary/30 rounded-lg text-left transition-colors font-mono text-[10px]"
                   >
-                    {account.label.split(" / ")[0]}
-                  </Badge>
-                </button>
-              ))}
+                    <div className="min-w-0 pr-2">
+                      <div className="font-semibold text-foreground truncate">{account.name}</div>
+                      <div className="text-[9px] text-muted-foreground truncate">
+                        {account.email}
+                      </div>
+                    </div>
+                    <Badge
+                      variant="outline"
+                      className="text-[8px] uppercase tracking-wider border-primary/20 text-primary bg-primary/5 shrink-0 scale-90"
+                    >
+                      {account.label.split(" / ")[0]}
+                    </Badge>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

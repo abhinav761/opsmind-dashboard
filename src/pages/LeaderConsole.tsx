@@ -42,41 +42,22 @@ interface TeamMember {
 }
 
 export default function LeaderConsole() {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, isLeader } = useAuth();
   const navigate = useNavigate();
 
-  // Enforce route protection: only Owners and Admins can access
+  // Enforce route protection: only Owners and Admins can access.
+  // Role comes from server-managed app_metadata via AuthContext (deny by default).
   useEffect(() => {
-    if (!isLoading) {
-      if (!user) {
-        navigate("/login");
-        return;
-      }
-      try {
-        const saved = localStorage.getItem("om_settings_members");
-        if (saved && user?.email) {
-          const list = JSON.parse(saved);
-          const current = list.find((m: any) => m.email.toLowerCase() === user.email.toLowerCase());
-          if (current) {
-            const hasAccess = current.role === "Owner" || current.role === "Admin";
-            if (!hasAccess) {
-              toast.error("Access Denied: Only Owners and Admins can access the Leader Console.");
-              navigate("/dashboard");
-            }
-          } else {
-            // Default check for initial dev logins
-            const isDefaultLeader = user.email.toLowerCase() === "sravanthi@opsmind.io";
-            if (!isDefaultLeader) {
-              toast.error("Access Denied: Access is restricted to team leaders.");
-              navigate("/dashboard");
-            }
-          }
-        }
-      } catch (e) {
-        console.error(e);
-      }
+    if (isLoading) return;
+    if (!user) {
+      navigate("/login");
+      return;
     }
-  }, [user, isLoading, navigate]);
+    if (!isLeader) {
+      toast.error("Access Denied: Only Owners and Admins can access the Leader Console.");
+      navigate("/dashboard");
+    }
+  }, [user, isLoading, isLeader, navigate]);
 
   // Sync with same settings key for team members
   const [members, setMembers] = useState<TeamMember[]>(() => {

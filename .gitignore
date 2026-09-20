@@ -58,6 +58,8 @@ supabase/.temp/
 
 # AI agent config (local only)
 .claude/
+CLAUDE.md
+AGENTS.md
 
 # Temp / debug
 *.tmp
