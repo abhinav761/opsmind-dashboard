@@ -162,6 +162,62 @@ export default function Dashboard() {
   } | null>(null);
   const tickRef = useRef(0);
 
+  // Seed the dashboard with the most recent data from Supabase on first load.
+  // Without this, all feeds start empty and only populate on the next WS tick
+  // (which can take 3-60 seconds), causing a blank dashboard on every page load.
+  useEffect(() => {
+    async function seedInitialData() {
+      try {
+        const [logsRes, deploysRes, incidentsRes, metricRes] = await Promise.all([
+          supabase
+            .from("telemetry_logs")
+            .select("*")
+            .order("at", { ascending: false })
+            .limit(24),
+          supabase
+            .from("telemetry_deploys")
+            .select("*")
+            .order("at", { ascending: false })
+            .limit(8),
+          supabase
+            .from("telemetry_incidents")
+            .select("*")
+            .order("at", { ascending: false })
+            .limit(20),
+          supabase
+            .from("telemetry_metrics")
+            .select("*")
+            .order("at", { ascending: false })
+            .limit(1)
+            .maybeSingle(),
+        ]);
+
+        if (logsRes.data && logsRes.data.length > 0) {
+          setLogs(logsRes.data as TelemetryLog[]);
+        }
+        if (deploysRes.data && deploysRes.data.length > 0) {
+          setDeploys(deploysRes.data as TelemetryDeploy[]);
+        }
+        if (incidentsRes.data && incidentsRes.data.length > 0) {
+          setIncidents(incidentsRes.data as TelemetryIncident[]);
+        }
+        if (metricRes.data) {
+          const m = metricRes.data as any;
+          setLiveMetric({
+            rps: m.rps ?? 0,
+            latency: m.latency ?? 0,
+            errorRate: m.error_rate ?? 0,
+          });
+        }
+      } catch (err) {
+        console.warn("[Dashboard] Initial data seed failed:", err);
+      }
+    }
+    seedInitialData();
+  }, []);
+
+
+
   // Target selection — restricts which services/envs flow into charts & feeds
   const {
     selectedServices,
