@@ -76,6 +76,15 @@ export default function Dashboard() {
   const [searchParams] = useSearchParams();
   const highlightId = searchParams.get("highlightIncident");
 
+  // Clear the URL hash that Supabase OAuth appends after redirect (e.g. #access_token=...).
+  // Without this, the browser tries to scroll to a non-existent element and ends up at
+  // the bottom of the page every time the user logs in via Google / GitHub.
+  useEffect(() => {
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+  }, []);
+
   const [timeRange, setTimeRange] = useState<"15m" | "1h" | "6h" | "24h" | "7d">("1h");
   const [latencyData, setLatencyData] = useState<any[]>([]);
   const [resourcesData, setResourcesData] = useState<any[]>([]);
