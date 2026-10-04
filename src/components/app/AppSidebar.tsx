@@ -33,6 +33,8 @@ const nav = [
   { title: "Architecture", url: "/architecture", icon: Network },
   { title: "Activity", url: "/activity", icon: Activity },
   { title: "Analytics", url: "/analytics", icon: BarChart3 },
+  { title: "Root Cause AI", url: "/rca", icon: Sparkles },
+  { title: "Alert Rules", url: "/alerts", icon: Zap },
 ];
 
 const secondary = [
@@ -45,27 +47,7 @@ export function AppSidebar() {
   const collapsed = state === "collapsed";
   const { pathname } = useLocation();
   const isActive = (p: string) => pathname === p || pathname.startsWith(p + "/");
-  const { user } = useAuth();
-
-  // Check if current user is an Owner or Admin
-  let isLeader = false;
-  try {
-    const saved = localStorage.getItem("om_settings_members");
-    if (saved && user?.email) {
-      const list = JSON.parse(saved);
-      const current = list.find((m: any) => m.email.toLowerCase() === user.email.toLowerCase());
-      if (current) {
-        isLeader = current.role === "Owner" || current.role === "Admin";
-      } else {
-        // Default to true for user sravanthi@opsmind.io or similar
-        isLeader = user.email.toLowerCase() === "sravanthi@opsmind.io";
-      }
-    } else {
-      isLeader = true;
-    }
-  } catch (e) {
-    isLeader = true;
-  }
+  const { isLeader } = useAuth();
 
   const visibleSecondary = secondary.filter((item) => {
     if (item.url === "/leader-console") return isLeader;
