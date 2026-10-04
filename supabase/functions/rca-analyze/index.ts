@@ -46,6 +46,21 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
+    // Require a signed-in OpsMind user.
+    const authHeader = req.headers.get("authorization") ?? "";
+    const userRes = await fetch(`${Deno.env.get("SUPABASE_URL")}/auth/v1/user`, {
+      headers: {
+        authorization: authHeader,
+        apikey: Deno.env.get("SUPABASE_ANON_KEY") ?? "",
+      },
+    });
+    if (!authHeader || !userRes.ok) {
+      return new Response(JSON.stringify({ error: "Sign in to run an analysis." }), {
+        status: 401,
+        headers: { ...corsHeaders, "content-type": "application/json" },
+      });
+    }
+
     const apiKey = Deno.env.get("LOVABLE_API_KEY");
     if (!apiKey) {
       return new Response(
