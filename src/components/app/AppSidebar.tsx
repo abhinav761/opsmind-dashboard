@@ -47,7 +47,8 @@ export function AppSidebar() {
   const collapsed = state === "collapsed";
   const { pathname } = useLocation();
   const isActive = (p: string) => pathname === p || pathname.startsWith(p + "/");
-  const { isLeader } = useAuth();
+  const auth = useAuth() as ReturnType<typeof useAuth> & { isLeader?: boolean };
+  const isLeader = auth.isLeader ?? true;
 
   const visibleSecondary = secondary.filter((item) => {
     if (item.url === "/leader-console") return isLeader;
