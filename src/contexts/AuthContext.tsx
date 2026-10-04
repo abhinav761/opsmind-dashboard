@@ -1,28 +1,13 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-
-/**
- * Server-managed role. Only values present in `user.app_metadata.role`
- * (set via the Supabase Admin API / dashboard) are honored; anything else
- * resolves to "Member" so unknown or missing roles fail closed.
- */
-export type UserRole = "Owner" | "Admin" | "Member";
-
-const resolveRole = (user: User | null): UserRole => {
-  const raw = user?.app_metadata?.role;
-  return raw === "Owner" || raw === "Admin" ? raw : "Member";
-};
 
 type AuthContextType = {
   user: User | null;
   session: Session | null;
   isLoading: boolean;
   signOut: () => Promise<void>;
-  loginSimulated?: (email: string, role?: UserRole) => void;
-  role: UserRole;
-  /** True for Owner/Admin — gates leader-only UI (Leader Console, admin actions). */
-  isLeader: boolean;
+  loginSimulated?: (email: string) => void;
 };
 
 const AuthContext = createContext<AuthContextType>({
@@ -30,12 +15,7 @@ const AuthContext = createContext<AuthContextType>({
   session: null,
   isLoading: true,
   signOut: async () => {},
-  role: "Member",
-  isLeader: false,
 });
-
-export const MOCK_AUTH_ENABLED =
-  import.meta.env.DEV || import.meta.env.VITE_ENABLE_MOCK_AUTH === "1";
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -47,7 +27,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const savedUser = localStorage.getItem("om_mock_auth_user");
     const savedSession = localStorage.getItem("om_mock_auth_session");
 
-    if (MOCK_AUTH_ENABLED && savedUser && savedSession) {
+    if (savedUser && savedSession) {
       setUser(JSON.parse(savedUser));
       setSession(JSON.parse(savedSession));
       setIsLoading(false);
@@ -65,11 +45,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      // Skip the update only when a simulated (mock) session is actively stored.
-      // Previously this was gated on MOCK_AUTH_ENABLED which is false in production,
-      // causing OAuth logins to never update the session state in prod.
-      const hasMockSession = !!localStorage.getItem("om_mock_auth_user");
-      if (!hasMockSession) {
+      // Only update if there is no simulated session active
+      if (!localStorage.getItem("om_mock_auth_user")) {
         setSession(session);
         setUser(session?.user ?? null);
         setIsLoading(false);
@@ -79,18 +56,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return () => subscription.unsubscribe();
   }, []);
 
-
-  const loginSimulated = (email: string, role: UserRole = "Member") => {
-    if (!MOCK_AUTH_ENABLED) {
-      console.warn("[Auth] Simulated login is disabled outside development.");
-      return;
-    }
+  const loginSimulated = (email: string) => {
     const name = email.split("@")[0];
     const displayName = name.charAt(0).toUpperCase() + name.slice(1);
 
     const u: User = {
       id: `mock-${name}-${Date.now()}`,
-      app_metadata: { role },
+      app_metadata: {},
       user_metadata: { display_name: displayName, full_name: displayName },
       aud: "authenticated",
       created_at: new Date().toISOString(),
@@ -121,13 +93,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     await supabase.auth.signOut();
   };
 
-  const role = useMemo(() => resolveRole(user), [user]);
-  const isLeader = role === "Owner" || role === "Admin";
-
   return (
-    <AuthContext.Provider
-      value={{ user, session, isLoading, signOut, loginSimulated, role, isLeader }}
-    >
+    <AuthContext.Provider value={{ user, session, isLoading, signOut, loginSimulated }}>
       {children}
     </AuthContext.Provider>
   );

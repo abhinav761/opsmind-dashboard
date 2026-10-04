@@ -12,7 +12,6 @@ jobs:
     env:
       VITE_SUPABASE_URL: http://127.0.0.1:54321
       VITE_SUPABASE_ANON_KEY: ci-anon-key
-      VITE_ALLOW_PLACEHOLDER_SUPABASE: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

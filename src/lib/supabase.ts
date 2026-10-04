@@ -18,18 +18,5 @@ if (!supabaseUrl || !supabaseAnonKey) {
   );
 }
 
-// Production builds must never run against local/CI placeholder credentials.
-// CI opts out explicitly via VITE_ALLOW_PLACEHOLDER_SUPABASE=1.
-if (
-  import.meta.env.PROD &&
-  import.meta.env.VITE_ALLOW_PLACEHOLDER_SUPABASE !== "1" &&
-  (/\/\/(127\.0\.0\.1|localhost)/.test(supabaseUrl) || supabaseAnonKey === "ci-anon-key")
-) {
-  throw new Error(
-    "Production build is using placeholder Supabase configuration (localhost URL or CI anon key). " +
-      "Set real VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY as build-time environment variables."
-  );
-}
-
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 export { supabaseUrl, supabaseAnonKey };

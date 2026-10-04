@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import { DashboardLayout } from "@/components/app/DashboardLayout";
 import { services, type Service } from "@/lib/mock";
 import { Badge } from "@/components/ui/badge";
@@ -345,6 +346,12 @@ export default function Architecture() {
                     {selected.kind}
                   </Badge>
                   <h3 className="font-display font-semibold">{selected.name}</h3>
+                  <Link
+                    to={`/services/${selected.name}`}
+                    className="text-[11px] text-primary hover:underline"
+                  >
+                    Open service details →
+                  </Link>
                   <p className="text-xs text-muted-foreground font-mono mt-0.5">
                     {selected.region}
                   </p>

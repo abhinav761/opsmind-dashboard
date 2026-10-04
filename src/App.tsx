@@ -20,6 +20,9 @@ import Login from "./pages/Login.tsx";
 import OAuthConsent from "./pages/OAuthConsent.tsx";
 import ObservabilityGuide from "./pages/ObservabilityGuide.tsx";
 import { RouteSeo } from "@/components/app/RouteSeo";
+import RootCause from "./pages/RootCause.tsx";
+import Alerts from "./pages/Alerts.tsx";
+import ServiceDetail from "./pages/ServiceDetail.tsx";
 
 const queryClient = new QueryClient();
 
@@ -95,6 +98,30 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <Settings />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/rca"
+              element={
+                <ProtectedRoute>
+                  <RootCause />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/alerts"
+              element={
+                <ProtectedRoute>
+                  <Alerts />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/services/:name"
+              element={
+                <ProtectedRoute>
+                  <ServiceDetail />
                 </ProtectedRoute>
               }
             />

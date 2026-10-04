@@ -76,19 +76,25 @@ export default function Dashboard() {
   const [searchParams] = useSearchParams();
   const highlightId = searchParams.get("highlightIncident");
 
-  // Clear the URL hash that Supabase OAuth appends after redirect (e.g. #access_token=...).
-  // Without this, the browser tries to scroll to a non-existent element and ends up at
-  // the bottom of the page every time the user logs in via Google / GitHub.
-  useEffect(() => {
-    if (window.location.hash) {
-      window.history.replaceState(null, "", window.location.pathname + window.location.search);
-    }
-  }, []);
-
   const [timeRange, setTimeRange] = useState<"15m" | "1h" | "6h" | "24h" | "7d">("1h");
   const [latencyData, setLatencyData] = useState<any[]>([]);
   const [resourcesData, setResourcesData] = useState<any[]>([]);
-  const [requests, setRequests] = useState<any[]>([]);
+
+  const requests = useMemo(() => {
+    switch (timeRange) {
+      case "15m":
+        return genSeries(15, 780, 150, "15m");
+      case "6h":
+        return genSeries(60, 820, 250, "6h");
+      case "24h":
+        return genSeries(24, 900, 300, "24h");
+      case "7d":
+        return genSeries(7, 1200, 400, "7d");
+      case "1h":
+      default:
+        return genSeries(60, 800, 200, "1h");
+    }
+  }, [timeRange]);
 
   const xAxisInterval = useMemo(() => {
     if (timeRange === "15m") return 2;
@@ -99,66 +105,28 @@ export default function Dashboard() {
     return "preserveEnd";
   }, [timeRange]);
 
-  // Fetch real chart data from Supabase whenever timeRange changes.
-  // Falls back to mock genSeries only if the table has no rows yet.
   useEffect(() => {
-    async function fetchChartData() {
-      const msMap: Record<string, number> = {
-        "15m": 15 * 60 * 1000,
-        "1h": 60 * 60 * 1000,
-        "6h": 6 * 60 * 60 * 1000,
-        "24h": 24 * 60 * 60 * 1000,
-        "7d": 7 * 24 * 60 * 60 * 1000,
-      };
-      const cutoff = new Date(Date.now() - msMap[timeRange]).toISOString();
-
-      const { data } = await supabase
-        .from("telemetry_metrics")
-        .select("at, rps, latency, cpu, mem, net")
-        .gte("at", cutoff)
-        .order("at", { ascending: true });
-
-      if (data && data.length > 0) {
-        const fmtOpts: Intl.DateTimeFormatOptions =
-          timeRange === "7d"
-            ? { weekday: "short" }
-            : { hour: "2-digit", minute: "2-digit" };
-
-        const formatted = data.map((row: any) => ({
-          t:
-            timeRange === "7d"
-              ? new Date(row.at).toLocaleDateString([], fmtOpts)
-              : new Date(row.at).toLocaleTimeString([], fmtOpts),
-          value: row.rps,
-          latency: row.latency,
-          cpu: row.cpu,
-          mem: row.mem,
-          net: row.net,
-        }));
-
-        setRequests(formatted);
-        setLatencyData(formatted.map((p) => ({ t: p.t, value: p.latency })));
-        setResourcesData(formatted.map((p) => ({ t: p.t, cpu: p.cpu, mem: p.mem, net: p.net })));
-      } else {
-        // Fallback to generated data when Supabase table is empty
-        const pointsMap: Record<string, number> = { "15m": 15, "1h": 60, "6h": 60, "24h": 24, "7d": 7 };
-        const baseMap: Record<string, number> = { "15m": 780, "1h": 800, "6h": 820, "24h": 900, "7d": 1200 };
-        const jitterMap: Record<string, number> = { "15m": 150, "1h": 200, "6h": 250, "24h": 300, "7d": 400 };
-        const pts = pointsMap[timeRange];
-        const base = baseMap[timeRange];
-        const jitter = jitterMap[timeRange];
-        const fallback = genSeries(pts, base, jitter, timeRange);
-        setRequests(fallback);
-        setLatencyData(genSeries(pts, 78, 28, timeRange));
-        setResourcesData(
-          genSeries(pts, 50, 20, timeRange).map((p) => ({ t: p.t, cpu: p.value, mem: 55, net: 25 }))
-        );
-      }
+    let points = 60;
+    let baseVal = 78;
+    if (timeRange === "15m") {
+      points = 15;
+      baseVal = 62;
+    } else if (timeRange === "6h") {
+      points = 60;
+      baseVal = 85;
+    } else if (timeRange === "24h") {
+      points = 24;
+      baseVal = 92;
+    } else if (timeRange === "7d") {
+      points = 7;
+      baseVal = 110;
     }
-    fetchChartData();
+
+    setLatencyData(genSeries(points, baseVal, 28, timeRange));
+    setResourcesData(
+      genSeries(points, 50, 20, timeRange).map((p) => ({ t: p.t, cpu: p.value, mem: 55, net: 25 }))
+    );
   }, [timeRange]);
-
-
 
   useEffect(() => {
     if (highlightId) {
@@ -184,62 +152,6 @@ export default function Dashboard() {
     errorRate: number;
   } | null>(null);
   const tickRef = useRef(0);
-
-  // Seed the dashboard with the most recent data from Supabase on first load.
-  // Without this, all feeds start empty and only populate on the next WS tick
-  // (which can take 3-60 seconds), causing a blank dashboard on every page load.
-  useEffect(() => {
-    async function seedInitialData() {
-      try {
-        const [logsRes, deploysRes, incidentsRes, metricRes] = await Promise.all([
-          supabase
-            .from("telemetry_logs")
-            .select("*")
-            .order("at", { ascending: false })
-            .limit(24),
-          supabase
-            .from("telemetry_deploys")
-            .select("*")
-            .order("at", { ascending: false })
-            .limit(8),
-          supabase
-            .from("telemetry_incidents")
-            .select("*")
-            .order("at", { ascending: false })
-            .limit(20),
-          supabase
-            .from("telemetry_metrics")
-            .select("*")
-            .order("at", { ascending: false })
-            .limit(1)
-            .maybeSingle(),
-        ]);
-
-        if (logsRes.data && logsRes.data.length > 0) {
-          setLogs(logsRes.data as TelemetryLog[]);
-        }
-        if (deploysRes.data && deploysRes.data.length > 0) {
-          setDeploys(deploysRes.data as TelemetryDeploy[]);
-        }
-        if (incidentsRes.data && incidentsRes.data.length > 0) {
-          setIncidents(incidentsRes.data as TelemetryIncident[]);
-        }
-        if (metricRes.data) {
-          const m = metricRes.data as any;
-          setLiveMetric({
-            rps: m.rps ?? 0,
-            latency: m.latency ?? 0,
-            errorRate: m.error_rate ?? 0,
-          });
-        }
-      } catch (err) {
-        console.warn("[Dashboard] Initial data seed failed:", err);
-      }
-    }
-    seedInitialData();
-  }, []);
-
-
 
   // Target selection — restricts which services/envs flow into charts & feeds
   const {
@@ -352,18 +264,11 @@ export default function Dashboard() {
               : new Date(msg.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
           if (timeRange === "15m" || timeRange === "1h") {
-            setRequests((p) => [...p, { t: label, value: m.rps }].slice(-maxPoints));
             setLatencyData((p) => [...p, { t: label, value: m.latency }].slice(-maxPoints));
             setResourcesData((p) =>
               [...p, { t: label, cpu: m.cpu, mem: m.mem, net: m.net }].slice(-maxPoints)
             );
           } else {
-            setRequests((p) => {
-              if (p.length === 0) return p;
-              const next = [...p];
-              next[next.length - 1] = { ...next[next.length - 1], value: m.rps };
-              return next;
-            });
             setLatencyData((p) => {
               if (p.length === 0) return p;
               const next = [...p];

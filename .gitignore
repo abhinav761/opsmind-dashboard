@@ -22,19 +22,15 @@ node_modules
 .env.development
 .env.test
 .env.production
-.env.*.local
 
 # OS generated files
 .DS_Store
-.DS_Store?
 Thumbs.db
 desktop.ini
-ehthumbs.db
 
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
-!.vscode/settings.json
 .idea
 *.suo
 *.ntvs*
@@ -56,12 +52,3 @@ ehthumbs.db
 .supabase/
 supabase/.temp/
 
-# AI agent config (local only)
-.claude/
-CLAUDE.md
-AGENTS.md
-
-# Temp / debug
-*.tmp
-*.temp
-.temp/
