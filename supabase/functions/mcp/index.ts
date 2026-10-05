@@ -70,6 +70,13 @@ function shortSummary(tool, args, isError) {
   }
   return `${isError ? "failed" : "ran"} ${tool}${argText ? ` (${argText})` : ""}`;
 }
+function serviceOf(args, result) {
+  const a = args;
+  if (a && typeof a.service === "string" && a.service) return a.service;
+  const sc = result?.structuredContent;
+  const cand = sc?.service ?? sc?.incident?.service;
+  return typeof cand === "string" && cand ? cand : null;
+}
 function withAgentActivity(tool) {
   const original = tool.handler;
   const handler = async (args, ctx) => {
@@ -95,7 +102,8 @@ function withAgentActivity(tool) {
           severity: isError ? "error" : "info",
           duration_ms: duration,
           summary: failure instanceof Error ? `failed ${tool.name}: ${failure.message}`.slice(0, 300) : shortSummary(tool.name, args, isError).slice(0, 300),
-          user_id: userId
+          user_id: userId,
+          service: serviceOf(args, result)
         });
       }
     } catch {
