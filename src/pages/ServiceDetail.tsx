@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { services as staticServices } from "@/lib/mock";
 import { supabase } from "@/lib/supabase";
-import { useAgentActivity } from "@/hooks/useAgentActivity";
+import { ServiceIntegrations } from "@/components/app/ServiceIntegrations";
 import { cn } from "@/lib/utils";
 import { ArrowLeft, Bot, GitCommit, ScrollText, Wand2, Waypoints } from "lucide-react";
 
@@ -151,8 +151,8 @@ export default function ServiceDetail() {
         {[
           { k: "Status", v: <span className="flex items-center gap-2"><StatusDot status={svc.status} />{svc.status}</span> },
           { k: "Uptime", v: `${svc.uptime}%` },
-          { k: "p95 latency", v: `${svc.latency}ms` },
-          { k: "Error rate", v: `${svc.errorRate}%` },
+          { k: "p95 latency", v: live ? `${live.lat}ms` : "no data" },
+          { k: "Error rate", v: live ? `${live.err}%` : "no data" },
         ].map((m) => (
           <div key={m.k} className="card-surface rounded-xl p-4">
             <div className="text-[11px] uppercase tracking-wide text-muted-foreground">{m.k}</div>
@@ -174,6 +174,11 @@ export default function ServiceDetail() {
               <span className="text-[11px] text-muted-foreground">dashed lines = deploys</span>
             </div>
             <div className="mt-3 h-48">
+              {series.length === 0 ? (
+                <div className="grid h-full place-items-center text-center text-xs text-muted-foreground">
+                  No metrics received for this service in the last {range}.<br />Connect an integration below to send telemetry.
+                </div>
+              ) : (
               <ResponsiveContainer>
                 <AreaChart data={series}>
                   <CartesianGrid stroke="hsl(var(--border))" strokeDasharray="3 3" vertical={false} />
@@ -186,31 +191,33 @@ export default function ServiceDetail() {
                   {deployMarkers.map((t) => (
                     <ReferenceLine key={t} x={t} stroke="hsl(var(--primary))" strokeDasharray="4 3" />
                   ))}
-                  <Area dataKey={c.key} stroke={c.color} fill={c.color} fillOpacity={0.15} strokeWidth={1.5} />
+                  <Area dataKey={c.key} stroke={c.color} fill={c.color} fillOpacity={0.15} strokeWidth={1.5} connectNulls />
                 </AreaChart>
               </ResponsiveContainer>
+              )}
             </div>
           </div>
         ))}
 
         <div className="card-surface col-span-12 rounded-xl p-4 lg:col-span-7">
           <h3 className="flex items-center gap-2 font-display text-sm font-semibold">
-            <Waypoints className="h-4 w-4 text-accent" /> Sample traces
+            <Waypoints className="h-4 w-4 text-accent" /> Traces
           </h3>
           <div className="mt-3 space-y-3">
+            {traces.length === 0 && <p className="text-xs text-muted-foreground">No traces received in this window.</p>}
             {traces.map((tr) => (
               <div key={tr.id} className="space-y-1">
                 <div className="flex justify-between font-mono text-[11px]">
                   <span className={tr.error ? "text-destructive" : "text-muted-foreground"}>
-                    {tr.id} {tr.error && "· error"}
+                    {tr.trace_id.slice(0, 12)} {tr.error && "· error"}
                   </span>
-                  <span>{tr.total}ms</span>
+                  <span>{tr.duration_ms}ms · {new Date(tr.at).toLocaleTimeString()}</span>
                 </div>
                 {tr.spans.map((s, i) => (
                   <div key={i} className="relative h-4 rounded bg-muted/30">
                     <div
                       className={cn("absolute h-4 rounded", i === 0 ? "bg-primary/40" : "bg-accent/40")}
-                      style={{ left: `${(s.offset / tr.total) * 100}%`, width: `${Math.max(3, (s.ms / tr.total) * 100)}%` }}
+                      style={{ left: `${(s.offset / Math.max(1, tr.duration_ms)) * 100}%`, width: `${Math.max(3, (s.ms / Math.max(1, tr.duration_ms)) * 100)}%` }}
                     />
                     <span className="absolute left-1 top-0 font-mono text-[10px] leading-4">{s.name} · {s.ms}ms</span>
                   </div>
@@ -250,6 +257,10 @@ export default function ServiceDetail() {
               </div>
             ))}
           </div>
+        </div>
+
+        <div className="col-span-12">
+          <ServiceIntegrations service={svc.name} />
         </div>
 
         <div className="card-surface col-span-12 rounded-xl p-4">
