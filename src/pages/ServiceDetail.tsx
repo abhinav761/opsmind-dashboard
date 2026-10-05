@@ -16,7 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { services as staticServices } from "@/lib/mock";
 import { supabase } from "@/lib/supabase";
-import { useAgentActivity } from "@/hooks/useAgentActivity";
+import { ServiceIntegrations } from "@/components/app/ServiceIntegrations";
 import { cn } from "@/lib/utils";
 import { ArrowLeft, Bot, GitCommit, ScrollText, Wand2, Waypoints } from "lucide-react";
 
@@ -33,17 +33,9 @@ type LogRow = { id: string; at: string; level: string; message: string };
 type DeployRow = { id: string; at: string; sha: string; author: string; status: string; env: string };
 
 /** Deterministic pseudo-random so a service/range renders a stable series. */
-function seeded(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 9301 + 49297) % 233280;
-    return s / 233280;
-  };
-}
-
-function hash(str: string) {
-  return str.split("").reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-}
+type MetricRow = { at: string; latency: number; p95: number | null; error_rate: number; rps: number };
+type TraceRow = { id: string; at: string; trace_id: string; duration_ms: number; error: boolean; spans: { name: string; ms: number; offset: number }[] };
+type AgentRow = { id: string; at: string; agent: string; tool: string; status: string; duration_ms: number };
 
 export default function ServiceDetail() {
   const { name = "" } = useParams();
@@ -51,80 +43,62 @@ export default function ServiceDetail() {
   const [range, setRange] = useState<Range>("1h");
   const [logs, setLogs] = useState<LogRow[]>([]);
   const [deploys, setDeploys] = useState<DeployRow[]>([]);
-  const { events: agentEvents } = useAgentActivity(200);
+  const [metrics, setMetrics] = useState<MetricRow[]>([]);
+  const [traces, setTraces] = useState<TraceRow[]>([]);
+  const [agentForService, setAgentForService] = useState<AgentRow[]>([]);
+  const [tick, setTick] = useState(0);
 
-  const since = useMemo(() => Date.now() - RANGES[range], [range]);
+  const since = useMemo(() => Date.now() - RANGES[range], [range, tick]);
+
+  useEffect(() => {
+    const id = setInterval(() => setTick((t) => t + 1), 30_000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const iso = new Date(since).toISOString();
-    void supabase
-      .from("telemetry_logs")
-      .select("id,at,level,message")
-      .eq("service", name)
-      .gte("at", iso)
-      .order("at", { ascending: false })
-      .limit(100)
-      .then(({ data }) => setLogs((data ?? []) as LogRow[]));
-    void supabase
-      .from("telemetry_deploys")
-      .select("id,at,sha,author,status,env")
-      .eq("service", name)
-      .gte("at", iso)
-      .order("at", { ascending: false })
-      .limit(30)
-      .then(({ data }) => setDeploys((data ?? []) as DeployRow[]));
+    void supabase.from("telemetry_logs").select("id,at,level,message").eq("service", name).gte("at", iso)
+      .order("at", { ascending: false }).limit(100).then(({ data }) => setLogs((data ?? []) as LogRow[]));
+    void supabase.from("telemetry_deploys").select("id,at,sha,author,status,env").eq("service", name).gte("at", iso)
+      .order("at", { ascending: false }).limit(30).then(({ data }) => setDeploys((data ?? []) as DeployRow[]));
+    void supabase.from("telemetry_metrics").select("at,latency,p95,error_rate,rps").eq("service", name).gte("at", iso)
+      .order("at", { ascending: true }).limit(2000).then(({ data }) => setMetrics((data ?? []) as MetricRow[]));
+    void supabase.from("telemetry_traces").select("id,at,trace_id,duration_ms,error,spans").eq("service", name).gte("at", iso)
+      .order("at", { ascending: false }).limit(8).then(({ data }) => setTraces((data ?? []) as TraceRow[]));
+    void supabase.from("agent_activity").select("id,at,agent,tool,status,duration_ms").eq("service", name).gte("at", iso)
+      .order("at", { ascending: false }).limit(20).then(({ data }) => setAgentForService((data ?? []) as AgentRow[]));
   }, [name, since]);
 
+  /** Bucket stored metrics into 40 points across the selected range. */
   const series = useMemo(() => {
+    if (!metrics.length) return [];
     const points = 40;
     const step = RANGES[range] / points;
-    const rand = seeded(hash(name + range));
-    const baseLat = svc?.latency || 50;
-    const baseErr = svc?.errorRate ?? 0.1;
-    return Array.from({ length: points }, (_, i) => {
-      const t = since + i * step;
-      const spike = i > points * 0.65 && i < points * 0.78 ? 1.8 : 1;
-      return {
-        t,
-        label: new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        latency: Math.round(baseLat * (0.8 + rand() * 0.5) * spike),
-        errors: +(baseErr * (0.6 + rand() * 0.9) * spike).toFixed(2),
-        rps: Math.round(400 + rand() * 300),
-      };
-    });
-  }, [name, range, since, svc]);
+    const buckets = Array.from({ length: points }, (_, i) => ({ t: since + i * step, lat: [] as number[], err: [] as number[], rps: [] as number[] }));
+    for (const m of metrics) {
+      const i = Math.min(points - 1, Math.floor((new Date(m.at).getTime() - since) / step));
+      if (i < 0) continue;
+      buckets[i].lat.push(m.p95 ?? m.latency);
+      buckets[i].err.push(Number(m.error_rate));
+      buckets[i].rps.push(m.rps);
+    }
+    const avg = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+    return buckets.map((b) => ({
+      t: b.t,
+      latency: b.lat.length ? Math.round(avg(b.lat)!) : null,
+      errors: b.err.length ? +avg(b.err)!.toFixed(2) : null,
+      rps: b.rps.length ? Math.round(avg(b.rps)!) : null,
+    }));
+  }, [metrics, range, since]);
 
-  const traces = useMemo(() => {
-    const rand = seeded(hash(name + "traces" + range));
-    const deps = svc?.dependsOn ?? [];
-    return Array.from({ length: 6 }, (_, i) => {
-      const total = Math.round((svc?.latency || 40) * (0.7 + rand() * 1.4));
-      const spans = [
-        { name: name, ms: total, offset: 0 },
-        ...deps.slice(0, 3).map((d, j) => ({
-          name: d,
-          ms: Math.round(total * (0.15 + rand() * 0.35)),
-          offset: Math.round(total * (0.1 + j * 0.2)),
-        })),
-      ];
-      return {
-        id: `tr-${hash(name + i).toString(16).slice(0, 8)}`,
-        total,
-        error: rand() < (svc?.errorRate ?? 0) / 20,
-        spans,
-      };
-    });
-  }, [name, range, svc]);
+  const live = useMemo(() => {
+    if (!metrics.length) return null;
+    const recent = metrics.slice(-20);
+    const lat = Math.max(...recent.map((m) => m.p95 ?? m.latency));
+    const err = recent.reduce((a, m) => a + Number(m.error_rate), 0) / recent.length;
+    return { lat, err: +err.toFixed(2) };
+  }, [metrics]);
 
-  const agentForService = useMemo(
-    () =>
-      agentEvents.filter(
-        (e) =>
-          new Date(e.at).getTime() >= since &&
-          (e.summary?.includes(name) || e.tool.includes("incident") || e.tool.includes("log"))
-      ),
-    [agentEvents, name, since]
-  );
 
   if (!svc) {
     return (
@@ -177,8 +151,8 @@ export default function ServiceDetail() {
         {[
           { k: "Status", v: <span className="flex items-center gap-2"><StatusDot status={svc.status} />{svc.status}</span> },
           { k: "Uptime", v: `${svc.uptime}%` },
-          { k: "p95 latency", v: `${svc.latency}ms` },
-          { k: "Error rate", v: `${svc.errorRate}%` },
+          { k: "p95 latency", v: live ? `${live.lat}ms` : "no data" },
+          { k: "Error rate", v: live ? `${live.err}%` : "no data" },
         ].map((m) => (
           <div key={m.k} className="card-surface rounded-xl p-4">
             <div className="text-[11px] uppercase tracking-wide text-muted-foreground">{m.k}</div>
@@ -200,6 +174,11 @@ export default function ServiceDetail() {
               <span className="text-[11px] text-muted-foreground">dashed lines = deploys</span>
             </div>
             <div className="mt-3 h-48">
+              {series.length === 0 ? (
+                <div className="grid h-full place-items-center text-center text-xs text-muted-foreground">
+                  No metrics received for this service in the last {range}.<br />Connect an integration below to send telemetry.
+                </div>
+              ) : (
               <ResponsiveContainer>
                 <AreaChart data={series}>
                   <CartesianGrid stroke="hsl(var(--border))" strokeDasharray="3 3" vertical={false} />
@@ -212,31 +191,33 @@ export default function ServiceDetail() {
                   {deployMarkers.map((t) => (
                     <ReferenceLine key={t} x={t} stroke="hsl(var(--primary))" strokeDasharray="4 3" />
                   ))}
-                  <Area dataKey={c.key} stroke={c.color} fill={c.color} fillOpacity={0.15} strokeWidth={1.5} />
+                  <Area dataKey={c.key} stroke={c.color} fill={c.color} fillOpacity={0.15} strokeWidth={1.5} connectNulls />
                 </AreaChart>
               </ResponsiveContainer>
+              )}
             </div>
           </div>
         ))}
 
         <div className="card-surface col-span-12 rounded-xl p-4 lg:col-span-7">
           <h3 className="flex items-center gap-2 font-display text-sm font-semibold">
-            <Waypoints className="h-4 w-4 text-accent" /> Sample traces
+            <Waypoints className="h-4 w-4 text-accent" /> Traces
           </h3>
           <div className="mt-3 space-y-3">
+            {traces.length === 0 && <p className="text-xs text-muted-foreground">No traces received in this window.</p>}
             {traces.map((tr) => (
               <div key={tr.id} className="space-y-1">
                 <div className="flex justify-between font-mono text-[11px]">
                   <span className={tr.error ? "text-destructive" : "text-muted-foreground"}>
-                    {tr.id} {tr.error && "· error"}
+                    {tr.trace_id.slice(0, 12)} {tr.error && "· error"}
                   </span>
-                  <span>{tr.total}ms</span>
+                  <span>{tr.duration_ms}ms · {new Date(tr.at).toLocaleTimeString()}</span>
                 </div>
                 {tr.spans.map((s, i) => (
                   <div key={i} className="relative h-4 rounded bg-muted/30">
                     <div
                       className={cn("absolute h-4 rounded", i === 0 ? "bg-primary/40" : "bg-accent/40")}
-                      style={{ left: `${(s.offset / tr.total) * 100}%`, width: `${Math.max(3, (s.ms / tr.total) * 100)}%` }}
+                      style={{ left: `${(s.offset / Math.max(1, tr.duration_ms)) * 100}%`, width: `${Math.max(3, (s.ms / Math.max(1, tr.duration_ms)) * 100)}%` }}
                     />
                     <span className="absolute left-1 top-0 font-mono text-[10px] leading-4">{s.name} · {s.ms}ms</span>
                   </div>
@@ -276,6 +257,10 @@ export default function ServiceDetail() {
               </div>
             ))}
           </div>
+        </div>
+
+        <div className="col-span-12">
+          <ServiceIntegrations service={svc.name} />
         </div>
 
         <div className="card-surface col-span-12 rounded-xl p-4">

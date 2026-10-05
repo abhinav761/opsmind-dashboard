@@ -40,6 +40,26 @@ Metrics or log patterns that confirm recovery.
 Be specific and concise. Never invent data that is not in the context; if the context
 is too thin for a confident call, say so explicitly and list the telemetry you would need.`;
 
+const FOLLOWUP_PROMPT = `You answer follow-up questions about a saved OpsMind root-cause report.
+Use ONLY the report and its inputs supplied below as your source of truth.
+
+Answer in markdown with these sections:
+
+## Answer
+A direct, concise answer to the question.
+
+## Evidence
+Bullet points quoting the exact lines from the report or its inputs (logs, alerts, notes)
+that support the answer, each in inline code or a short quote, with where it came from
+(e.g. "analysis — Likely root cause", "log line", "agent alert").
+
+## Confidence
+high / medium / low, with one sentence on why.
+
+If the report does not contain enough evidence to answer, say so plainly under Answer,
+leave Evidence as "None in report", and list what telemetry would be needed.
+Never invent facts that are not in the report.`;
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -71,6 +91,7 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json();
     const {
+      mode = "analyze",
       service = "all",
       environment = "prod",
       timeRange = "1h",
@@ -79,9 +100,45 @@ Deno.serve(async (req: Request) => {
       metrics = null,
       deploys = [],
       notes = "",
+      report = null,
+      question = "",
+      history = [],
     } = body ?? {};
 
-    const context = [
+    let instructions = SYSTEM_PROMPT;
+    let context = "";
+
+    if (mode === "followup") {
+      if (!report?.analysis || typeof question !== "string" || !question.trim()) {
+        return new Response(
+          JSON.stringify({ error: "A saved report and a question are required." }),
+          { status: 400, headers: { ...corsHeaders, "content-type": "application/json" } },
+        );
+      }
+      instructions = FOLLOWUP_PROMPT;
+      const inputs = report.inputs ?? {};
+      context = [
+        `REPORT TITLE: ${report.title ?? "untitled"} (service ${report.service ?? "all"}, window ${report.time_range ?? "?"})`,
+        `REPORT ANALYSIS:\n${String(report.analysis).slice(0, 16000)}`,
+        inputs.logs ? `REPORT INPUT — LOG LINES:\n${String(inputs.logs).slice(0, 8000)}` : "",
+        inputs.agentAlerts?.length
+          ? `REPORT INPUT — AGENT ALERTS:\n${inputs.agentAlerts
+              .map((a: any) => `- ${a.at} ${a.agent}/${a.tool} ${a.status}: ${a.summary ?? ""}`)
+              .join("\n")}`
+          : "",
+        inputs.notes ? `REPORT INPUT — ENGINEER NOTES: ${inputs.notes}` : "",
+        Array.isArray(history) && history.length
+          ? `EARLIER FOLLOW-UPS:\n${history
+              .slice(-6)
+              .map((h: any) => `Q: ${String(h.question).slice(0, 500)}\nA: ${String(h.answer).slice(0, 2000)}`)
+              .join("\n\n")}`
+          : "",
+        `QUESTION: ${question.slice(0, 2000)}`,
+      ]
+        .filter(Boolean)
+        .join("\n\n");
+    } else {
+      context = [
       `Service under investigation: ${service}`,
       `Environment: ${environment}`,
       `Time window: last ${timeRange}`,
@@ -103,9 +160,11 @@ Deno.serve(async (req: Request) => {
     ]
       .filter(Boolean)
       .join("\n\n");
+    }
 
     const upstream = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
       method: "POST",
+      signal: req.signal,
       headers: {
         "Content-Type": "application/json",
         "Lovable-API-Key": apiKey,
@@ -113,10 +172,11 @@ Deno.serve(async (req: Request) => {
       },
       body: JSON.stringify({
         model: "openai/gpt-6-astra",
-        instructions: SYSTEM_PROMPT,
+        instructions,
         input: context,
         stream: true,
-        reasoning: { effort: "medium", summary: "auto" },
+        store: false,
+        reasoning: { effort: mode === "followup" ? "low" : "medium", summary: "auto" },
         include: ["reasoning.encrypted_content"],
       }),
     });

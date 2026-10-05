@@ -30,6 +30,15 @@ function shortSummary(tool: string, args: unknown, isError: boolean): string {
   return `${isError ? "failed" : "ran"} ${tool}${argText ? ` (${argText})` : ""}`;
 }
 
+/** Explicit service this call targeted: the `service` argument, else the service on the returned record. */
+function serviceOf(args: unknown, result: unknown): string | null {
+  const a = args as { service?: unknown } | null;
+  if (a && typeof a.service === "string" && a.service) return a.service;
+  const sc = (result as { structuredContent?: Record<string, unknown> } | undefined)?.structuredContent;
+  const cand = sc?.service ?? (sc?.incident as { service?: unknown } | undefined)?.service;
+  return typeof cand === "string" && cand ? cand : null;
+}
+
 /**
  * Wraps a tool so every agent call is recorded in `agent_activity`.
  * The dashboard and activity feed subscribe to that table in realtime.
@@ -67,6 +76,7 @@ export function withAgentActivity<T extends AnyTool>(tool: T): T {
                 ? `failed ${tool.name}: ${failure.message}`.slice(0, 300)
                 : shortSummary(tool.name, args, isError).slice(0, 300),
             user_id: userId,
+            service: serviceOf(args, result),
           });
       }
     } catch {
