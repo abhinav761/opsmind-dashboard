@@ -57,8 +57,8 @@ const KIND_META: Record<RuleKind, { label: string; icon: typeof Gauge; unit: str
   service_health: {
     label: "Service health",
     icon: HeartPulse,
-    unit: "% uptime",
-    hint: "Fires when a service drops below the uptime you expect.",
+    unit: "error logs",
+    hint: "Fires when the number of error-level logs in the window crosses the threshold.",
   },
   agent_failure: {
     label: "Agent failures",
