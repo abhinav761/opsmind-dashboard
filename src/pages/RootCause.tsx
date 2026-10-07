@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ReportFollowUp } from "@/components/app/ReportFollowUp";
 import { Markdown } from "@/components/app/Markdown";
 import { ALL_SERVICES, ALL_ENVS } from "@/components/app/TargetSelector";
 import { useAgentActivity } from "@/hooks/useAgentActivity";
@@ -55,6 +56,7 @@ export default function RootCause() {
   const [error, setError] = useState<string | null>(null);
   const [reports, setReports] = useState<SavedReport[]>([]);
   const [saving, setSaving] = useState(false);
+  const [activeReport, setActiveReport] = useState<{ id: string; title: string } | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const outputRef = useRef<HTMLDivElement | null>(null);
 
@@ -453,6 +455,7 @@ export default function RootCause() {
                     className="min-w-0 flex-1 text-left"
                     onClick={() => {
                       setAnalysis(r.analysis);
+                      setActiveReport({ id: r.id, title: r.title });
                       setThinking("");
                       setError(null);
                     }}
@@ -475,6 +478,13 @@ export default function RootCause() {
               ))}
             </div>
           </div>
+          {activeReport ? (
+            <ReportFollowUp reportId={activeReport.id} title={activeReport.title} />
+          ) : (
+            reports.length > 0 && (
+              <p className="px-1 text-xs text-muted-foreground">Open a saved analysis to ask follow-up questions about it.</p>
+            )
+          )}
         </div>
       </div>
     </DashboardLayout>
