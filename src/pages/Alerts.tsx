@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/dialog";
 import { ALL_SERVICES } from "@/components/app/TargetSelector";
 import { services as staticServices } from "@/lib/mock";
-import { useAgentActivity } from "@/hooks/useAgentActivity";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -127,7 +126,6 @@ export default function Alerts() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Rule | null>(null);
   const [draft, setDraft] = useState<Omit<Rule, "id">>(emptyRule());
-  const { stats: agentStats } = useAgentActivity(100);
 
   const load = useCallback(async () => {
     const { data, error } = await supabase
