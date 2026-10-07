@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useState } from "react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
+import { AlertInbox } from "./AlertInbox";
 import {
   Bell,
   Search,
@@ -288,6 +289,7 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
                 </kbd>
               </div>
             </div>
+            <AlertInbox />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button

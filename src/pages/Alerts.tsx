@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/dialog";
 import { ALL_SERVICES } from "@/components/app/TargetSelector";
 import { services as staticServices } from "@/lib/mock";
-import { useAgentActivity } from "@/hooks/useAgentActivity";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -58,8 +57,8 @@ const KIND_META: Record<RuleKind, { label: string; icon: typeof Gauge; unit: str
   service_health: {
     label: "Service health",
     icon: HeartPulse,
-    unit: "% uptime",
-    hint: "Fires when a service drops below the uptime you expect.",
+    unit: "error logs",
+    hint: "Fires when the number of error-level logs in the window crosses the threshold.",
   },
   agent_failure: {
     label: "Agent failures",
@@ -127,7 +126,6 @@ export default function Alerts() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Rule | null>(null);
   const [draft, setDraft] = useState<Omit<Rule, "id">>(emptyRule());
-  const { stats: agentStats } = useAgentActivity(100);
 
   const load = useCallback(async () => {
     const { data, error } = await supabase
@@ -143,35 +141,47 @@ export default function Alerts() {
     void load();
   }, [load]);
 
-  /** Evaluate a rule against the current service snapshot / agent stats. */
+  const [server, setServer] = useState<Record<string, { state: string; value?: number }>>({});
+
+  const refreshStatus = useCallback(async (notify: boolean) => {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) return;
+    const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/alerts-evaluate`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${data.session.access_token}` },
+      body: JSON.stringify({ dryRun: !notify, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+    });
+    if (!res.ok) return void toast.error("Could not evaluate alert rules.");
+    const body = (await res.json()) as { results: { id: string; state: string; value?: number }[] };
+    setServer(Object.fromEntries(body.results.map((r) => [r.id, r])));
+    if (notify) {
+      const fired = body.results.filter((r) => r.state === "fired").length;
+      toast.success(fired ? `${fired} alert${fired > 1 ? "s" : ""} sent` : "Nothing new to send");
+      void load();
+    }
+  }, [load]);
+
+  useEffect(() => {
+    if (!loading) void refreshStatus(false);
+  }, [loading, rules.length, refreshStatus]);
+
+  /** Status from server-side evaluation against stored telemetry. */
   const evaluate = useCallback(
     (rule: Rule): { firing: boolean; detail: string } => {
-      if (rule.kind === "agent_failure") {
-        const pct = Math.round(agentStats.errorRate * 100);
-        return {
-          firing: rule.comparator === "gt" ? pct > rule.threshold : pct < rule.threshold,
-          detail: `${pct}% of agent calls failing`,
-        };
+      const r = server[rule.id];
+      if (!r) return { firing: false, detail: "checking…" };
+      const unit = rule.kind === "latency" ? "ms" : rule.kind === "service_health" ? " error logs" : "%";
+      const v = r.value !== undefined ? `${r.value}${unit}` : "";
+      switch (r.state) {
+        case "no_data": return { firing: false, detail: "no telemetry in window" };
+        case "ok": return { firing: false, detail: `within threshold (${v})` };
+        case "cooldown": return { firing: true, detail: `${v} — already notified, cooling down` };
+        case "quiet_hours": return { firing: true, detail: `${v} — held for quiet hours` };
+        case "muted": return { firing: true, detail: `${v} — muted` };
+        default: return { firing: true, detail: v };
       }
-      const targets =
-        rule.service === "all"
-          ? staticServices
-          : staticServices.filter((s) => s.name === rule.service);
-      const breach = targets.find((s) => {
-        const value =
-          rule.kind === "latency" ? s.latency : rule.kind === "error_rate" ? s.errorRate : s.uptime;
-        return rule.comparator === "gt" ? value > rule.threshold : value < rule.threshold;
-      });
-      if (!breach) return { firing: false, detail: "within threshold" };
-      const value =
-        rule.kind === "latency"
-          ? `${breach.latency}ms`
-          : rule.kind === "error_rate"
-            ? `${breach.errorRate}%`
-            : `${breach.uptime}% uptime`;
-      return { firing: true, detail: `${breach.name} at ${value}` };
     },
-    [agentStats.errorRate]
+    [server]
   );
 
   const firingCount = useMemo(
@@ -239,6 +249,9 @@ export default function Alerts() {
               <AlertTriangle className="h-3 w-3" /> {firingCount} firing
             </Badge>
           )}
+          <Button size="sm" variant="outline" onClick={() => refreshStatus(true)}>
+            Evaluate & notify now
+          </Button>
           <Button size="sm" className="gap-1.5" onClick={openNew}>
             <Plus className="h-4 w-4" /> New rule
           </Button>
