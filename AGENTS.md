@@ -1,0 +1,4 @@
+- Alert rules are evaluated server-side by the `alerts-evaluate` function (polled from the signed-in layout); it alone writes `notifications` — keeps mute/quiet-hour/cooldown logic in one place.
+- External telemetry enters only through `telemetry-ingest` with a per-service integration token; rows are tagged with that integration's service — service views filter by exact service.
+- Agent tool calls record their target service explicitly (`service` arg or returned record) in `agent_activity.service`; never match by name or tool type.
+- RCA follow-ups reuse `rca-analyze` with `mode: "followup"` and answer only from the saved report.
