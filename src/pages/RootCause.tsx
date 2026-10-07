@@ -470,7 +470,7 @@ export default function RootCause() {
                     size="icon"
                     className="h-7 w-7"
                     aria-label="Delete saved analysis"
-                    onClick={() => deleteReport(r.id)}
+                    onClick={() => { if (activeReport?.id === r.id) setActiveReport(null); void deleteReport(r.id); }}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
