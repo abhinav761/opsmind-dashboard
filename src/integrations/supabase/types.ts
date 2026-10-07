@@ -20,6 +20,7 @@ export type Database = {
           at: string
           duration_ms: number
           id: string
+          service: string | null
           severity: string
           status: string
           summary: string | null
@@ -31,6 +32,7 @@ export type Database = {
           at?: string
           duration_ms?: number
           id?: string
+          service?: string | null
           severity?: string
           status?: string
           summary?: string | null
@@ -42,6 +44,7 @@ export type Database = {
           at?: string
           duration_ms?: number
           id?: string
+          service?: string | null
           severity?: string
           status?: string
           summary?: string | null
@@ -53,10 +56,12 @@ export type Database = {
       alert_rules: {
         Row: {
           comparator: string
+          cooldown_minutes: number
           created_at: string
           enabled: boolean
           id: string
           kind: string
+          last_fired_at: string | null
           mute_days: string[]
           mute_end: string | null
           mute_start: string | null
@@ -74,10 +79,12 @@ export type Database = {
         }
         Insert: {
           comparator?: string
+          cooldown_minutes?: number
           created_at?: string
           enabled?: boolean
           id?: string
           kind: string
+          last_fired_at?: string | null
           mute_days?: string[]
           mute_end?: string | null
           mute_start?: string | null
@@ -95,10 +102,12 @@ export type Database = {
         }
         Update: {
           comparator?: string
+          cooldown_minutes?: number
           created_at?: string
           enabled?: boolean
           id?: string
           kind?: string
+          last_fired_at?: string | null
           mute_days?: string[]
           mute_end?: string | null
           mute_start?: string | null
@@ -115,6 +124,88 @@ export type Database = {
           window_minutes?: number
         }
         Relationships: []
+      }
+      notifications: {
+        Row: {
+          body: string
+          channels: Json
+          created_at: string
+          id: string
+          read: boolean
+          rule_id: string | null
+          service: string | null
+          severity: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string
+          channels?: Json
+          created_at?: string
+          id?: string
+          read?: boolean
+          rule_id?: string | null
+          service?: string | null
+          severity?: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          channels?: Json
+          created_at?: string
+          id?: string
+          read?: boolean
+          rule_id?: string | null
+          service?: string | null
+          severity?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_rule_id_fkey"
+            columns: ["rule_id"]
+            isOneToOne: false
+            referencedRelation: "alert_rules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      rca_followups: {
+        Row: {
+          answer: string
+          created_at: string
+          id: string
+          question: string
+          report_id: string
+          user_id: string
+        }
+        Insert: {
+          answer: string
+          created_at?: string
+          id?: string
+          question: string
+          report_id: string
+          user_id: string
+        }
+        Update: {
+          answer?: string
+          created_at?: string
+          id?: string
+          question?: string
+          report_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rca_followups_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "rca_reports"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       rca_reports: {
         Row: {
@@ -209,6 +300,42 @@ export type Database = {
         }
         Relationships: []
       }
+      telemetry_integrations: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          ingest_token: string
+          kind: string
+          label: string
+          last_seen_at: string | null
+          service: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          ingest_token?: string
+          kind: string
+          label?: string
+          last_seen_at?: string | null
+          service: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          ingest_token?: string
+          kind?: string
+          label?: string
+          last_seen_at?: string | null
+          service?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       telemetry_logs: {
         Row: {
           at: string
@@ -242,7 +369,9 @@ export type Database = {
           latency: number
           mem: number
           net: number
+          p95: number | null
           rps: number
+          service: string | null
         }
         Insert: {
           at?: string
@@ -252,7 +381,9 @@ export type Database = {
           latency: number
           mem: number
           net: number
+          p95?: number | null
           rps: number
+          service?: string | null
         }
         Update: {
           at?: string
@@ -262,7 +393,39 @@ export type Database = {
           latency?: number
           mem?: number
           net?: number
+          p95?: number | null
           rps?: number
+          service?: string | null
+        }
+        Relationships: []
+      }
+      telemetry_traces: {
+        Row: {
+          at: string
+          duration_ms: number
+          error: boolean
+          id: string
+          service: string
+          spans: Json
+          trace_id: string
+        }
+        Insert: {
+          at?: string
+          duration_ms: number
+          error?: boolean
+          id?: string
+          service: string
+          spans?: Json
+          trace_id: string
+        }
+        Update: {
+          at?: string
+          duration_ms?: number
+          error?: boolean
+          id?: string
+          service?: string
+          spans?: Json
+          trace_id?: string
         }
         Relationships: []
       }
