@@ -41,6 +41,7 @@ import { toast } from "sonner";
 import { AgentConnectionCard } from "@/components/app/AgentConnectionCard";
 import { cn } from "@/lib/utils";
 import { getStoredProjects } from "@/lib/mock";
+import { WorkspaceTeam } from "@/components/app/WorkspaceTeam";
 import type { TeamMemberRole, TeamMemberStatus } from "@/types/team";
 
 interface TeamMember {
@@ -422,141 +423,8 @@ export default function Settings() {
         {/* Sections Content */}
         <div className="col-span-12 lg:col-span-9 space-y-6">
           {/* TEAM SECTION */}
-          <Section
-            id="team"
-            title="Team"
-            desc="Manage access control, project limits, and team access across environments"
-            action={
-              <Button size="sm" onClick={() => setIsInviteOpen(true)} className="h-8 text-xs">
-                <UserPlus className="w-3.5 h-3.5 mr-1.5" />
-                Invite Member
-              </Button>
-            }
-          >
-            <div className="divide-y divide-border/40 font-mono">
-              {members.map((m) => (
-                <div
-                  key={m.id}
-                  className="flex items-start justify-between py-4 first:pt-0 last:pb-0"
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-full bg-gradient-glow grid place-items-center text-primary-foreground border border-primary/20 shrink-0 mt-0.5 animate-in-fade">
-                      <UserCircle2 className="w-5 h-5 text-primary" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-medium text-foreground">{m.name}</span>
-                        {m.status === "pending" ? (
-                          <Badge
-                            variant="outline"
-                            className="text-[9px] uppercase tracking-wider bg-muted/60 text-muted-foreground border-border font-bold"
-                          >
-                            Pending Invite
-                          </Badge>
-                        ) : (
-                          <Badge
-                            variant={m.isOwner ? "default" : "outline"}
-                            className="text-[9px] uppercase tracking-wider scale-90"
-                          >
-                            {m.role}
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-0.5">{m.email}</p>
-
-                      {/* Projects & Environments access rights display */}
-                      <div
-                        className={cn(
-                          "flex gap-1.5 mt-2 flex-wrap items-center text-[10px] transition-opacity",
-                          m.status === "pending" ? "opacity-60" : "opacity-100"
-                        )}
-                      >
-                        <span className="text-muted-foreground/60 font-semibold uppercase tracking-wider text-[8px]">
-                          Projects:
-                        </span>
-                        {m.projectAccess && m.projectAccess.includes("*") ? (
-                          <Badge
-                            variant="secondary"
-                            className="text-[9px] bg-primary/5 text-primary border-primary/10"
-                          >
-                            All Projects
-                          </Badge>
-                        ) : (
-                          m.projectAccess &&
-                          m.projectAccess.map((pSlug) => (
-                            <Badge
-                              key={pSlug}
-                              variant="secondary"
-                              className="text-[9px] border-border bg-muted/10 font-normal"
-                            >
-                              {pSlug}
-                            </Badge>
-                          ))
-                        )}
-
-                        <span className="text-muted-foreground/60 font-semibold uppercase tracking-wider text-[8px] ml-2">
-                          Environments:
-                        </span>
-                        {m.envAccess && m.envAccess.includes("*") ? (
-                          <Badge
-                            variant="secondary"
-                            className="text-[9px] bg-primary/5 text-primary border-primary/10"
-                          >
-                            All Envs
-                          </Badge>
-                        ) : (
-                          m.envAccess &&
-                          m.envAccess.map((env) => (
-                            <Badge
-                              key={env}
-                              variant="secondary"
-                              className="text-[9px] uppercase border-border bg-muted/10 font-normal"
-                            >
-                              {env}
-                            </Badge>
-                          ))
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {m.status === "pending" ? (
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleAcceptInviteSimulated(m.id)}
-                        className="h-7 text-[10px] px-2.5 font-mono border-primary/30 text-primary hover:bg-primary/10 transition-colors shadow-glow"
-                        title="Simulate team member clicking the link in their mail"
-                      >
-                        Simulate Accept
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleDeleteMember(m.id, m.name)}
-                        className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                        title="Cancel Invitation"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
-                    </div>
-                  ) : (
-                    !m.isOwner && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleDeleteMember(m.id, m.name)}
-                        className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors shrink-0"
-                        title="Remove member"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
-                    )
-                  )}
-                </div>
-              ))}
-            </div>
+          <Section id="team" title="Team workspace" desc="Members, invites, services and alert email sender for this workspace">
+            <WorkspaceTeam />
           </Section>
 
           {/* NOTIFICATIONS SECTION */}
