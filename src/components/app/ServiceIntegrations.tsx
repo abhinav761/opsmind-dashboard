@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
+import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { Copy, Plug, Trash2 } from "lucide-react";
 
 type Integration = {
@@ -29,15 +30,18 @@ export function ServiceIntegrations({ service }: { service: string }) {
   const { toast } = useToast();
   const [items, setItems] = useState<Integration[]>([]);
   const [kind, setKind] = useState<Integration["kind"]>("push");
+  const { current: workspace } = useWorkspace();
 
   const load = useCallback(async () => {
+    if (!workspace) return;
     const { data } = await supabase
       .from("telemetry_integrations")
       .select("id,service,kind,label,ingest_token,enabled,last_seen_at")
       .eq("service", service)
+      .eq("workspace_id", workspace.id)
       .order("created_at");
     setItems((data ?? []) as Integration[]);
-  }, [service]);
+  }, [service, workspace]);
 
   useEffect(() => {
     void load();
@@ -48,7 +52,7 @@ export function ServiceIntegrations({ service }: { service: string }) {
     if (!u.user) return toast({ title: "Sign in to add integrations", variant: "destructive" });
     const { error } = await supabase
       .from("telemetry_integrations")
-      .insert({ service, kind, label: KINDS[kind], user_id: u.user.id });
+      .insert({ service, kind, label: KINDS[kind], user_id: u.user.id, workspace_id: workspace?.id });
     if (error) return toast({ title: "Could not add integration", description: error.message, variant: "destructive" });
     void load();
   };
@@ -59,7 +63,7 @@ export function ServiceIntegrations({ service }: { service: string }) {
   };
 
   const curl = (token: string) =>
-    `curl -X POST ${INGEST_URL} \\\n  -H "content-type: application/json" -H "x-opsmind-token: ${token}" \\\n  -d '{"metrics":[{"rps":420,"latency":38,"p95":92,"error_rate":0.4}],"traces":[{"trace_id":"abc123","duration_ms":92,"spans":[{"name":"${service}","ms":92,"offset":0}]}],"logs":[{"level":"info","message":"hello"}]}'`;
+    `curl -X POST ${INGEST_URL} \\\n  -H "content-type: application/json" -H "x-opsmind-token: ${token}" \\\n  -d '{"metrics":[{"rps":420,"latency":38,"p95":92,"error_rate":0.4}],"traces":[{"trace_id":"abc123","duration_ms":92,"spans":[{"name":"${service}","ms":92,"offset":0}]}],"logs":[{"level":"info","message":"hello"}],"health":[{"up":true,"status_code":200,"latency_ms":41}]}'`;
 
   return (
     <div className="card-surface rounded-xl p-4">

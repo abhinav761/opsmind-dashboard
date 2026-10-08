@@ -15,6 +15,13 @@
       "when": 1789801758779,
       "tag": "0001_create_alert_rules_and_rca_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1791478018748,
+      "tag": "0002_team_workspaces_health_email",
+      "breakpoints": true
     }
   ]
 }

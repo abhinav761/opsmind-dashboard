@@ -58,6 +58,7 @@ export type Database = {
           comparator: string
           cooldown_minutes: number
           created_at: string
+          email_recipients: string[]
           enabled: boolean
           id: string
           kind: string
@@ -76,11 +77,13 @@ export type Database = {
           updated_at: string
           user_id: string
           window_minutes: number
+          workspace_id: string | null
         }
         Insert: {
           comparator?: string
           cooldown_minutes?: number
           created_at?: string
+          email_recipients?: string[]
           enabled?: boolean
           id?: string
           kind: string
@@ -99,11 +102,13 @@ export type Database = {
           updated_at?: string
           user_id?: string
           window_minutes?: number
+          workspace_id?: string | null
         }
         Update: {
           comparator?: string
           cooldown_minutes?: number
           created_at?: string
+          email_recipients?: string[]
           enabled?: boolean
           id?: string
           kind?: string
@@ -122,8 +127,17 @@ export type Database = {
           updated_at?: string
           user_id?: string
           window_minutes?: number
+          workspace_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "alert_rules_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       notifications: {
         Row: {
@@ -137,6 +151,7 @@ export type Database = {
           severity: string
           title: string
           user_id: string
+          workspace_id: string | null
         }
         Insert: {
           body?: string
@@ -149,6 +164,7 @@ export type Database = {
           severity?: string
           title: string
           user_id: string
+          workspace_id?: string | null
         }
         Update: {
           body?: string
@@ -161,6 +177,7 @@ export type Database = {
           severity?: string
           title?: string
           user_id?: string
+          workspace_id?: string | null
         }
         Relationships: [
           {
@@ -168,6 +185,13 @@ export type Database = {
             columns: ["rule_id"]
             isOneToOne: false
             referencedRelation: "alert_rules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
             referencedColumns: ["id"]
           },
         ]
@@ -273,6 +297,36 @@ export type Database = {
         }
         Relationships: []
       }
+      telemetry_health: {
+        Row: {
+          at: string
+          id: string
+          latency_ms: number | null
+          service: string
+          status_code: number | null
+          up: boolean
+          workspace_id: string | null
+        }
+        Insert: {
+          at?: string
+          id?: string
+          latency_ms?: number | null
+          service: string
+          status_code?: number | null
+          up: boolean
+          workspace_id?: string | null
+        }
+        Update: {
+          at?: string
+          id?: string
+          latency_ms?: number | null
+          service?: string
+          status_code?: number | null
+          up?: boolean
+          workspace_id?: string | null
+        }
+        Relationships: []
+      }
       telemetry_incidents: {
         Row: {
           at: string
@@ -311,6 +365,7 @@ export type Database = {
           last_seen_at: string | null
           service: string
           user_id: string
+          workspace_id: string | null
         }
         Insert: {
           created_at?: string
@@ -322,6 +377,7 @@ export type Database = {
           last_seen_at?: string | null
           service: string
           user_id: string
+          workspace_id?: string | null
         }
         Update: {
           created_at?: string
@@ -333,8 +389,17 @@ export type Database = {
           last_seen_at?: string | null
           service?: string
           user_id?: string
+          workspace_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "telemetry_integrations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       telemetry_logs: {
         Row: {
@@ -343,6 +408,7 @@ export type Database = {
           level: string
           message: string
           service: string
+          workspace_id: string | null
         }
         Insert: {
           at?: string
@@ -350,6 +416,7 @@ export type Database = {
           level: string
           message: string
           service: string
+          workspace_id?: string | null
         }
         Update: {
           at?: string
@@ -357,6 +424,7 @@ export type Database = {
           level?: string
           message?: string
           service?: string
+          workspace_id?: string | null
         }
         Relationships: []
       }
@@ -372,6 +440,7 @@ export type Database = {
           p95: number | null
           rps: number
           service: string | null
+          workspace_id: string | null
         }
         Insert: {
           at?: string
@@ -384,6 +453,7 @@ export type Database = {
           p95?: number | null
           rps: number
           service?: string | null
+          workspace_id?: string | null
         }
         Update: {
           at?: string
@@ -396,6 +466,7 @@ export type Database = {
           p95?: number | null
           rps?: number
           service?: string | null
+          workspace_id?: string | null
         }
         Relationships: []
       }
@@ -408,6 +479,7 @@ export type Database = {
           service: string
           spans: Json
           trace_id: string
+          workspace_id: string | null
         }
         Insert: {
           at?: string
@@ -417,6 +489,7 @@ export type Database = {
           service: string
           spans?: Json
           trace_id: string
+          workspace_id?: string | null
         }
         Update: {
           at?: string
@@ -426,6 +499,139 @@ export type Database = {
           service?: string
           spans?: Json
           trace_id?: string
+          workspace_id?: string | null
+        }
+        Relationships: []
+      }
+      workspace_invites: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          email: string
+          id: string
+          invited_by: string
+          role: Database["public"]["Enums"]["workspace_role"]
+          workspace_id: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          invited_by?: string
+          role?: Database["public"]["Enums"]["workspace_role"]
+          workspace_id: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          invited_by?: string
+          role?: Database["public"]["Enums"]["workspace_role"]
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_invites_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspace_members: {
+        Row: {
+          created_at: string
+          email: string | null
+          role: Database["public"]["Enums"]["workspace_role"]
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          role?: Database["public"]["Enums"]["workspace_role"]
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          role?: Database["public"]["Enums"]["workspace_role"]
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_members_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspace_services: {
+        Row: {
+          created_at: string
+          depends_on: string[]
+          id: string
+          kind: string
+          name: string
+          region: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          depends_on?: string[]
+          id?: string
+          kind?: string
+          name: string
+          region?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          depends_on?: string[]
+          id?: string
+          kind?: string
+          name?: string
+          region?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_services_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspaces: {
+        Row: {
+          created_at: string
+          created_by: string
+          email_from: string | null
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          email_from?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          email_from?: string | null
+          id?: string
+          name?: string
         }
         Relationships: []
       }
@@ -434,10 +640,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      accept_my_invites: { Args: never; Returns: number }
+      create_workspace: { Args: { _name: string }; Returns: string }
+      is_workspace_admin: {
+        Args: { _uid: string; _ws: string }
+        Returns: boolean
+      }
+      is_workspace_member: {
+        Args: { _uid: string; _ws: string }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      workspace_role: "admin" | "member"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -564,6 +779,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      workspace_role: ["admin", "member"],
+    },
   },
 } as const
