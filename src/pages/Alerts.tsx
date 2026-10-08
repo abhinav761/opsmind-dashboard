@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DashboardLayout } from "@/components/app/DashboardLayout";
+import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -50,6 +51,7 @@ type Rule = {
   mute_end: string | null;
   notify_in_app: boolean;
   notify_email: boolean;
+  email_recipients: string[];
   notify_webhook: string | null;
 };
 
@@ -103,6 +105,7 @@ const emptyRule = (): Omit<Rule, "id"> => ({
   mute_end: null,
   notify_in_app: true,
   notify_email: false,
+  email_recipients: [],
   notify_webhook: null,
 });
 
@@ -126,16 +129,19 @@ export default function Alerts() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Rule | null>(null);
   const [draft, setDraft] = useState<Omit<Rule, "id">>(emptyRule());
+  const { current: workspace } = useWorkspace();
 
   const load = useCallback(async () => {
+    if (!workspace) return;
     const { data, error } = await supabase
       .from("alert_rules")
       .select("*")
+      .eq("workspace_id", workspace.id)
       .order("created_at", { ascending: false });
     if (error) toast.error("Could not load your alert rules.");
     setRules((data ?? []) as Rule[]);
     setLoading(false);
-  }, []);
+  }, [workspace]);
 
   useEffect(() => {
     void load();
@@ -149,7 +155,7 @@ export default function Alerts() {
     const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/alerts-evaluate`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${data.session.access_token}` },
-      body: JSON.stringify({ dryRun: !notify, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+      body: JSON.stringify({ workspaceId: workspace?.id, dryRun: !notify, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
     });
     if (!res.ok) return void toast.error("Could not evaluate alert rules.");
     const body = (await res.json()) as { results: { id: string; state: string; value?: number }[] };
@@ -159,7 +165,7 @@ export default function Alerts() {
       toast.success(fired ? `${fired} alert${fired > 1 ? "s" : ""} sent` : "Nothing new to send");
       void load();
     }
-  }, [load]);
+  }, [load, workspace]);
 
   useEffect(() => {
     if (!loading) void refreshStatus(false);
@@ -207,7 +213,13 @@ export default function Alerts() {
       toast.error("Give the rule a name.");
       return;
     }
-    const payload = { ...draft, name: draft.name.trim() };
+    const bad = draft.email_recipients.find((e) => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
+    if (bad) {
+      toast.error(`"${bad}" is not a valid email.`);
+      return;
+    }
+    const { workspace_id: _w, ...rest } = draft as typeof draft & { workspace_id?: string };
+    const payload = { ...rest, name: draft.name.trim(), workspace_id: workspace?.id };
     const { error } = editing
       ? await supabase.from("alert_rules").update(payload).eq("id", editing.id)
       : await supabase.from("alert_rules").insert(payload);
@@ -551,6 +563,21 @@ export default function Alerts() {
                 />
                 Email
               </label>
+              {draft.notify_email && (
+                <label className="block space-y-1 text-[11px]">
+                  <span className="text-muted-foreground">Email recipients (comma-separated; empty = all workspace members)</span>
+                  <Input
+                    value={draft.email_recipients.join(", ")}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        email_recipients: e.target.value.split(",").map((x) => x.trim()).filter(Boolean),
+                      })
+                    }
+                    placeholder="oncall@company.com"
+                  />
+                </label>
+              )}
               <label className="block space-y-1 text-[11px]">
                 <span className="text-muted-foreground">Webhook URL (optional)</span>
                 <Input
