@@ -42,7 +42,7 @@ export default function ServiceDetail() {
   const svc =
     staticServices.find((s) => s.name === name) ??
     (name
-      ? ({ ...staticServices[0], name, kind: "service", region: "—", status: "healthy", dependsOn: [] } as (typeof staticServices)[number])
+      ? ({ ...staticServices[0], name, kind: "service", region: "—", status: "healthy", dependsOn: [] } as unknown as (typeof staticServices)[number])
       : undefined);
   const [range, setRange] = useState<Range>("1h");
   const [logs, setLogs] = useState<LogRow[]>([]);
