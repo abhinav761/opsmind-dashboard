@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
+import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -27,13 +28,14 @@ type Notice = {
 const EVAL_EVERY_MS = 60_000;
 
 /** Runs alert-rule evaluation while signed in and shows fired alerts (in-app channel). */
-export async function evaluateAlertsNow() {
+export async function evaluateAlertsNow(workspaceId?: string) {
+  if (!workspaceId) return null;
   const { data } = await supabase.auth.getSession();
   if (!data.session) return null;
   const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/alerts-evaluate`, {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${data.session.access_token}` },
-    body: JSON.stringify({ timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+    body: JSON.stringify({ workspaceId, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
   });
   return res.ok ? res.json() : null;
 }
@@ -41,6 +43,8 @@ export async function evaluateAlertsNow() {
 export function AlertInbox() {
   const { user } = useAuth() as { user?: { id: string } | null };
   const [items, setItems] = useState<Notice[]>([]);
+  const { current } = useWorkspace();
+  const wsId = current?.id;
 
   useEffect(() => {
     if (!user) return;
@@ -59,6 +63,8 @@ export function AlertInbox() {
         { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}` },
         (p) => {
           const n = p.new as Notice;
+          const failed = Object.entries(n.channels ?? {}).filter(([, v]) => v.startsWith("failed") || v === "not_configured");
+          if (failed.length) toast.warning(`Delivery problem: ${failed.map(([k, v]) => `${k} ${v.replace(/_/g, " ")}`).join(", ")}`, { id: `notice-fail-${n.id}` });
           setItems((prev) => [n, ...prev].slice(0, 30));
           if (n.channels?.in_app) {
             const fn = n.severity === "sev1" ? toast.error : n.severity === "sev2" ? toast.warning : toast.info;
@@ -68,16 +74,16 @@ export function AlertInbox() {
       )
       .subscribe();
 
-    void evaluateAlertsNow();
-    const timer = setInterval(() => void evaluateAlertsNow(), EVAL_EVERY_MS);
+    void evaluateAlertsNow(wsId);
+    const timer = setInterval(() => void evaluateAlertsNow(wsId), EVAL_EVERY_MS);
     return () => {
       alive = false;
       clearInterval(timer);
       void supabase.removeChannel(ch);
     };
-  }, [user]);
+  }, [user, wsId]);
 
-  const inApp = items.filter((n) => n.channels?.in_app);
+  const inApp = items;
   const unread = inApp.filter((n) => !n.read).length;
 
   const markAll = async () => {
@@ -116,9 +122,9 @@ export function AlertInbox() {
                 <span className="shrink-0 font-mono text-[10px] text-muted-foreground">{new Date(n.created_at).toLocaleTimeString()}</span>
               </div>
               <p className="mt-0.5 text-[11px] text-muted-foreground">{n.body}</p>
-              <div className="mt-1 flex gap-2 font-mono text-[10px] text-muted-foreground">
+              <div className="mt-1 flex flex-wrap gap-x-2 font-mono text-[10px] text-muted-foreground">
                 {Object.entries(n.channels ?? {}).map(([k, v]) => (
-                  <span key={k} className={v.startsWith("failed") || v === "not_configured" ? "text-warning" : ""}>{k}: {v.replace("_", " ")}</span>
+                  <span key={k} className={v.startsWith("failed") || v === "not_configured" ? "text-warning" : ""}>{k}: {v.replace(/_/g, " ")}</span>
                 ))}
               </div>
             </div>
