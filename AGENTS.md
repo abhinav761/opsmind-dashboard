@@ -1,4 +1,7 @@
-- Alert rules are evaluated server-side by the `alerts-evaluate` function (polled from the signed-in layout); it alone writes `notifications` — keeps mute/quiet-hour/cooldown logic in one place.
+- Alert rules are evaluated server-side by `alerts-evaluate` per workspace (polled from the signed-in layout); it alone writes `notifications` (one row per member) and sends email via the Resend connector — keeps mute/quiet-hour/cooldown/delivery logic in one place.
 - External telemetry enters only through `telemetry-ingest` with a per-service integration token; rows are tagged with that integration's service — service views filter by exact service.
 - Agent tool calls record their target service explicitly (`service` arg or returned record) in `agent_activity.service`; never match by name or tool type.
-- RCA follow-ups reuse `rca-analyze` with `mode: "followup"` and answer only from the saved report.
+- `rca-analyze` serves three modes (analyze, followup, brief); brief fetches telemetry server-side with the caller's token so RLS applies, and follow-ups answer only from the saved report.
+- Team data (alert rules, integrations, services, health checks) is scoped by `workspace_id`; access is checked with the security-definer `is_workspace_member`/`is_workspace_admin` functions, and invites are accepted only for the caller's confirmed email via `accept_my_invites`.
+- Service-health rules measure uptime from `telemetry_health` checks sent through integrations; an enabled integration with no checks in the window counts as down.
+- There is no simulated/mock login; all sessions come from real auth.
