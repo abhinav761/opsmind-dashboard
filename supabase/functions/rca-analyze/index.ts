@@ -3,6 +3,8 @@
 // Takes logs, agent alerts and service context and streams back a likely
 // root cause with prioritized remediation steps.
 
+import { createClient } from "npm:@supabase/supabase-js@2";
+
 declare const Deno: any;
 
 const corsHeaders = {
@@ -39,6 +41,80 @@ Metrics or log patterns that confirm recovery.
 
 Be specific and concise. Never invent data that is not in the context; if the context
 is too thin for a confident call, say so explicitly and list the telemetry you would need.`;
+
+const BRIEF_PROMPT = `You are OpsMind's incident commander. You receive real stored telemetry for ONE
+service over a time window: health checks, metrics, traces, logs, deployments and AI-agent calls.
+Correlate them in time and write an evidence-backed incident brief in markdown with exactly:
+
+## Status
+One line: healthy / degraded / incident, with blast radius.
+
+## Timeline
+Bulleted, chronological, each bullet starting with the UTC timestamp, correlating signals
+(e.g. a deploy followed by a latency jump and error logs). Only events present in the data.
+
+## Correlated evidence
+Bullets, each citing concrete values: metric numbers, trace ids and durations, quoted log lines,
+deploy shas. Label the source in brackets: [metrics] [traces] [logs] [deploys] [health] [agents].
+
+## Most likely cause
+With confidence high/medium/low and why.
+
+## Recommended next steps
+Numbered, each starting with **P0**, **P1** or **P2**.
+
+## Gaps
+Which signals were missing or too thin.
+
+Never invent data. If a source is empty, say so under Gaps. Keep it under ~450 words.`;
+
+const RANGE_MS: Record<string, number> = { "15m": 9e5, "1h": 3.6e6, "6h": 2.16e7, "24h": 8.64e7, "7d": 6.048e8 };
+
+async function buildBrief(authHeader: string, service: string, range: string) {
+  const db = createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABASE_ANON_KEY"), {
+    global: { headers: { Authorization: authHeader } },
+  });
+  const since = new Date(Date.now() - (RANGE_MS[range] ?? 3.6e6)).toISOString();
+  const [m, t, l, d, h, a] = await Promise.all([
+    db.from("telemetry_metrics").select("at,rps,latency,p95,error_rate,cpu,mem").eq("service", service).gte("at", since).order("at").limit(400),
+    db.from("telemetry_traces").select("at,trace_id,duration_ms,error,spans").eq("service", service).gte("at", since).order("duration_ms", { ascending: false }).limit(15),
+    db.from("telemetry_logs").select("at,level,message").eq("service", service).gte("at", since).order("at", { ascending: false }).limit(120),
+    db.from("telemetry_deploys").select("at,sha,author,status,env,duration").eq("service", service).gte("at", since).order("at").limit(30),
+    db.from("telemetry_health").select("at,up,status_code,latency_ms").eq("service", service).gte("at", since).order("at").limit(1000),
+    db.from("agent_activity").select("at,agent,tool,status,duration_ms,summary").eq("service", service).gte("at", since).order("at", { ascending: false }).limit(30),
+  ]);
+  const metrics = m.data ?? [];
+  // Downsample metrics to ~60 rows so the context stays compact.
+  const step = Math.max(1, Math.ceil(metrics.length / 60));
+  const sampled = metrics.filter((_: any, i: number) => i % step === 0);
+  const health = h.data ?? [];
+  const downs = health.filter((x: any) => !x.up);
+  const logs = l.data ?? [];
+  const sections = [
+    `SERVICE: ${service}\nWINDOW: last ${range} (since ${since})`,
+    `HEALTH: ${health.length} checks, uptime ${health.length ? ((1 - downs.length / health.length) * 100).toFixed(2) + "%" : "n/a"}` +
+      (downs.length ? `\nFailed checks:\n${downs.slice(0, 20).map((x: any) => `- ${x.at} status=${x.status_code ?? "?"} latency=${x.latency_ms ?? "?"}ms`).join("\n")}` : ""),
+    sampled.length
+      ? `METRICS (${metrics.length} rows, sampled):\n${sampled.map((x: any) => `- ${x.at} rps=${x.rps} lat=${x.latency}ms p95=${x.p95 ?? "-"}ms err=${x.error_rate}% cpu=${x.cpu} mem=${x.mem}`).join("\n")}`
+      : "METRICS: none",
+    (t.data ?? []).length
+      ? `SLOWEST TRACES:\n${t.data.map((x: any) => `- ${x.at} ${x.trace_id} ${x.duration_ms}ms${x.error ? " ERROR" : ""} spans: ${(x.spans ?? []).slice(0, 6).map((sp: any) => `${sp.name}:${sp.ms}ms`).join(", ")}`).join("\n")}`
+      : "TRACES: none",
+    (d.data ?? []).length
+      ? `DEPLOYS:\n${d.data.map((x: any) => `- ${x.at} ${x.sha} by ${x.author} ${x.status} (${x.env}, ${x.duration}s)`).join("\n")}`
+      : "DEPLOYS: none",
+    logs.length
+      ? `LOGS (newest first; ${logs.filter((x: any) => x.level === "error").length} errors):\n${logs.map((x: any) => `- ${x.at} [${x.level}] ${String(x.message).slice(0, 240)}`).join("\n")}`
+      : "LOGS: none",
+    (a.data ?? []).length
+      ? `AGENT CALLS:\n${a.data.map((x: any) => `- ${x.at} ${x.agent}/${x.tool} ${x.status} ${x.duration_ms}ms ${x.summary ?? ""}`).join("\n")}`
+      : "AGENT CALLS: none",
+  ];
+  return {
+    context: sections.join("\n\n"),
+    counts: { metrics: metrics.length, traces: (t.data ?? []).length, logs: logs.length, deploys: (d.data ?? []).length, health: health.length, agents: (a.data ?? []).length },
+  };
+}
 
 const FOLLOWUP_PROMPT = `You answer follow-up questions about a saved OpsMind root-cause report.
 Use ONLY the report and its inputs supplied below as your source of truth.
@@ -108,7 +184,18 @@ Deno.serve(async (req: Request) => {
     let instructions = SYSTEM_PROMPT;
     let context = "";
 
-    if (mode === "followup") {
+    let briefCounts: any = null;
+    if (mode === "brief") {
+      if (typeof service !== "string" || !/^[a-z0-9][a-z0-9-]{0,60}$/.test(service) || !(timeRange in RANGE_MS)) {
+        return new Response(JSON.stringify({ error: "Pick a service and a valid time range." }), {
+          status: 400, headers: { ...corsHeaders, "content-type": "application/json" },
+        });
+      }
+      const built = await buildBrief(authHeader, service, timeRange);
+      briefCounts = built.counts;
+      instructions = BRIEF_PROMPT;
+      context = built.context;
+    } else if (mode === "followup") {
       if (!report?.analysis || typeof question !== "string" || !question.trim()) {
         return new Response(
           JSON.stringify({ error: "A saved report and a question are required." }),
@@ -176,7 +263,7 @@ Deno.serve(async (req: Request) => {
         input: context,
         stream: true,
         store: false,
-        reasoning: { effort: mode === "followup" ? "low" : "medium", summary: "auto" },
+        reasoning: { effort: mode === "analyze" ? "medium" : "low", summary: "auto" },
         include: ["reasoning.encrypted_content"],
       }),
     });
@@ -206,6 +293,9 @@ Deno.serve(async (req: Request) => {
 
     const stream = new ReadableStream({
       async start(controller) {
+        if (briefCounts) {
+          controller.enqueue(encoder.encode(JSON.stringify({ t: "meta", v: briefCounts }) + "\n"));
+        }
         const reader = upstream.body!.getReader();
         try {
           while (true) {

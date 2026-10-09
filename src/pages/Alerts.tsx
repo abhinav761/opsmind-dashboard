@@ -59,8 +59,8 @@ const KIND_META: Record<RuleKind, { label: string; icon: typeof Gauge; unit: str
   service_health: {
     label: "Service health",
     icon: HeartPulse,
-    unit: "error logs",
-    hint: "Fires when the number of error-level logs in the window crosses the threshold.",
+    unit: "% uptime",
+    hint: "Uptime from health checks sent by this service's integrations; a silent integration counts as down. Usually set 'below' 99.",
   },
   agent_failure: {
     label: "Agent failures",
@@ -176,7 +176,7 @@ export default function Alerts() {
     (rule: Rule): { firing: boolean; detail: string } => {
       const r = server[rule.id];
       if (!r) return { firing: false, detail: "checking…" };
-      const unit = rule.kind === "latency" ? "ms" : rule.kind === "service_health" ? " error logs" : "%";
+      const unit = rule.kind === "latency" ? "ms" : rule.kind === "service_health" ? "% uptime" : "%";
       const v = r.value !== undefined ? `${r.value}${unit}` : "";
       switch (r.state) {
         case "no_data": return { firing: false, detail: "no telemetry in window" };

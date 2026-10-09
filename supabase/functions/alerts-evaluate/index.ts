@@ -43,6 +43,16 @@ function muteReason(rule: any, tz: string): string | null {
   return null;
 }
 
+const esc = (v: string) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+function emailHtml(title: string, text: string, ws: string, rule: any) {
+  const color = rule.severity === "sev1" ? "#dc2626" : rule.severity === "sev2" ? "#d97706" : "#0891b2";
+  return `<div style="font-family:Arial,sans-serif;background:#ffffff;padding:24px"><div style="max-width:560px;margin:auto;border:1px solid #e5e7eb;border-radius:8px;padding:20px">
+<div style="font-size:12px;color:#6b7280">OpsMind · ${esc(ws)}</div>
+<h2 style="margin:8px 0;color:${color};font-size:18px">${esc(title)}</h2>
+<p style="color:#111827;font-size:14px;line-height:1.5">${esc(text)}</p>
+<p style="color:#6b7280;font-size:12px">Service: ${esc(rule.service)} · Window: ${rule.window_minutes}m</p></div></div>`;
+}
+
 const SEV_LABEL: Record<string, string> = { sev1: "SEV1 critical", sev2: "SEV2 major", sev3: "SEV3 minor" };
 
 Deno.serve(async (req: Request) => {
@@ -60,9 +70,20 @@ Deno.serve(async (req: Request) => {
   try { body = await req.json(); } catch { /* empty */ }
   const tz = typeof body.timeZone === "string" ? body.timeZone.slice(0, 64) : "UTC";
   const dryRun = body.dryRun === true;
+  const workspaceId = typeof body.workspaceId === "string" ? body.workspaceId : null;
+  if (!workspaceId || !/^[0-9a-f-]{36}$/.test(workspaceId)) return json({ error: "workspaceId required" }, 400);
 
-  const { data: rules, error } = await userClient.from("alert_rules").select("*").eq("enabled", true);
+  // Membership check (RLS also enforces it on every read below).
+  const { data: me } = await userClient.from("workspace_members").select("role")
+    .eq("workspace_id", workspaceId).eq("user_id", u.user.id).maybeSingle();
+  if (!me) return json({ error: "Not a member of this workspace." }, 403);
+
+  const { data: rules, error } = await userClient.from("alert_rules").select("*")
+    .eq("workspace_id", workspaceId).eq("enabled", true);
   if (error) return json({ error: error.message }, 500);
+
+  const { data: ws } = await admin.from("workspaces").select("name,email_from").eq("id", workspaceId).single();
+  const { data: members } = await admin.from("workspace_members").select("user_id,email").eq("workspace_id", workspaceId);
 
   const results: any[] = [];
   for (const rule of rules ?? []) {
@@ -72,7 +93,7 @@ Deno.serve(async (req: Request) => {
     let unit = "";
 
     if (rule.kind === "latency" || rule.kind === "error_rate") {
-      let q = admin.from("telemetry_metrics").select("latency,p95,error_rate").gte("at", since);
+      let q = admin.from("telemetry_metrics").select("latency,p95,error_rate").eq("workspace_id", workspaceId).gte("at", since);
       q = svc ? q.eq("service", svc) : q;
       const { data } = await q.limit(1000);
       if (data?.length) {
@@ -85,12 +106,21 @@ Deno.serve(async (req: Request) => {
         }
       }
     } else if (rule.kind === "service_health") {
-      let q = admin.from("telemetry_logs").select("id", { count: "exact", head: true })
-        .eq("level", "error").gte("at", since);
+      // Uptime % from health checks sent by the workspace's integrations.
+      let q = admin.from("telemetry_health").select("up").eq("workspace_id", workspaceId).gte("at", since);
       q = svc ? q.eq("service", svc) : q;
-      const { count } = await q;
-      value = count ?? 0;
-      unit = " error logs";
+      const { data } = await q.limit(5000);
+      if (data?.length) {
+        value = (data.filter((r: any) => r.up).length / data.length) * 100;
+      } else {
+        // No checks in window: an enabled integration that has gone silent counts as down.
+        let iq = admin.from("telemetry_integrations").select("last_seen_at")
+          .eq("workspace_id", workspaceId).eq("enabled", true);
+        iq = svc ? iq.eq("service", svc) : iq;
+        const { data: ints } = await iq;
+        if (ints?.some((i: any) => i.last_seen_at)) value = 0;
+      }
+      unit = "% uptime";
     } else if (rule.kind === "agent_failure") {
       let q = admin.from("agent_activity").select("status").gte("at", since);
       q = svc ? q.eq("service", svc) : q;
@@ -138,17 +168,64 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    // Email — needs a verified sender domain; reported honestly when missing.
+    // Email — Resend through the connector gateway, one message per recipient.
+    let emailError: string | null = null;
     if (rule.notify_email) {
-      channels.email = "not_configured";
+      const to: string[] = (rule.email_recipients?.length ? rule.email_recipients : (members ?? []).map((m: any) => m.email))
+        .filter((e: string | null) => e && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)).slice(0, 20);
+      if (!Deno.env.get("RESEND_API_KEY") || !Deno.env.get("LOVABLE_API_KEY")) {
+        channels.email = "not_configured";
+        emailError = "Email provider is not connected.";
+      } else if (!to.length) {
+        channels.email = "failed_no_recipients";
+      } else {
+        let sent = 0;
+        for (const addr of to) {
+          try {
+            const r = await fetch("https://connector-gateway.lovable.dev/resend/emails", {
+              method: "POST",
+              headers: {
+                "content-type": "application/json",
+                Authorization: `Bearer ${Deno.env.get("LOVABLE_API_KEY")}`,
+                "X-Connection-Api-Key": Deno.env.get("RESEND_API_KEY"),
+                "Idempotency-Key": `alert-${rule.id}-${Date.now()}-${addr}`.slice(0, 256),
+              },
+              body: JSON.stringify({
+                from: ws?.email_from || "OpsMind Alerts <onboarding@resend.dev>",
+                to: [addr],
+                subject: title,
+                text: `${text}\n\nWorkspace: ${ws?.name ?? ""}\nRule: ${rule.name}`,
+                html: emailHtml(title, text, ws?.name ?? "", rule),
+              }),
+              signal: AbortSignal.timeout(10000),
+            });
+            if (r.ok) sent++;
+            else {
+              const b = await r.text();
+              console.error("resend failed", r.status, b.slice(0, 300));
+              let msg = b;
+              try { msg = JSON.parse(b).message ?? b; } catch { /* raw */ }
+              emailError = `${addr}: ${String(msg).slice(0, 200)}`;
+              channels.email = `failed_${r.status}`;
+            }
+          } catch {
+            emailError = `${addr}: network error`;
+            channels.email = "failed_network";
+          }
+        }
+        if (sent === to.length) channels.email = `sent_${sent}`;
+        else if (sent > 0) channels.email = `partial_${sent}_of_${to.length}`;
+      }
+      if (emailError) channels.email_error = emailError;
     }
 
     if (rule.notify_in_app) channels.in_app = "delivered";
 
-    await admin.from("notifications").insert({
-      user_id: u.user.id, rule_id: rule.id, title, body: text,
+    // Every workspace member gets the record so delivery status is visible to the team.
+    await admin.from("notifications").insert((members ?? []).map((m: any) => ({
+      user_id: m.user_id, workspace_id: workspaceId, rule_id: rule.id, title, body: text,
       severity: rule.severity, service: rule.service, channels,
-    });
+    })));
     await admin.from("alert_rules").update({ last_fired_at: new Date().toISOString() }).eq("id", rule.id);
     results.push({ id: rule.id, state: "fired", value: rounded, channels });
   }

@@ -34,6 +34,7 @@ const nav = [
   { title: "Activity", url: "/activity", icon: Activity },
   { title: "Analytics", url: "/analytics", icon: BarChart3 },
   { title: "Root Cause AI", url: "/rca", icon: Sparkles },
+  { title: "Incident Brief", url: "/brief", icon: Sparkles },
   { title: "Alert Rules", url: "/alerts", icon: Zap },
 ];
 

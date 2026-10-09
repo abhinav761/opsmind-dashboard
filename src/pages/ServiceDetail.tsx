@@ -39,7 +39,11 @@ type AgentRow = { id: string; at: string; agent: string; tool: string; status: s
 
 export default function ServiceDetail() {
   const { name = "" } = useParams();
-  const svc = staticServices.find((s) => s.name === name);
+  const svc =
+    staticServices.find((s) => s.name === name) ??
+    (name
+      ? ({ ...staticServices[0], name, kind: "service", region: "—", status: "healthy", dependsOn: [] } as unknown as (typeof staticServices)[number])
+      : undefined);
   const [range, setRange] = useState<Range>("1h");
   const [logs, setLogs] = useState<LogRow[]>([]);
   const [deploys, setDeploys] = useState<DeployRow[]>([]);
@@ -47,6 +51,7 @@ export default function ServiceDetail() {
   const [traces, setTraces] = useState<TraceRow[]>([]);
   const [agentForService, setAgentForService] = useState<AgentRow[]>([]);
   const [tick, setTick] = useState(0);
+  const [health, setHealth] = useState<{ up: boolean }[]>([]);
 
   const since = useMemo(() => Date.now() - RANGES[range], [range, tick]);
 
@@ -65,6 +70,8 @@ export default function ServiceDetail() {
       .order("at", { ascending: true }).limit(2000).then(({ data }) => setMetrics((data ?? []) as MetricRow[]));
     void supabase.from("telemetry_traces").select("id,at,trace_id,duration_ms,error,spans").eq("service", name).gte("at", iso)
       .order("at", { ascending: false }).limit(8).then(({ data }) => setTraces((data ?? []) as TraceRow[]));
+    void supabase.from("telemetry_health").select("up").eq("service", name).gte("at", iso)
+      .limit(5000).then(({ data }) => setHealth((data ?? []) as { up: boolean }[]));
     void supabase.from("agent_activity").select("id,at,agent,tool,status,duration_ms").eq("service", name).gte("at", iso)
       .order("at", { ascending: false }).limit(20).then(({ data }) => setAgentForService((data ?? []) as AgentRow[]));
   }, [name, since]);
@@ -136,8 +143,8 @@ export default function ServiceDetail() {
             ))}
           </div>
           <Button asChild size="sm" variant="outline" className="gap-1.5">
-            <Link to="/rca">
-              <Wand2 className="h-3.5 w-3.5" /> Analyze
+            <Link to={`/brief?service=${encodeURIComponent(name)}&range=${range}`}>
+              <Wand2 className="h-3.5 w-3.5" /> Incident brief
             </Link>
           </Button>
         </div>
@@ -150,7 +157,7 @@ export default function ServiceDetail() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
           { k: "Status", v: <span className="flex items-center gap-2"><StatusDot status={svc.status} />{svc.status}</span> },
-          { k: "Uptime", v: `${svc.uptime}%` },
+          { k: "Uptime", v: health.length ? `${((health.filter((h) => h.up).length / health.length) * 100).toFixed(2)}%` : "no checks" },
           { k: "p95 latency", v: live ? `${live.lat}ms` : "no data" },
           { k: "Error rate", v: live ? `${live.err}%` : "no data" },
         ].map((m) => (

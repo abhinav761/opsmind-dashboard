@@ -34,6 +34,10 @@ const Body = z.object({
   logs: z.array(z.object({
     at: ts, level: z.enum(["info", "warn", "error"]), message: z.string().min(1).max(2000),
   })).max(500).optional(),
+  health: z.array(z.object({
+    at: ts, up: z.boolean(), status_code: z.number().int().min(0).max(999).optional(),
+    latency_ms: z.number().nonnegative().optional(),
+  })).max(500).optional(),
   resourceSpans: z.array(z.any()).optional(),
 });
 
@@ -67,7 +71,7 @@ Deno.serve(async (req: Request) => {
 
   const admin = createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"));
   const { data: integ } = await admin.from("telemetry_integrations")
-    .select("id,service,enabled").eq("ingest_token", token).maybeSingle();
+    .select("id,service,enabled,workspace_id").eq("ingest_token", token).maybeSingle();
   if (!integ || !integ.enabled) return json({ error: "Unknown or disabled integration" }, 401);
 
   let raw: unknown;
@@ -79,11 +83,12 @@ Deno.serve(async (req: Request) => {
   const now = new Date().toISOString();
 
   const traces = [...(b.traces ?? []), ...(b.resourceSpans ? fromOtlp(b.resourceSpans) : [])];
-  const counts = { metrics: 0, traces: 0, logs: 0 };
+  const counts = { metrics: 0, traces: 0, logs: 0, health: 0 };
+  const workspace_id = integ.workspace_id ?? null;
 
   if (b.metrics?.length) {
     const { error } = await admin.from("telemetry_metrics").insert(b.metrics.map((m) => ({
-      at: m.at ?? now, service, rps: m.rps, latency: Math.round(m.latency),
+      at: m.at ?? now, service, workspace_id, rps: m.rps, latency: Math.round(m.latency),
       p95: m.p95 != null ? Math.round(m.p95) : null, cpu: Math.round(m.cpu ?? 0),
       mem: Math.round(m.mem ?? 0), net: Math.round(m.net ?? 0), error_rate: m.error_rate,
     })));
@@ -92,7 +97,7 @@ Deno.serve(async (req: Request) => {
   }
   if (traces.length) {
     const { error } = await admin.from("telemetry_traces").insert(traces.map((t) => ({
-      at: t.at ?? now, service, trace_id: t.trace_id, duration_ms: Math.round(t.duration_ms),
+      at: t.at ?? now, service, workspace_id, trace_id: t.trace_id, duration_ms: Math.round(t.duration_ms),
       error: !!t.error, spans: t.spans,
     })));
     if (error) return json({ error: error.message }, 500);
@@ -100,10 +105,19 @@ Deno.serve(async (req: Request) => {
   }
   if (b.logs?.length) {
     const { error } = await admin.from("telemetry_logs").insert(b.logs.map((l) => ({
-      at: l.at ?? now, service, level: l.level, message: l.message,
+      at: l.at ?? now, service, workspace_id, level: l.level, message: l.message,
     })));
     if (error) return json({ error: error.message }, 500);
     counts.logs = b.logs.length;
+  }
+
+  if (b.health?.length) {
+    const { error } = await admin.from("telemetry_health").insert(b.health.map((h) => ({
+      at: h.at ?? now, service, workspace_id, up: h.up, status_code: h.status_code ?? null,
+      latency_ms: h.latency_ms != null ? Math.round(h.latency_ms) : null,
+    })));
+    if (error) return json({ error: error.message }, 500);
+    counts.health = b.health.length;
   }
 
   await admin.from("telemetry_integrations").update({ last_seen_at: now }).eq("id", integ.id);
