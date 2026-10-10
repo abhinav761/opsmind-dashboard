@@ -9,9 +9,7 @@ const SERVICES = [
 ];
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
-const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-
-const supabase = createClient(supabaseUrl, supabaseServiceKey);
+const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
 
 Deno.serve(async (req: Request) => {
   const upgrade = req.headers.get("upgrade") || "";
@@ -21,6 +19,18 @@ Deno.serve(async (req: Request) => {
       { headers: { "content-type": "application/json" } },
     );
   }
+
+  // Browsers can't set headers on WebSockets, so the session token comes as a query param.
+  // Reads run as the signed-in user, so RLS limits them to their active workspace.
+  const token = new URL(req.url).searchParams.get("access_token") || "";
+  if (!token) return new Response("Sign in required", { status: 401 });
+  const supabase = createClient(supabaseUrl, anonKey, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+    auth: { persistSession: false },
+  });
+  const { data: who } = await supabase.auth.getUser(token);
+  if (!who?.user) return new Response("Invalid session", { status: 401 });
+  supabase.realtime.setAuth(token);
 
   const { socket, response } = Deno.upgradeWebSocket(req);
 
