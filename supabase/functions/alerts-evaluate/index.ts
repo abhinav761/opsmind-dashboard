@@ -122,7 +122,7 @@ Deno.serve(async (req: Request) => {
       }
       unit = "% uptime";
     } else if (rule.kind === "agent_failure") {
-      let q = admin.from("agent_activity").select("status").gte("at", since);
+      let q = admin.from("agent_activity").select("status").eq("workspace_id", workspaceId).gte("at", since);
       q = svc ? q.eq("service", svc) : q;
       const { data } = await q.limit(1000);
       if (data?.length) {
@@ -144,8 +144,9 @@ Deno.serve(async (req: Request) => {
     }
     if (dryRun) { results.push({ id: rule.id, state: "firing", value: rounded }); continue; }
 
-    const title = `[${(rule.severity || "sev3").toUpperCase()}] ${rule.name}`;
-    const text = `${rule.service} ${rule.kind.replace("_", " ")} is ${rounded}${unit} (${rule.comparator === "lt" ? "<" : ">"} ${rule.threshold}${unit}) over the last ${rule.window_minutes}m. Severity: ${SEV_LABEL[rule.severity] ?? rule.severity}.`;
+    const wsName = ws?.name ?? "workspace";
+    const title = `[${(rule.severity || "sev3").toUpperCase()}] ${rule.name} · ${wsName}`;
+    const text = `${rule.service} ${rule.kind.replace("_", " ")} is ${rounded}${unit} (${rule.comparator === "lt" ? "<" : ">"} ${rule.threshold}${unit}) over the last ${rule.window_minutes}m. Severity: ${SEV_LABEL[rule.severity] ?? rule.severity}. Workspace: ${wsName}.`;
     const channels: Record<string, string> = {};
 
     // Webhook — real HTTP POST.
@@ -158,6 +159,7 @@ Deno.serve(async (req: Request) => {
             text: `${title}\n${text}`, // Slack/Discord-compatible
             content: `${title}\n${text}`,
             rule: { id: rule.id, name: rule.name, kind: rule.kind, severity: rule.severity, service: rule.service },
+            workspace: { id: workspaceId, name: wsName },
             value: rounded, threshold: Number(rule.threshold), at: new Date().toISOString(),
           }),
           signal: AbortSignal.timeout(8000),
@@ -227,7 +229,7 @@ Deno.serve(async (req: Request) => {
       severity: rule.severity, service: rule.service, channels,
     })));
     await admin.from("alert_rules").update({ last_fired_at: new Date().toISOString() }).eq("id", rule.id);
-    results.push({ id: rule.id, state: "fired", value: rounded, channels });
+    results.push({ id: rule.id, state: "fired", value: rounded, channels, workspace: wsName });
   }
 
   return json({ evaluated: results.length, results });
