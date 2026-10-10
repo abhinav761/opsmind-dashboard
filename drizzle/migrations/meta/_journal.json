@@ -22,6 +22,13 @@
       "when": 1791478018748,
       "tag": "0002_team_workspaces_health_email",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1791611793622,
+      "tag": "0003_workspace_private_telemetry",
+      "breakpoints": true
     }
   ]
 }

@@ -26,6 +26,7 @@ export type Database = {
           summary: string | null
           tool: string
           user_id: string | null
+          workspace_id: string | null
         }
         Insert: {
           agent?: string
@@ -38,6 +39,7 @@ export type Database = {
           summary?: string | null
           tool: string
           user_id?: string | null
+          workspace_id?: string | null
         }
         Update: {
           agent?: string
@@ -50,6 +52,7 @@ export type Database = {
           summary?: string | null
           tool?: string
           user_id?: string | null
+          workspace_id?: string | null
         }
         Relationships: []
       }
@@ -274,6 +277,7 @@ export type Database = {
           service: string
           sha: string
           status: string
+          workspace_id: string | null
         }
         Insert: {
           at?: string
@@ -284,6 +288,7 @@ export type Database = {
           service: string
           sha: string
           status: string
+          workspace_id?: string | null
         }
         Update: {
           at?: string
@@ -294,6 +299,7 @@ export type Database = {
           service?: string
           sha?: string
           status?: string
+          workspace_id?: string | null
         }
         Relationships: []
       }
@@ -335,6 +341,7 @@ export type Database = {
           severity: string
           status: string
           title: string
+          workspace_id: string | null
         }
         Insert: {
           at?: string
@@ -343,6 +350,7 @@ export type Database = {
           severity: string
           status: string
           title: string
+          workspace_id?: string | null
         }
         Update: {
           at?: string
@@ -351,6 +359,7 @@ export type Database = {
           severity?: string
           status?: string
           title?: string
+          workspace_id?: string | null
         }
         Relationships: []
       }
@@ -503,6 +512,24 @@ export type Database = {
         }
         Relationships: []
       }
+      user_active_workspace: {
+        Row: {
+          updated_at: string
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          updated_at?: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          updated_at?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: []
+      }
       workspace_invites: {
         Row: {
           accepted_at: string | null
@@ -641,6 +668,7 @@ export type Database = {
     }
     Functions: {
       accept_my_invites: { Args: never; Returns: number }
+      active_workspace: { Args: never; Returns: string }
       create_workspace: { Args: { _name: string }; Returns: string }
       is_workspace_admin: {
         Args: { _uid: string; _ws: string }
@@ -650,6 +678,8 @@ export type Database = {
         Args: { _uid: string; _ws: string }
         Returns: boolean
       }
+      seed_workspace_sample: { Args: { _ws: string }; Returns: undefined }
+      set_active_workspace: { Args: { _ws: string }; Returns: undefined }
     }
     Enums: {
       workspace_role: "admin" | "member"
