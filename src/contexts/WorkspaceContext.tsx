@@ -2,7 +2,12 @@ import { createContext, useCallback, useContext, useEffect, useState } from "rea
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 
-export type Workspace = { id: string; name: string; role: "admin" | "member"; email_from: string | null };
+export type Workspace = {
+  id: string;
+  name: string;
+  role: "admin" | "member";
+  email_from: string | null;
+};
 
 type Ctx = {
   workspaces: Workspace[];
@@ -42,7 +47,12 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       .from("workspace_members")
       .select("role, workspaces(id,name,email_from)")
       .eq("user_id", user.id);
-    let list = ((data ?? []) as unknown as { role: Workspace["role"]; workspaces: Omit<Workspace, "role"> | null }[])
+    let list = (
+      (data ?? []) as unknown as {
+        role: Workspace["role"];
+        workspaces: Omit<Workspace, "role"> | null;
+      }[]
+    )
       .filter((r) => r.workspaces)
       .map((r) => ({ ...r.workspaces!, role: r.role }));
     if (list.length === 0) {

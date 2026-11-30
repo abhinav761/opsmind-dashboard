@@ -136,13 +136,17 @@ export function ReportFollowUp({ reportId, title }: { reportId: string; title: s
                 <Trash2 className="h-3 w-3" />
               </Button>
             </div>
-            <div className="text-sm"><Markdown content={f.answer} /></div>
+            <div className="text-sm">
+              <Markdown content={f.answer} />
+            </div>
           </div>
         ))}
         {(running || answer) && (
           <div className="space-y-1">
             <p className="text-xs font-medium">Q: {question}</p>
-            {answer ? <Markdown content={answer} /> : (
+            {answer ? (
+              <Markdown content={answer} />
+            ) : (
               <p className="flex items-center gap-2 text-xs text-muted-foreground">
                 <Loader2 className="h-3 w-3 animate-spin" /> Reading the report…
               </p>
@@ -154,7 +158,10 @@ export function ReportFollowUp({ reportId, title }: { reportId: string; title: s
             <button
               key={s}
               disabled={running}
-              onClick={() => { setQuestion(s); void ask(s); }}
+              onClick={() => {
+                setQuestion(s);
+                void ask(s);
+              }}
               className="rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground hover:text-foreground"
             >
               {s}
@@ -171,9 +178,13 @@ export function ReportFollowUp({ reportId, title }: { reportId: string; title: s
         />
         <div className="flex justify-end gap-2">
           {running ? (
-            <Button size="sm" variant="outline" onClick={() => abortRef.current?.abort()}>Stop</Button>
+            <Button size="sm" variant="outline" onClick={() => abortRef.current?.abort()}>
+              Stop
+            </Button>
           ) : (
-            <Button size="sm" onClick={() => ask(question)} disabled={!question.trim()}>Ask</Button>
+            <Button size="sm" onClick={() => ask(question)} disabled={!question.trim()}>
+              Ask
+            </Button>
           )}
         </div>
       </div>

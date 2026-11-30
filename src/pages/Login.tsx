@@ -259,7 +259,6 @@ export default function Login() {
           <div className="text-xs text-muted-foreground text-center font-mono">
             Secure sign-in · email confirmation required
           </div>
-
         </div>
       </div>
     </div>

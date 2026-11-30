@@ -40,8 +40,7 @@ export default defineTool({
       .limit(samples ?? 60);
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
     const rows = (data ?? []) as MetricRow[];
-    if (rows.length === 0)
-      return { content: [{ type: "text", text: "No metrics recorded yet." }] };
+    if (rows.length === 0) return { content: [{ type: "text", text: "No metrics recorded yet." }] };
     const summary = {
       samples: rows.length,
       window_start: rows[rows.length - 1].at,

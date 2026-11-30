@@ -423,7 +423,11 @@ export default function Settings() {
         {/* Sections Content */}
         <div className="col-span-12 lg:col-span-9 space-y-6">
           {/* TEAM SECTION */}
-          <Section id="team" title="Team workspace" desc="Members, invites, services and alert email sender for this workspace">
+          <Section
+            id="team"
+            title="Team workspace"
+            desc="Members, invites, services and alert email sender for this workspace"
+          >
             <WorkspaceTeam />
           </Section>
 

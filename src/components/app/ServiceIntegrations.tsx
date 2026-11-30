@@ -50,10 +50,19 @@ export function ServiceIntegrations({ service }: { service: string }) {
   const add = async () => {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return toast({ title: "Sign in to add integrations", variant: "destructive" });
-    const { error } = await supabase
-      .from("telemetry_integrations")
-      .insert({ service, kind, label: KINDS[kind], user_id: u.user.id, workspace_id: workspace?.id });
-    if (error) return toast({ title: "Could not add integration", description: error.message, variant: "destructive" });
+    const { error } = await supabase.from("telemetry_integrations").insert({
+      service,
+      kind,
+      label: KINDS[kind],
+      user_id: u.user.id,
+      workspace_id: workspace?.id,
+    });
+    if (error)
+      return toast({
+        title: "Could not add integration",
+        description: error.message,
+        variant: "destructive",
+      });
     void load();
   };
 
@@ -79,43 +88,68 @@ export function ServiceIntegrations({ service }: { service: string }) {
             className="h-8 rounded-md border border-border bg-background px-2 text-xs"
           >
             {Object.entries(KINDS).map(([k, v]) => (
-              <option key={k} value={k}>{v}</option>
+              <option key={k} value={k}>
+                {v}
+              </option>
             ))}
           </select>
-          <Button size="sm" onClick={add}>Add</Button>
+          <Button size="sm" onClick={add}>
+            Add
+          </Button>
         </div>
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        Each integration gets its own token. Everything sent with it is stored against <span className="font-mono">{service}</span> and drives the charts, traces and alert rules above.
+        Each integration gets its own token. Everything sent with it is stored against{" "}
+        <span className="font-mono">{service}</span> and drives the charts, traces and alert rules
+        above.
       </p>
       <div className="mt-3 space-y-3">
-        {items.length === 0 && <p className="text-xs text-muted-foreground">No integrations yet.</p>}
+        {items.length === 0 && (
+          <p className="text-xs text-muted-foreground">No integrations yet.</p>
+        )}
         {items.map((it) => (
           <div key={it.id} className="rounded-lg border border-border/60 p-3 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-medium">{it.label || KINDS[it.kind]}</span>
               <span className="flex items-center gap-2">
                 <Badge variant="outline" className="text-[10px]">
-                  {it.last_seen_at ? `last data ${new Date(it.last_seen_at).toLocaleString()}` : "waiting for data"}
+                  {it.last_seen_at
+                    ? `last data ${new Date(it.last_seen_at).toLocaleString()}`
+                    : "waiting for data"}
                 </Badge>
                 <Switch
                   aria-label="Enable integration"
                   checked={it.enabled}
                   onCheckedChange={async (v) => {
-                    await supabase.from("telemetry_integrations").update({ enabled: v }).eq("id", it.id);
+                    await supabase
+                      .from("telemetry_integrations")
+                      .update({ enabled: v })
+                      .eq("id", it.id);
                     void load();
                   }}
                 />
-                <Button size="icon" variant="ghost" aria-label="Delete integration" onClick={async () => {
-                  await supabase.from("telemetry_integrations").delete().eq("id", it.id);
-                  void load();
-                }}>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  aria-label="Delete integration"
+                  onClick={async () => {
+                    await supabase.from("telemetry_integrations").delete().eq("id", it.id);
+                    void load();
+                  }}
+                >
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
               </span>
             </div>
-            <pre className="mt-2 overflow-x-auto rounded bg-muted/30 p-2 font-mono text-[10px] leading-relaxed">{curl(it.ingest_token)}</pre>
-            <Button size="sm" variant="outline" className="mt-2 gap-1.5" onClick={() => copy(curl(it.ingest_token))}>
+            <pre className="mt-2 overflow-x-auto rounded bg-muted/30 p-2 font-mono text-[10px] leading-relaxed">
+              {curl(it.ingest_token)}
+            </pre>
+            <Button
+              size="sm"
+              variant="outline"
+              className="mt-2 gap-1.5"
+              onClick={() => copy(curl(it.ingest_token))}
+            >
               <Copy className="h-3 w-3" /> Copy example
             </Button>
           </div>

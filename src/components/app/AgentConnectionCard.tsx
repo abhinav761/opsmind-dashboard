@@ -44,7 +44,9 @@ export function AgentConnectionCard() {
         <Badge
           variant="outline"
           className={
-            events.length > 0 ? "text-[10px] font-mono border-primary/40 text-primary" : "text-[10px] font-mono"
+            events.length > 0
+              ? "text-[10px] font-mono border-primary/40 text-primary"
+              : "text-[10px] font-mono"
           }
         >
           {events.length > 0
