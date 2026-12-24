@@ -19,7 +19,9 @@ export default function IncidentBrief() {
   const { current } = useWorkspace();
   const [serviceList, setServiceList] = useState<string[]>(staticServices.map((s) => s.name));
   const [service, setService] = useState(params.get("service") ?? "api-core");
-  const [range, setRange] = useState<string>(RANGES.includes(params.get("range") as never) ? params.get("range")! : "1h");
+  const [range, setRange] = useState<string>(
+    RANGES.includes(params.get("range") as never) ? params.get("range")! : "1h"
+  );
   const [brief, setBrief] = useState("");
   const [thinking, setThinking] = useState("");
   const [counts, setCounts] = useState<Counts | null>(null);
@@ -99,7 +101,14 @@ export default function IncidentBrief() {
     const title = `Brief: ${service} · last ${range}`;
     const { data, error } = await supabase
       .from("rca_reports")
-      .insert({ title, service, time_range: range, analysis: brief, inputs: { kind: "brief", counts }, user_id: u.user?.id })
+      .insert({
+        title,
+        service,
+        time_range: range,
+        analysis: brief,
+        inputs: { kind: "brief", counts },
+        user_id: u.user?.id,
+      })
       .select("id")
       .single();
     if (error || !data) return toast.error("Could not save the brief.");
@@ -124,7 +133,9 @@ export default function IncidentBrief() {
             className="block h-9 rounded-md border border-border bg-background px-2 font-mono text-sm"
           >
             {serviceList.map((s) => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s}>
+                {s}
+              </option>
             ))}
           </select>
         </label>
@@ -161,7 +172,11 @@ export default function IncidentBrief() {
       {counts && (
         <div className="mt-3 flex flex-wrap gap-2">
           {Object.entries(counts).map(([k, v]) => (
-            <Badge key={k} variant="outline" className={`font-mono text-[10px] ${v === 0 ? "text-muted-foreground" : ""}`}>
+            <Badge
+              key={k}
+              variant="outline"
+              className={`font-mono text-[10px] ${v === 0 ? "text-muted-foreground" : ""}`}
+            >
               {k}: {v}
             </Badge>
           ))}
@@ -169,7 +184,8 @@ export default function IncidentBrief() {
       )}
       {empty && (
         <p className="mt-2 text-xs text-warning">
-          No stored telemetry for this service in this window — connect an integration on the service page first.
+          No stored telemetry for this service in this window — connect an integration on the
+          service page first.
         </p>
       )}
 
@@ -181,16 +197,22 @@ export default function IncidentBrief() {
           {brief ? (
             <Markdown content={brief} />
           ) : running ? (
-            <p className="whitespace-pre-wrap text-xs text-muted-foreground">{thinking || "Gathering telemetry…"}</p>
+            <p className="whitespace-pre-wrap text-xs text-muted-foreground">
+              {thinking || "Gathering telemetry…"}
+            </p>
           ) : (
-            <p className="text-xs text-muted-foreground">Pick a service and range, then generate a brief.</p>
+            <p className="text-xs text-muted-foreground">
+              Pick a service and range, then generate a brief.
+            </p>
           )}
         </div>
         <div className="lg:col-span-4">
           {saved ? (
             <ReportFollowUp reportId={saved.id} title={saved.title} />
           ) : (
-            <p className="text-xs text-muted-foreground">Save the brief to ask follow-up questions about it.</p>
+            <p className="text-xs text-muted-foreground">
+              Save the brief to ask follow-up questions about it.
+            </p>
           )}
         </div>
       </div>

@@ -76,7 +76,10 @@ export default function Architecture() {
 
   const pos = (id: string) =>
     nodePositions[id] ??
-    nodePositions[services.find((s) => s.id === id)?.name ?? ""] ?? { x: 50, y: 50 };
+    nodePositions[services.find((s) => s.id === id)?.name ?? ""] ?? {
+      x: 50,
+      y: 50,
+    };
 
   const linkMatches = (aId: string, bId: string) => {
     const serviceA = services.find((s) => s.id === aId);
@@ -268,7 +271,11 @@ export default function Architecture() {
                       selected?.id === s.id && "z-10",
                       !activeNode && "opacity-20 pointer-events-none scale-95"
                     )}
-                    style={{ left: `${p.x}%`, top: `${p.y}%`, animationDelay: `${idx * 50}ms` }}
+                    style={{
+                      left: `${p.x}%`,
+                      top: `${p.y}%`,
+                      animationDelay: `${idx * 50}ms`,
+                    }}
                   >
                     <div className="relative">
                       <div
@@ -445,7 +452,13 @@ function Topology3D({
   const yawRef = useRef<number>(-0.6);
   const pitchRef = useRef<number>(-0.45);
   const isDraggingRef = useRef<boolean>(false);
-  const dragStartRef = useRef<{ x: number; y: number; yaw: number; pitch: number; time: number }>({
+  const dragStartRef = useRef<{
+    x: number;
+    y: number;
+    yaw: number;
+    pitch: number;
+    time: number;
+  }>({
     x: 0,
     y: 0,
     yaw: 0,
@@ -454,7 +467,11 @@ function Topology3D({
   });
   const clickStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
-  const lastPointerRef = useRef<{ x: number; y: number; time: number }>({ x: 0, y: 0, time: 0 });
+  const lastPointerRef = useRef<{ x: number; y: number; time: number }>({
+    x: 0,
+    y: 0,
+    time: 0,
+  });
   const yawVelocityRef = useRef<number>(0);
   const pitchVelocityRef = useRef<number>(0);
   const hoveredNodeIdRef = useRef<string | null>(null);

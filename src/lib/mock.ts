@@ -354,7 +354,10 @@ export function genSeries(
 ) {
   const now = Date.now();
   let stepMs = 60_000; // default 1 min
-  let formatOptions: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" };
+  let formatOptions: Intl.DateTimeFormatOptions = {
+    hour: "2-digit",
+    minute: "2-digit",
+  };
 
   if (timeRange === "15m") {
     stepMs = 60_000;

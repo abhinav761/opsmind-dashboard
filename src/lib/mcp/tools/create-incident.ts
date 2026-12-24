@@ -14,7 +14,10 @@ export default defineTool({
   annotations: { readOnlyHint: false, destructiveHint: false },
   handler: async ({ title, service, severity }, ctx) => {
     if (!ctx.isAuthenticated())
-      return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
+      return {
+        content: [{ type: "text", text: "Not authenticated" }],
+        isError: true,
+      };
     const { data, error } = await supabaseForUser(ctx)
       .from("telemetry_incidents")
       .insert({ title, service, severity, status: "open" })

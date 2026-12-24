@@ -9,13 +9,19 @@ export default defineTool({
   inputSchema: {
     env: z.enum(["prod", "staging", "dev"]).nullable().describe("Filter by environment."),
     service: z.string().trim().min(1).nullable().describe("Filter by service name."),
-    status: z.enum(["success", "failed", "running"]).nullable().describe("Filter by deploy status."),
+    status: z
+      .enum(["success", "failed", "running"])
+      .nullable()
+      .describe("Filter by deploy status."),
     limit: z.number().int().min(1).max(100).nullable().describe("Max rows to return (default 20)."),
   },
   annotations: { readOnlyHint: true, openWorldHint: false },
   handler: async ({ env, service, status, limit }, ctx) => {
     if (!ctx.isAuthenticated())
-      return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
+      return {
+        content: [{ type: "text", text: "Not authenticated" }],
+        isError: true,
+      };
     let query = supabaseForUser(ctx)
       .from("telemetry_deploys")
       .select("id,service,sha,author,status,env,duration,at")

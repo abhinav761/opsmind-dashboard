@@ -338,7 +338,10 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
                             } else {
                               const el = document.getElementById(`incident-${inc.id}`);
                               if (el) {
-                                el.scrollIntoView({ behavior: "smooth", block: "center" });
+                                el.scrollIntoView({
+                                  behavior: "smooth",
+                                  block: "center",
+                                });
                                 el.classList.add("ring-2", "ring-primary", "animate-pulse");
                                 setTimeout(() => {
                                   el.classList.remove("ring-2", "ring-primary", "animate-pulse");

@@ -13,16 +13,7 @@ import { supabase, supabaseUrl } from "@/lib/supabase";
 import { services as staticServices } from "@/lib/mock";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import {
-  Brain,
-  Loader2,
-  RefreshCw,
-  Save,
-  Sparkles,
-  Trash2,
-  Wand2,
-  History,
-} from "lucide-react";
+import { Brain, Loader2, RefreshCw, Save, Sparkles, Trash2, Wand2, History } from "lucide-react";
 
 const RANGES = ["15m", "1h", "6h", "24h"] as const;
 type Range = (typeof RANGES)[number];
@@ -56,16 +47,16 @@ export default function RootCause() {
   const [error, setError] = useState<string | null>(null);
   const [reports, setReports] = useState<SavedReport[]>([]);
   const [saving, setSaving] = useState(false);
-  const [activeReport, setActiveReport] = useState<{ id: string; title: string } | null>(null);
+  const [activeReport, setActiveReport] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const outputRef = useRef<HTMLDivElement | null>(null);
 
   const { alerts: agentAlerts } = useAgentActivity(40);
 
-  const serviceMeta = useMemo(
-    () => staticServices.find((s) => s.name === service),
-    [service]
-  );
+  const serviceMeta = useMemo(() => staticServices.find((s) => s.name === service), [service]);
 
   const loadReports = useCallback(async () => {
     const { data } = await supabase
@@ -102,7 +93,10 @@ export default function RootCause() {
     }
     setLogs(
       data
-        .map((l) => `${new Date(l.at).toISOString()} [${l.level.toUpperCase()}] ${l.service}: ${l.message}`)
+        .map(
+          (l) =>
+            `${new Date(l.at).toISOString()} [${l.level.toUpperCase()}] ${l.service}: ${l.message}`
+        )
         .join("\n")
     );
     toast.success(`Pulled ${data.length} log lines`);
@@ -321,7 +315,12 @@ export default function RootCause() {
           <div className="card-surface rounded-xl p-4">
             <div className="flex items-center justify-between">
               <h3 className="font-display text-sm font-semibold">Logs</h3>
-              <Button variant="outline" size="sm" className="h-7 gap-1.5 text-xs" onClick={pullLogs}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-7 gap-1.5 text-xs"
+                onClick={pullLogs}
+              >
                 <RefreshCw className="h-3 w-3" /> Pull recent
               </Button>
             </div>
@@ -353,7 +352,9 @@ export default function RootCause() {
                     }
                   />
                   <span>
-                    <span className="font-mono text-destructive">{a.agent}/{a.tool}</span>{" "}
+                    <span className="font-mono text-destructive">
+                      {a.agent}/{a.tool}
+                    </span>{" "}
                     <span className="text-muted-foreground">{a.summary ?? "failed"}</span>
                   </span>
                 </label>
@@ -470,7 +471,10 @@ export default function RootCause() {
                     size="icon"
                     className="h-7 w-7"
                     aria-label="Delete saved analysis"
-                    onClick={() => { if (activeReport?.id === r.id) setActiveReport(null); void deleteReport(r.id); }}
+                    onClick={() => {
+                      if (activeReport?.id === r.id) setActiveReport(null);
+                      void deleteReport(r.id);
+                    }}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
@@ -482,7 +486,9 @@ export default function RootCause() {
             <ReportFollowUp reportId={activeReport.id} title={activeReport.title} />
           ) : (
             reports.length > 0 && (
-              <p className="px-1 text-xs text-muted-foreground">Open a saved analysis to ask follow-up questions about it.</p>
+              <p className="px-1 text-xs text-muted-foreground">
+                Open a saved analysis to ask follow-up questions about it.
+              </p>
             )
           )}
         </div>

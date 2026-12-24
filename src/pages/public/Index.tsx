@@ -717,7 +717,10 @@ function RegionHeatmap() {
     },
   ]);
 
-  const [hoveredHost, setHoveredHost] = useState<{ host: Host; regionCode: string } | null>(null);
+  const [hoveredHost, setHoveredHost] = useState<{
+    host: Host;
+    regionCode: string;
+  } | null>(null);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -867,12 +870,54 @@ function VisualTabsPreview() {
 
 function ArchPreview() {
   const nodes = [
-    { id: "gw", x: 50, y: 15, label: "edge-gateway", color: "primary", health: "healthy" },
-    { id: "api", x: 25, y: 45, label: "api-core", color: "primary", health: "healthy" },
-    { id: "auth", x: 75, y: 45, label: "auth-service", color: "primary", health: "healthy" },
-    { id: "db", x: 15, y: 80, label: "postgres-db", color: "accent", health: "healthy" },
-    { id: "cache", x: 50, y: 80, label: "redis-cache", color: "accent", health: "healthy" },
-    { id: "q", x: 85, y: 80, label: "event-bus", color: "warning", health: "warn" },
+    {
+      id: "gw",
+      x: 50,
+      y: 15,
+      label: "edge-gateway",
+      color: "primary",
+      health: "healthy",
+    },
+    {
+      id: "api",
+      x: 25,
+      y: 45,
+      label: "api-core",
+      color: "primary",
+      health: "healthy",
+    },
+    {
+      id: "auth",
+      x: 75,
+      y: 45,
+      label: "auth-service",
+      color: "primary",
+      health: "healthy",
+    },
+    {
+      id: "db",
+      x: 15,
+      y: 80,
+      label: "postgres-db",
+      color: "accent",
+      health: "healthy",
+    },
+    {
+      id: "cache",
+      x: 50,
+      y: 80,
+      label: "redis-cache",
+      color: "accent",
+      health: "healthy",
+    },
+    {
+      id: "q",
+      x: 85,
+      y: 80,
+      label: "event-bus",
+      color: "warning",
+      health: "warn",
+    },
   ];
   const links = [
     ["gw", "api"],

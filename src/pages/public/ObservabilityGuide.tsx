@@ -112,8 +112,8 @@ export default function ObservabilityGuide() {
           <p className="text-muted-foreground leading-relaxed">
             Traditional monitoring was built for a handful of long-lived hosts: fixed dashboards,
             threshold alerts, and a runbook per failure mode. That model breaks once a request
-            crosses a dozen services, deploys land several times a day, and the interesting
-            failures are partial — slow for one tenant, one region, one code path.
+            crosses a dozen services, deploys land several times a day, and the interesting failures
+            are partial — slow for one tenant, one region, one code path.
           </p>
           <p className="text-muted-foreground leading-relaxed">
             Senior teams respond by changing the unit of work. Instead of maintaining an ever-longer
@@ -125,7 +125,9 @@ export default function ObservabilityGuide() {
         </section>
 
         <section className="space-y-5">
-          <h2 className="font-display text-2xl font-bold">The three pillars, and what each is for</h2>
+          <h2 className="font-display text-2xl font-bold">
+            The three pillars, and what each is for
+          </h2>
           <div className="grid gap-4 sm:grid-cols-3">
             {pillars.map((p) => (
               <div key={p.title} className="card-surface rounded-xl p-5 space-y-3">
@@ -143,7 +145,9 @@ export default function ObservabilityGuide() {
         </section>
 
         <section className="space-y-5">
-          <h2 className="font-display text-2xl font-bold">Eight practices that hold up in production</h2>
+          <h2 className="font-display text-2xl font-bold">
+            Eight practices that hold up in production
+          </h2>
           <ol className="space-y-5">
             {practices.map((p, i) => (
               <li key={p.title} className="card-surface rounded-xl p-5 space-y-2">
@@ -160,7 +164,9 @@ export default function ObservabilityGuide() {
         </section>
 
         <section className="space-y-5">
-          <h2 className="font-display text-2xl font-bold">How the OpsMind dashboard maps to this</h2>
+          <h2 className="font-display text-2xl font-bold">
+            How the OpsMind dashboard maps to this
+          </h2>
           <p className="text-muted-foreground leading-relaxed">
             The dashboard is built around the same model, so nothing here stays theoretical:
           </p>
@@ -212,7 +218,8 @@ export default function ObservabilityGuide() {
               <ShieldCheck className="h-5 w-5 text-primary" /> See it in one console
             </h2>
             <p className="text-sm text-muted-foreground">
-              OpsMind puts metrics, logs, deploys, incidents, and a live service map on one timeline.
+              OpsMind puts metrics, logs, deploys, incidents, and a live service map on one
+              timeline.
             </p>
           </div>
           <Button asChild className="bg-gradient-primary text-primary-foreground shadow-glow">

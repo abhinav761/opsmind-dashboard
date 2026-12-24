@@ -14,7 +14,10 @@ export default defineTool({
   annotations: { readOnlyHint: true, openWorldHint: false },
   handler: async ({ status, severity, limit }, ctx) => {
     if (!ctx.isAuthenticated())
-      return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
+      return {
+        content: [{ type: "text", text: "Not authenticated" }],
+        isError: true,
+      };
     let query = supabaseForUser(ctx)
       .from("telemetry_incidents")
       .select("id,title,severity,status,service,at")

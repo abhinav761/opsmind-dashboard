@@ -55,7 +55,10 @@ type Rule = {
   notify_webhook: string | null;
 };
 
-const KIND_META: Record<RuleKind, { label: string; icon: typeof Gauge; unit: string; hint: string }> = {
+const KIND_META: Record<
+  RuleKind,
+  { label: string; icon: typeof Gauge; unit: string; hint: string }
+> = {
   service_health: {
     label: "Service health",
     icon: HeartPulse,
@@ -149,23 +152,35 @@ export default function Alerts() {
 
   const [server, setServer] = useState<Record<string, { state: string; value?: number }>>({});
 
-  const refreshStatus = useCallback(async (notify: boolean) => {
-    const { data } = await supabase.auth.getSession();
-    if (!data.session) return;
-    const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/alerts-evaluate`, {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${data.session.access_token}` },
-      body: JSON.stringify({ workspaceId: workspace?.id, dryRun: !notify, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
-    });
-    if (!res.ok) return void toast.error("Could not evaluate alert rules.");
-    const body = (await res.json()) as { results: { id: string; state: string; value?: number }[] };
-    setServer(Object.fromEntries(body.results.map((r) => [r.id, r])));
-    if (notify) {
-      const fired = body.results.filter((r) => r.state === "fired").length;
-      toast.success(fired ? `${fired} alert${fired > 1 ? "s" : ""} sent` : "Nothing new to send");
-      void load();
-    }
-  }, [load, workspace]);
+  const refreshStatus = useCallback(
+    async (notify: boolean) => {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) return;
+      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/alerts-evaluate`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${data.session.access_token}`,
+        },
+        body: JSON.stringify({
+          workspaceId: workspace?.id,
+          dryRun: !notify,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
+      });
+      if (!res.ok) return void toast.error("Could not evaluate alert rules.");
+      const body = (await res.json()) as {
+        results: { id: string; state: string; value?: number }[];
+      };
+      setServer(Object.fromEntries(body.results.map((r) => [r.id, r])));
+      if (notify) {
+        const fired = body.results.filter((r) => r.state === "fired").length;
+        toast.success(fired ? `${fired} alert${fired > 1 ? "s" : ""} sent` : "Nothing new to send");
+        void load();
+      }
+    },
+    [load, workspace]
+  );
 
   useEffect(() => {
     if (!loading) void refreshStatus(false);
@@ -176,15 +191,25 @@ export default function Alerts() {
     (rule: Rule): { firing: boolean; detail: string } => {
       const r = server[rule.id];
       if (!r) return { firing: false, detail: "checking…" };
-      const unit = rule.kind === "latency" ? "ms" : rule.kind === "service_health" ? "% uptime" : "%";
+      const unit =
+        rule.kind === "latency" ? "ms" : rule.kind === "service_health" ? "% uptime" : "%";
       const v = r.value !== undefined ? `${r.value}${unit}` : "";
       switch (r.state) {
-        case "no_data": return { firing: false, detail: "no telemetry in window" };
-        case "ok": return { firing: false, detail: `within threshold (${v})` };
-        case "cooldown": return { firing: true, detail: `${v} — already notified, cooling down` };
-        case "quiet_hours": return { firing: true, detail: `${v} — held for quiet hours` };
-        case "muted": return { firing: true, detail: `${v} — muted` };
-        default: return { firing: true, detail: v };
+        case "no_data":
+          return { firing: false, detail: "no telemetry in window" };
+        case "ok":
+          return { firing: false, detail: `within threshold (${v})` };
+        case "cooldown":
+          return {
+            firing: true,
+            detail: `${v} — already notified, cooling down`,
+          };
+        case "quiet_hours":
+          return { firing: true, detail: `${v} — held for quiet hours` };
+        case "muted":
+          return { firing: true, detail: `${v} — muted` };
+        default:
+          return { firing: true, detail: v };
       }
     },
     [server]
@@ -218,8 +243,14 @@ export default function Alerts() {
       toast.error(`"${bad}" is not a valid email.`);
       return;
     }
-    const { workspace_id: _w, ...rest } = draft as typeof draft & { workspace_id?: string };
-    const payload = { ...rest, name: draft.name.trim(), workspace_id: workspace?.id };
+    const { workspace_id: _w, ...rest } = draft as typeof draft & {
+      workspace_id?: string;
+    };
+    const payload = {
+      ...rest,
+      name: draft.name.trim(),
+      workspace_id: workspace?.id,
+    };
     const { error } = editing
       ? await supabase.from("alert_rules").update(payload).eq("id", editing.id)
       : await supabase.from("alert_rules").insert(payload);
@@ -316,24 +347,32 @@ export default function Alerts() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="truncate font-medium">{rule.name}</span>
-                      <Badge variant="outline" className={cn("text-[10px]", SEVERITY_STYLE[rule.severity])}>
+                      <Badge
+                        variant="outline"
+                        className={cn("text-[10px]", SEVERITY_STYLE[rule.severity])}
+                      >
                         {rule.severity.toUpperCase()}
                       </Badge>
                       {muted && (
-                        <Badge variant="outline" className="gap-1 text-[10px] text-muted-foreground">
+                        <Badge
+                          variant="outline"
+                          className="gap-1 text-[10px] text-muted-foreground"
+                        >
                           <BellOff className="h-3 w-3" /> muted
                         </Badge>
                       )}
                       {active && (
-                        <Badge variant="outline" className="border-destructive/40 text-[10px] text-destructive">
+                        <Badge
+                          variant="outline"
+                          className="border-destructive/40 text-[10px] text-destructive"
+                        >
                           firing
                         </Badge>
                       )}
                     </div>
                     <p className="mt-1 font-mono text-xs text-muted-foreground">
-                      {meta.label} · {rule.service} ·{" "}
-                      {rule.comparator === "gt" ? ">" : "<"} {rule.threshold} {meta.unit} over{" "}
-                      {rule.window_minutes}m
+                      {meta.label} · {rule.service} · {rule.comparator === "gt" ? ">" : "<"}{" "}
+                      {rule.threshold} {meta.unit} over {rule.window_minutes}m
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {detail} · notifies{" "}
@@ -447,7 +486,10 @@ export default function Alerts() {
                   aria-label="Comparator"
                   value={draft.comparator}
                   onChange={(e) =>
-                    setDraft({ ...draft, comparator: e.target.value as "gt" | "lt" })
+                    setDraft({
+                      ...draft,
+                      comparator: e.target.value as "gt" | "lt",
+                    })
                   }
                   className="h-9 w-full rounded-md border border-border bg-background px-2 text-sm"
                 >
@@ -471,7 +513,10 @@ export default function Alerts() {
                   type="number"
                   value={draft.window_minutes}
                   onChange={(e) =>
-                    setDraft({ ...draft, window_minutes: Number(e.target.value) })
+                    setDraft({
+                      ...draft,
+                      window_minutes: Number(e.target.value),
+                    })
                   }
                 />
               </label>
@@ -565,13 +610,18 @@ export default function Alerts() {
               </label>
               {draft.notify_email && (
                 <label className="block space-y-1 text-[11px]">
-                  <span className="text-muted-foreground">Email recipients (comma-separated; empty = all workspace members)</span>
+                  <span className="text-muted-foreground">
+                    Email recipients (comma-separated; empty = all workspace members)
+                  </span>
                   <Input
                     value={draft.email_recipients.join(", ")}
                     onChange={(e) =>
                       setDraft({
                         ...draft,
-                        email_recipients: e.target.value.split(",").map((x) => x.trim()).filter(Boolean),
+                        email_recipients: e.target.value
+                          .split(",")
+                          .map((x) => x.trim())
+                          .filter(Boolean),
                       })
                     }
                     placeholder="oncall@company.com"
@@ -582,7 +632,12 @@ export default function Alerts() {
                 <span className="text-muted-foreground">Webhook URL (optional)</span>
                 <Input
                   value={draft.notify_webhook ?? ""}
-                  onChange={(e) => setDraft({ ...draft, notify_webhook: e.target.value || null })}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      notify_webhook: e.target.value || null,
+                    })
+                  }
                   placeholder="https://hooks.example.com/opsmind"
                 />
               </label>

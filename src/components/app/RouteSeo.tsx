@@ -49,7 +49,8 @@ const ROUTE_META: Record<string, Meta> = {
   },
   "/leader-console": {
     title: "Leader console — OpsMind",
-    description: "Team-level view of engineering health, incidents, and delivery for workspace leads.",
+    description:
+      "Team-level view of engineering health, incidents, and delivery for workspace leads.",
   },
   "/profile": {
     title: "Your profile — OpsMind",

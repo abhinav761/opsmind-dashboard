@@ -277,7 +277,13 @@ export default function Settings() {
         scope: "metrics:read",
         lastUsed: "1h ago",
       },
-      { id: "3", name: "dev-laptop", prefix: "om_dev_77b2…91a", scope: "*", lastUsed: "3d ago" },
+      {
+        id: "3",
+        name: "dev-laptop",
+        prefix: "om_dev_77b2…91a",
+        scope: "*",
+        lastUsed: "3d ago",
+      },
     ];
   });
 
@@ -352,7 +358,12 @@ export default function Settings() {
       default:
         return { price: "$29/mo", limit: "50,000", max: 50000, value: 38102 };
       case "Enterprise":
-        return { price: "Custom", limit: "Unlimited", max: 1000000, value: 38102 };
+        return {
+          price: "Custom",
+          limit: "Unlimited",
+          max: 1000000,
+          value: 38102,
+        };
     }
   };
 
@@ -423,7 +434,11 @@ export default function Settings() {
         {/* Sections Content */}
         <div className="col-span-12 lg:col-span-9 space-y-6">
           {/* TEAM SECTION */}
-          <Section id="team" title="Team workspace" desc="Members, invites, services and alert email sender for this workspace">
+          <Section
+            id="team"
+            title="Team workspace"
+            desc="Members, invites, services and alert email sender for this workspace"
+          >
             <WorkspaceTeam />
           </Section>
 

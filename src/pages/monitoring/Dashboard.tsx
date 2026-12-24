@@ -124,7 +124,12 @@ export default function Dashboard() {
 
     setLatencyData(genSeries(points, baseVal, 28, timeRange));
     setResourcesData(
-      genSeries(points, 50, 20, timeRange).map((p) => ({ t: p.t, cpu: p.value, mem: 55, net: 25 }))
+      genSeries(points, 50, 20, timeRange).map((p) => ({
+        t: p.t,
+        cpu: p.value,
+        mem: 55,
+        net: 25,
+      }))
     );
   }, [timeRange]);
 
@@ -244,7 +249,11 @@ export default function Dashboard() {
     onMessage: (msg) => {
       if (msg.type === "metric") {
         const m = msg.payload;
-        setLiveMetric({ rps: m.rps, latency: m.latency, errorRate: m.errorRate });
+        setLiveMetric({
+          rps: m.rps,
+          latency: m.latency,
+          errorRate: m.errorRate,
+        });
         tickRef.current++;
         if (tickRef.current % 1 === 0) {
           const maxPoints =
@@ -261,7 +270,10 @@ export default function Dashboard() {
           const label =
             timeRange === "7d"
               ? new Date(msg.at).toLocaleDateString([], { weekday: "short" })
-              : new Date(msg.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+              : new Date(msg.at).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                });
 
           if (timeRange === "15m" || timeRange === "1h") {
             setLatencyData((p) => [...p, { t: label, value: m.latency }].slice(-maxPoints));
@@ -272,7 +284,10 @@ export default function Dashboard() {
             setLatencyData((p) => {
               if (p.length === 0) return p;
               const next = [...p];
-              next[next.length - 1] = { ...next[next.length - 1], value: m.latency };
+              next[next.length - 1] = {
+                ...next[next.length - 1],
+                value: m.latency,
+              };
               return next;
             });
             setResourcesData((p) => {

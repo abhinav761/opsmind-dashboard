@@ -49,7 +49,10 @@ export default function Login() {
         });
         setMode("login");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
         if (error) throw error;
         toast.success("Welcome back");
         navigate(next);
@@ -259,7 +262,6 @@ export default function Login() {
           <div className="text-xs text-muted-foreground text-center font-mono">
             Secure sign-in · email confirmation required
           </div>
-
         </div>
       </div>
     </div>

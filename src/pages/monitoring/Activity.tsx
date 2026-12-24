@@ -73,7 +73,10 @@ export default function ActivityPage() {
     selectedEnvs.length === 0 || (selectedEnvs as string[]).includes(env);
 
   const merged = useMemo<Entry[]>(() => {
-    const agents: Entry[] = agentEvents.map((e) => ({ kind: "agent" as const, ...e }));
+    const agents: Entry[] = agentEvents.map((e) => ({
+      kind: "agent" as const,
+      ...e,
+    }));
     return [...entries, ...agents].sort(
       (a, b) => new Date(b.at).getTime() - new Date(a.at).getTime()
     );
@@ -234,7 +237,8 @@ export default function ActivityPage() {
           <Bot className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
           <div className="text-xs font-mono">
             <p className="text-destructive font-semibold">
-              {agentAlerts.length} failed agent tool call{agentAlerts.length > 1 ? "s" : ""}
+              {agentAlerts.length} failed agent tool call
+              {agentAlerts.length > 1 ? "s" : ""}
             </p>
             <p className="text-muted-foreground mt-0.5">
               latest: {agentAlerts[0].summary ?? agentAlerts[0].tool} · {agentAlerts[0].agent}

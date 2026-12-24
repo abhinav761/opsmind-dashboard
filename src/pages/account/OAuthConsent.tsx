@@ -95,7 +95,8 @@ export default function OAuthConsent() {
                 onClick={() => decide(true)}
                 className="flex-1 bg-gradient-primary text-primary-foreground hover:opacity-90"
               >
-                {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}Approve
+                {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                Approve
               </Button>
               <Button
                 disabled={busy}

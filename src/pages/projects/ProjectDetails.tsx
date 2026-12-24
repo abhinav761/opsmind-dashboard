@@ -65,15 +65,51 @@ function getProjectServices(slug: string): ServiceInstance[] {
   switch (slug) {
     case "opsmind-core":
       return [
-        { name: "api-gateway", type: "Gateway", status: "healthy", cpu: 14, memory: "256 MB" },
-        { name: "ingest-agent", type: "Ingestor", status: "healthy", cpu: 38, memory: "512 MB" },
-        { name: "postgres-primary", type: "Database", status: "healthy", cpu: 8, memory: "1.2 GB" },
+        {
+          name: "api-gateway",
+          type: "Gateway",
+          status: "healthy",
+          cpu: 14,
+          memory: "256 MB",
+        },
+        {
+          name: "ingest-agent",
+          type: "Ingestor",
+          status: "healthy",
+          cpu: 38,
+          memory: "512 MB",
+        },
+        {
+          name: "postgres-primary",
+          type: "Database",
+          status: "healthy",
+          cpu: 8,
+          memory: "1.2 GB",
+        },
       ];
     case "edge":
       return [
-        { name: "cdn-router", type: "Router", status: "healthy", cpu: 8, memory: "128 MB" },
-        { name: "ssl-terminator", type: "Security", status: "healthy", cpu: 12, memory: "192 MB" },
-        { name: "dns-balancer", type: "Network", status: "healthy", cpu: 2, memory: "64 MB" },
+        {
+          name: "cdn-router",
+          type: "Router",
+          status: "healthy",
+          cpu: 8,
+          memory: "128 MB",
+        },
+        {
+          name: "ssl-terminator",
+          type: "Security",
+          status: "healthy",
+          cpu: 12,
+          memory: "192 MB",
+        },
+        {
+          name: "dns-balancer",
+          type: "Network",
+          status: "healthy",
+          cpu: 2,
+          memory: "64 MB",
+        },
       ];
     case "insights":
       return [
@@ -84,7 +120,13 @@ function getProjectServices(slug: string): ServiceInstance[] {
           cpu: 84,
           memory: "2.4 GB",
         },
-        { name: "kafka-broker", type: "Queue", status: "healthy", cpu: 45, memory: "4.0 GB" },
+        {
+          name: "kafka-broker",
+          type: "Queue",
+          status: "healthy",
+          cpu: 45,
+          memory: "4.0 GB",
+        },
         {
           name: "clickhouse-store",
           type: "Database",
@@ -95,14 +137,44 @@ function getProjectServices(slug: string): ServiceInstance[] {
       ];
     case "web":
       return [
-        { name: "frontend-web", type: "Web", status: "healthy", cpu: 5, memory: "96 MB" },
-        { name: "auth-handler", type: "Identity", status: "incident", cpu: 98, memory: "512 MB" },
-        { name: "session-cache", type: "Cache", status: "healthy", cpu: 15, memory: "256 MB" },
+        {
+          name: "frontend-web",
+          type: "Web",
+          status: "healthy",
+          cpu: 5,
+          memory: "96 MB",
+        },
+        {
+          name: "auth-handler",
+          type: "Identity",
+          status: "incident",
+          cpu: 98,
+          memory: "512 MB",
+        },
+        {
+          name: "session-cache",
+          type: "Cache",
+          status: "healthy",
+          cpu: 15,
+          memory: "256 MB",
+        },
       ];
     default:
       return [
-        { name: "web-server", type: "Web", status: "healthy", cpu: 10, memory: "128 MB" },
-        { name: "db-replica", type: "Database", status: "healthy", cpu: 5, memory: "256 MB" },
+        {
+          name: "web-server",
+          type: "Web",
+          status: "healthy",
+          cpu: 10,
+          memory: "128 MB",
+        },
+        {
+          name: "db-replica",
+          type: "Database",
+          status: "healthy",
+          cpu: 5,
+          memory: "256 MB",
+        },
       ];
   }
 }
@@ -591,7 +663,10 @@ export default function ProjectDetails() {
                     <Legend
                       verticalAlign="top"
                       height={36}
-                      wrapperStyle={{ fontSize: "11px", fontFamily: "monospace" }}
+                      wrapperStyle={{
+                        fontSize: "11px",
+                        fontFamily: "monospace",
+                      }}
                     />
                     <Area
                       type="monotone"

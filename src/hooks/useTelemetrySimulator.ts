@@ -203,7 +203,11 @@ export function useTelemetrySimulator() {
               severity: "sev3",
               service: "anomaly-detector",
             },
-            { title: "event-bus message delivery delay", severity: "sev2", service: "event-bus" },
+            {
+              title: "event-bus message delivery delay",
+              severity: "sev2",
+              service: "event-bus",
+            },
             {
               title: "auth-service token validation failure rate elevated",
               severity: "sev1",
