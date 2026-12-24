@@ -17,13 +17,13 @@ Realtime operations dashboard for monitoring live services, deployments, logs, a
 
 ## Quick start
 
-See **[setup.md](./setup.md)** for the full guide (clone, install, env, Supabase local/cloud, WebSocket verification commands).
+See **[setup.md](./docs/setup.md)** for the full guide (clone, install, env, Supabase local/cloud, WebSocket verification commands).
 
 The short version:
 
 ```bash
-npm install
-cp .env.example .env       # fill in VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
+npm ci
+cp .env.example .env       # fill in VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY
 npm run dev                # http://localhost:8080
 ```
 
@@ -47,24 +47,24 @@ npm run dev                # http://localhost:8080
 | Variable                  | Required | Notes                                 |
 | ------------------------- | -------- | ------------------------------------- |
 | `VITE_SUPABASE_URL`       | yes      | e.g. `https://xxx.supabase.co`        |
-| `VITE_SUPABASE_ANON_KEY`  | yes      | Public anon key (safe in browser)     |
+| `VITE_SUPABASE_PUBLISHABLE_KEY`  | yes      | Public project key (safe in browser)     |
 
 Copy `.env.example` to `.env` and fill in both values.
 
-## Project layout
+## Reviewing the code
 
-```
-src/
-├── components/
-│   ├── app/         # App-specific shell, layout, status indicators
-│   └── ui/          # shadcn primitives (do not edit)
-├── contexts/        # React contexts (AuthContext)
-├── hooks/           # Custom hooks (telemetry stream, dashboard filters, simulator)
-├── lib/             # Supabase client, mock data, utils
-├── pages/           # Route components (Dashboard, Projects, Settings, ...)
-├── test/            # Vitest setup + tests
-└── types/           # Shared TypeScript types
-```
+Start with [the router](src/App.tsx) for the page map and [the session provider](src/contexts/AuthContext.tsx) for sign-in state. Follow [the telemetry hook](src/hooks/useTelemetryStream.ts) to [the stream function](supabase/functions/telemetry-stream/index.ts) for live data.
+
+| Directory | Contents |
+| --- | --- |
+| `src/pages/` | Routes grouped into public, account, monitoring, incidents and projects |
+| `src/components/app/` and `src/components/ui/` | Dashboard components and reusable controls |
+| `src/contexts/` and `src/hooks/` | Shared state and data subscriptions |
+| `src/integrations/supabase/` | Browser client and generated database types |
+| `src/lib/` and `src/types/` | Utilities, MCP tools and shared types |
+| `src/test/` | Vitest setup and route tests |
+| `supabase/` and `drizzle/` | Edge Functions, database configuration and migrations |
+| `docs/` | [Local setup](docs/setup.md) |
 
 ## Realtime architecture
 
@@ -72,7 +72,7 @@ The app streams simulated telemetry (metrics, logs, deploys, incidents) through 
 
 ## Contributing
 
-Open a PR. CI runs `format:check`, `lint`, `typecheck`, `test`, and `build`. All six must pass.
+Open a PR. CI runs `format:check`, `lint`, `typecheck`, `test`, and `build`. All five must pass.
 
 ## License
 
