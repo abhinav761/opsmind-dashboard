@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import type { ServiceName, EnvName } from "@/components/app/TargetSelector";
+import type { ServiceName, EnvName } from "@/components/monitoring/TargetSelector";
 
 export function useDashboardFilters() {
   const [searchParams, setSearchParams] = useSearchParams();

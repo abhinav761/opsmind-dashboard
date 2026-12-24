@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { DashboardLayout } from "@/components/app/DashboardLayout";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { services, type Service } from "@/lib/mock";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { StatusDot } from "@/components/app/StatusDot";
+import { StatusDot } from "@/components/monitoring/StatusDot";
 import { Boxes, Database, Globe, Layers, Server, Workflow, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useDashboardFilters } from "@/hooks/useDashboardFilters";
@@ -14,7 +14,7 @@ import {
   ALL_ENVS,
   type ServiceName,
   type EnvName,
-} from "@/components/app/TargetSelector";
+} from "@/components/monitoring/TargetSelector";
 
 // Default positioning for a clean topology
 const defaultPositions: Record<string, { x: number; y: number }> = {

@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from "react";
-import { DashboardLayout } from "@/components/app/DashboardLayout";
-import { MetricCard } from "@/components/app/MetricCard";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { MetricCard } from "@/components/monitoring/MetricCard";
 import {
   Area,
   AreaChart,

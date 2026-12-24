@@ -17,7 +17,7 @@ import {
   Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Logo } from "@/components/app/Logo";
+import { Logo } from "@/components/layout/Logo";
 import { Area, AreaChart, ResponsiveContainer } from "recharts";
 import { genSeries } from "@/lib/mock";
 import { getTelemetryUrl } from "@/hooks/useTelemetryStream";

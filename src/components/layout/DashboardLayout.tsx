@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useState } from "react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
-import { AlertInbox } from "./AlertInbox";
+import { AlertInbox } from "@/components/incidents/AlertInbox";
 import {
   Bell,
   Search,

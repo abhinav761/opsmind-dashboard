@@ -10,13 +10,13 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { DashboardLayout } from "@/components/app/DashboardLayout";
-import { StatusDot } from "@/components/app/StatusDot";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { StatusDot } from "@/components/monitoring/StatusDot";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { services as staticServices } from "@/lib/mock";
 import { supabase } from "@/lib/supabase";
-import { ServiceIntegrations } from "@/components/app/ServiceIntegrations";
+import { ServiceIntegrations } from "@/components/workspace/ServiceIntegrations";
 import { cn } from "@/lib/utils";
 import { ArrowLeft, Bot, GitCommit, ScrollText, Wand2, Waypoints } from "lucide-react";
 

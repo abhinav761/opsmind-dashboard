@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Logo } from "@/components/app/Logo";
+import { Logo } from "@/components/layout/Logo";
 import { supabase } from "@/lib/supabase";
 
 type ConsentClient = { name?: string; client_name?: string };

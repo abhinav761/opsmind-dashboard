@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Markdown } from "@/components/app/Markdown";
+import { Markdown } from "@/components/shared/Markdown";
 import { toast } from "sonner";
 import { Loader2, MessageSquareText, Trash2 } from "lucide-react";
 

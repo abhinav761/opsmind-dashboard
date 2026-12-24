@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, Activity, FileText, GitBranch, Radar, ShieldCheck } from "lucide-react";
-import { Logo } from "@/components/app/Logo";
+import { Logo } from "@/components/layout/Logo";
 import { Button } from "@/components/ui/button";
-import { Seo } from "@/components/app/Seo";
+import { Seo } from "@/components/seo/Seo";
 
 const jsonLd = {
   "@context": "https://schema.org",
