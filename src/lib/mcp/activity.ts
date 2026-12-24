@@ -34,11 +34,9 @@ function shortSummary(tool: string, args: unknown, isError: boolean): string {
 function serviceOf(args: unknown, result: unknown): string | null {
   const a = args as { service?: unknown } | null;
   if (a && typeof a.service === "string" && a.service) return a.service;
-  const sc = (
-    result as { structuredContent?: Record<string, unknown> } | undefined
-  )?.structuredContent;
-  const cand =
-    sc?.service ?? (sc?.incident as { service?: unknown } | undefined)?.service;
+  const sc = (result as { structuredContent?: Record<string, unknown> } | undefined)
+    ?.structuredContent;
+  const cand = sc?.service ?? (sc?.incident as { service?: unknown } | undefined)?.service;
   return typeof cand === "string" && cand ? cand : null;
 }
 

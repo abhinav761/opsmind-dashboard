@@ -32,11 +32,7 @@ import { Badge } from "@/components/ui/badge";
 import { StatusDot } from "@/components/app/StatusDot";
 import { genSeries, services } from "@/lib/mock";
 import { useTelemetryStream } from "@/hooks/useTelemetryStream";
-import type {
-  TelemetryIncident,
-  TelemetryLog,
-  TelemetryDeploy,
-} from "@/types/telemetry";
+import type { TelemetryIncident, TelemetryLog, TelemetryDeploy } from "@/types/telemetry";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
@@ -80,9 +76,7 @@ export default function Dashboard() {
   const [searchParams] = useSearchParams();
   const highlightId = searchParams.get("highlightIncident");
 
-  const [timeRange, setTimeRange] = useState<
-    "15m" | "1h" | "6h" | "24h" | "7d"
-  >("1h");
+  const [timeRange, setTimeRange] = useState<"15m" | "1h" | "6h" | "24h" | "7d">("1h");
   const [latencyData, setLatencyData] = useState<any[]>([]);
   const [resourcesData, setResourcesData] = useState<any[]>([]);
 
@@ -135,7 +129,7 @@ export default function Dashboard() {
         cpu: p.value,
         mem: 55,
         net: 25,
-      })),
+      }))
     );
   }, [timeRange]);
 
@@ -175,22 +169,17 @@ export default function Dashboard() {
   } = useDashboardFilters();
 
   const matchesService = (svc: string) =>
-    selectedServices.length === 0 ||
-    (selectedServices as string[]).includes(svc);
+    selectedServices.length === 0 || (selectedServices as string[]).includes(svc);
   const matchesEnv = (env: string) =>
     selectedEnvs.length === 0 || (selectedEnvs as string[]).includes(env);
 
   const [deployOpen, setDeployOpen] = useState(false);
   const [deployService, setDeployService] = useState("api-core");
-  const [deployEnv, setDeployEnv] = useState<"prod" | "staging" | "dev">(
-    "prod",
-  );
+  const [deployEnv, setDeployEnv] = useState<"prod" | "staging" | "dev">("prod");
   const [isDeploying, setIsDeploying] = useState(false);
 
   const [pipelineOpen, setPipelineOpen] = useState(false);
-  const [selectedPipelineDeployId, setSelectedPipelineDeployId] = useState<
-    string | null
-  >(null);
+  const [selectedPipelineDeployId, setSelectedPipelineDeployId] = useState<string | null>(null);
   const [, setRerenderTrigger] = useState(0);
 
   useEffect(() => {
@@ -287,13 +276,9 @@ export default function Dashboard() {
                 });
 
           if (timeRange === "15m" || timeRange === "1h") {
-            setLatencyData((p) =>
-              [...p, { t: label, value: m.latency }].slice(-maxPoints),
-            );
+            setLatencyData((p) => [...p, { t: label, value: m.latency }].slice(-maxPoints));
             setResourcesData((p) =>
-              [...p, { t: label, cpu: m.cpu, mem: m.mem, net: m.net }].slice(
-                -maxPoints,
-              ),
+              [...p, { t: label, cpu: m.cpu, mem: m.mem, net: m.net }].slice(-maxPoints)
             );
           } else {
             setLatencyData((p) => {
@@ -343,24 +328,24 @@ export default function Dashboard() {
         d: `d${i + 1}`,
         errors: Math.round(20 + Math.sin(i / 2) * 14 + Math.random() * 20),
       })),
-    [],
+    []
   );
 
   const visibleIncidents = useMemo(
     () => incidents.filter((i) => matchesService(i.service)),
-    [incidents, selectedServices],
+    [incidents, selectedServices]
   );
   const visibleDeploys = useMemo(
     () => deploys.filter((d) => matchesService(d.service) && matchesEnv(d.env)),
-    [deploys, selectedServices, selectedEnvs],
+    [deploys, selectedServices, selectedEnvs]
   );
   const visibleLogs = useMemo(
     () => logs.filter((l) => matchesService(l.service)),
-    [logs, selectedServices],
+    [logs, selectedServices]
   );
   const visibleServices = useMemo(
     () => services.filter((s) => matchesService(s.name)),
-    [selectedServices],
+    [selectedServices]
   );
 
   const hasRequestVolumeTelemetry = matchesService("edge-gateway");
@@ -438,7 +423,7 @@ export default function Dashboard() {
                   className={cn(
                     "font-mono text-xs cursor-pointer",
                     timeRange === r &&
-                      "bg-primary/10 text-primary focus:bg-primary/10 focus:text-primary",
+                      "bg-primary/10 text-primary focus:bg-primary/10 focus:text-primary"
                   )}
                 >
                   Last {r}
@@ -448,19 +433,14 @@ export default function Dashboard() {
           </DropdownMenu>
           <Dialog open={deployOpen} onOpenChange={setDeployOpen}>
             <DialogTrigger asChild>
-              <Button
-                size="sm"
-                className="h-8 bg-gradient-primary text-primary-foreground"
-              >
+              <Button size="sm" className="h-8 bg-gradient-primary text-primary-foreground">
                 <Rocket className="w-3.5 h-3.5 mr-1.5" />
                 New deploy
               </Button>
             </DialogTrigger>
             <DialogContent className="border-border bg-card/95 backdrop-blur-md max-w-sm">
               <DialogHeader>
-                <DialogTitle className="font-display text-lg">
-                  Trigger Deployment
-                </DialogTitle>
+                <DialogTitle className="font-display text-lg">Trigger Deployment</DialogTitle>
                 <DialogDescription>
                   Start a new rolling deployment on your active cluster.
                 </DialogDescription>
@@ -497,7 +477,7 @@ export default function Dashboard() {
                           "py-1.5 rounded-md border text-xs font-mono uppercase transition-all",
                           deployEnv === e
                             ? "border-primary bg-primary/10 text-primary"
-                            : "border-border hover:bg-muted text-muted-foreground",
+                            : "border-border hover:bg-muted text-muted-foreground"
                         )}
                       >
                         {e}
@@ -591,7 +571,7 @@ export default function Dashboard() {
                     "px-2 py-1 rounded border transition-all uppercase",
                     timeRange === r
                       ? "border-primary/30 bg-primary/10 text-primary font-semibold"
-                      : "border-transparent text-muted-foreground hover:text-foreground",
+                      : "border-transparent text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {r}
@@ -602,22 +582,11 @@ export default function Dashboard() {
           <div className="h-56">
             {hasRequestVolumeTelemetry ? (
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart
-                  data={requests}
-                  margin={{ top: 5, right: 10, left: -20, bottom: 0 }}
-                >
+                <AreaChart data={requests} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1">
-                      <stop
-                        offset="0%"
-                        stopColor="hsl(var(--primary))"
-                        stopOpacity={0.4}
-                      />
-                      <stop
-                        offset="100%"
-                        stopColor="hsl(var(--primary))"
-                        stopOpacity={0}
-                      />
+                      <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.4} />
+                      <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid
@@ -652,12 +621,10 @@ export default function Dashboard() {
             ) : (
               <div className="flex flex-col items-center justify-center h-full text-center p-6 border border-dashed border-border rounded-md bg-muted/10">
                 <Activity className="w-8 h-8 text-muted-foreground/60 mb-2" />
-                <p className="text-sm font-medium">
-                  No request volume telemetry
-                </p>
+                <p className="text-sm font-medium">No request volume telemetry</p>
                 <p className="text-xs text-muted-foreground mt-1 max-w-xs">
-                  "edge-gateway" is not in your selected services filter. Select
-                  "edge-gateway" or clear the filter to see request volume.
+                  "edge-gateway" is not in your selected services filter. Select "edge-gateway" or
+                  clear the filter to see request volume.
                 </p>
                 <Button
                   variant="outline"
@@ -682,8 +649,7 @@ export default function Dashboard() {
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-display font-semibold">Active incidents</h3>
             <Badge variant="outline" className="text-xs">
-              {visibleIncidents.filter((i) => i.status !== "resolved").length}{" "}
-              open
+              {visibleIncidents.filter((i) => i.status !== "resolved").length} open
             </Badge>
           </div>
           <div className="space-y-3">
@@ -704,7 +670,7 @@ export default function Dashboard() {
                               ? "text-destructive"
                               : inc.severity === "sev2"
                                 ? "text-warning"
-                                : "text-muted-foreground",
+                                : "text-muted-foreground"
                           )}
                         />
                         <span className="text-[10px] font-mono uppercase text-muted-foreground">
@@ -718,9 +684,7 @@ export default function Dashboard() {
                         <span>
                           {Math.max(
                             0,
-                            Math.round(
-                              (Date.now() - new Date(inc.at).getTime()) / 60000,
-                            ),
+                            Math.round((Date.now() - new Date(inc.at).getTime()) / 60000)
                           )}
                           m ago
                         </span>
@@ -777,10 +741,7 @@ export default function Dashboard() {
           <div className="h-40">
             {hasLatencyTelemetry ? (
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart
-                  data={latencyData}
-                  margin={{ top: 5, right: 5, left: -25, bottom: 0 }}
-                >
+                <LineChart data={latencyData} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
                   <CartesianGrid
                     strokeDasharray="3 3"
                     stroke="hsl(var(--border))"
@@ -843,10 +804,7 @@ export default function Dashboard() {
           <div className="h-40">
             {hasResourcesTelemetry ? (
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart
-                  data={resourcesData}
-                  margin={{ top: 5, right: 5, left: -25, bottom: 0 }}
-                >
+                <AreaChart data={resourcesData} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
                   <CartesianGrid
                     strokeDasharray="3 3"
                     stroke="hsl(var(--border))"
@@ -921,19 +879,14 @@ export default function Dashboard() {
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="font-display font-semibold">Errors (14d)</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                All services
-              </p>
+              <p className="text-xs text-muted-foreground mt-0.5">All services</p>
             </div>
             <Zap className="w-4 h-4 text-muted-foreground" />
           </div>
           <div className="h-40">
             {hasErrorsTelemetry ? (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={errorBars}
-                  margin={{ top: 5, right: 5, left: -25, bottom: 0 }}
-                >
+                <BarChart data={errorBars} margin={{ top: 5, right: 5, left: -25, bottom: 0 }}>
                   <CartesianGrid
                     strokeDasharray="3 3"
                     stroke="hsl(var(--border))"
@@ -1001,9 +954,7 @@ export default function Dashboard() {
                     <th className="text-left font-medium px-5 py-2">Service</th>
                     <th className="text-left font-medium px-3 py-2">Status</th>
                     <th className="text-right font-medium px-3 py-2">Uptime</th>
-                    <th className="text-right font-medium px-3 py-2">
-                      Latency
-                    </th>
+                    <th className="text-right font-medium px-3 py-2">Latency</th>
                     <th className="text-right font-medium px-5 py-2">Errors</th>
                   </tr>
                 </thead>
@@ -1016,29 +967,22 @@ export default function Dashboard() {
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-2">
                           <span className="text-foreground">{s.name}</span>
-                          <Badge
-                            variant="outline"
-                            className="text-[9px] uppercase"
-                          >
+                          <Badge variant="outline" className="text-[9px] uppercase">
                             {s.kind}
                           </Badge>
                         </div>
-                        <div className="text-[10px] text-muted-foreground mt-0.5">
-                          {s.region}
-                        </div>
+                        <div className="text-[10px] text-muted-foreground mt-0.5">{s.region}</div>
                       </td>
                       <td className="px-3 py-3">
                         <StatusDot status={s.status} />
                       </td>
-                      <td className="px-3 py-3 text-right">
-                        {s.uptime.toFixed(2)}%
-                      </td>
+                      <td className="px-3 py-3 text-right">{s.uptime.toFixed(2)}%</td>
                       <td className="px-3 py-3 text-right">{s.latency}ms</td>
                       <td
                         className={cn(
                           "px-5 py-3 text-right",
                           s.errorRate > 1 && "text-destructive",
-                          s.errorRate > 0 && s.errorRate <= 1 && "text-warning",
+                          s.errorRate > 0 && s.errorRate <= 1 && "text-warning"
                         )}
                       >
                         {s.errorRate.toFixed(2)}%
@@ -1080,19 +1024,13 @@ export default function Dashboard() {
               variant="outline"
               className={cn(
                 "text-[10px] font-mono",
-                !paused &&
-                  wsState === "open" &&
-                  "border-primary/40 text-primary",
+                !paused && wsState === "open" && "border-primary/40 text-primary"
               )}
             >
               {!paused && wsState === "open" && (
                 <span className="pulse-dot inline-block w-1.5 h-1.5 rounded-full bg-primary text-primary mr-1.5" />
               )}
-              {paused
-                ? "PAUSED"
-                : wsState === "open"
-                  ? "STREAMING"
-                  : wsState.toUpperCase()}
+              {paused ? "PAUSED" : wsState === "open" ? "STREAMING" : wsState.toUpperCase()}
             </Badge>
           </div>
           {visibleLogs.length > 0 ? (
@@ -1115,17 +1053,13 @@ export default function Dashboard() {
                       l.level === "error" && "text-destructive",
                       l.level === "warn" && "text-warning",
                       l.level === "info" && "text-info",
-                      l.level === "debug" && "text-muted-foreground",
+                      l.level === "debug" && "text-muted-foreground"
                     )}
                   >
                     {l.level}
                   </span>
-                  <span className="text-muted-foreground shrink-0">
-                    {l.service}
-                  </span>
-                  <span className="text-foreground/90 truncate">
-                    {l.message}
-                  </span>
+                  <span className="text-muted-foreground shrink-0">{l.service}</span>
+                  <span className="text-foreground/90 truncate">{l.message}</span>
                 </div>
               ))}
             </div>
@@ -1157,12 +1091,9 @@ export default function Dashboard() {
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="font-display font-semibold flex items-center gap-2">
-                <GitCommit className="w-4 h-4 text-primary" /> Recent
-                deployments
+                <GitCommit className="w-4 h-4 text-primary" /> Recent deployments
               </h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Across all environments
-              </p>
+              <p className="text-xs text-muted-foreground mt-0.5">Across all environments</p>
             </div>
             <Button
               variant="outline"
@@ -1210,13 +1141,8 @@ export default function Dashboard() {
                     <span>{d.author}</span>
                   </div>
                   <div className="mt-1 text-[10px] text-muted-foreground font-mono">
-                    {Math.max(
-                      0,
-                      Math.round(
-                        (Date.now() - new Date(d.at).getTime()) / 60000,
-                      ),
-                    )}
-                    m ago · {d.duration}s
+                    {Math.max(0, Math.round((Date.now() - new Date(d.at).getTime()) / 60000))}m ago
+                    · {d.duration}s
                   </div>
                 </div>
               ))}
@@ -1253,8 +1179,7 @@ export default function Dashboard() {
         <DialogContent className="border-border bg-card/95 backdrop-blur-md max-w-2xl">
           {(() => {
             const selectedDeploy =
-              deploys.find((d) => d.id === selectedPipelineDeployId) ||
-              deploys[0];
+              deploys.find((d) => d.id === selectedPipelineDeployId) || deploys[0];
             if (!selectedDeploy) {
               return (
                 <div className="text-center py-8 font-mono text-xs text-muted-foreground">
@@ -1263,15 +1188,11 @@ export default function Dashboard() {
               );
             }
 
-            let buildState: "pending" | "running" | "success" | "failed" =
-              "pending";
-            let testState: "pending" | "running" | "success" | "failed" =
-              "pending";
-            let deployState: "pending" | "running" | "success" | "failed" =
-              "pending";
+            let buildState: "pending" | "running" | "success" | "failed" = "pending";
+            let testState: "pending" | "running" | "success" | "failed" = "pending";
+            let deployState: "pending" | "running" | "success" | "failed" = "pending";
 
-            const elapsedMs =
-              Date.now() - new Date(selectedDeploy.at).getTime();
+            const elapsedMs = Date.now() - new Date(selectedDeploy.at).getTime();
             const elapsedSec = Math.max(0, Math.round(elapsedMs / 1000));
 
             if (selectedDeploy.status === "running") {
@@ -1327,16 +1248,9 @@ export default function Dashboard() {
                     </Badge>
                   </div>
                   <DialogDescription className="text-xs font-mono">
-                    SHA:{" "}
-                    <span className="text-primary">{selectedDeploy.sha}</span> ·
-                    Env:{" "}
-                    <span className="text-foreground">
-                      {selectedDeploy.env}
-                    </span>{" "}
-                    · Triggered by:{" "}
-                    <span className="text-foreground">
-                      {selectedDeploy.author}
-                    </span>
+                    SHA: <span className="text-primary">{selectedDeploy.sha}</span> · Env:{" "}
+                    <span className="text-foreground">{selectedDeploy.env}</span> · Triggered by:{" "}
+                    <span className="text-foreground">{selectedDeploy.author}</span>
                   </DialogDescription>
                 </DialogHeader>
 
@@ -1363,14 +1277,12 @@ export default function Dashboard() {
                       <div
                         className={cn(
                           "w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border shrink-0 transition-colors duration-300",
-                          buildState === "success" &&
-                            "bg-primary/20 border-primary text-primary",
+                          buildState === "success" && "bg-primary/20 border-primary text-primary",
                           buildState === "running" &&
                             "bg-warning/20 border-warning text-warning animate-pulse",
                           buildState === "failed" &&
                             "bg-destructive/20 border-destructive text-destructive",
-                          buildState === "pending" &&
-                            "bg-muted border-border text-muted-foreground",
+                          buildState === "pending" && "bg-muted border-border text-muted-foreground"
                         )}
                       >
                         {buildState === "success"
@@ -1402,14 +1314,12 @@ export default function Dashboard() {
                       <div
                         className={cn(
                           "w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border shrink-0 transition-colors duration-300",
-                          testState === "success" &&
-                            "bg-primary/20 border-primary text-primary",
+                          testState === "success" && "bg-primary/20 border-primary text-primary",
                           testState === "running" &&
                             "bg-warning/20 border-warning text-warning animate-pulse",
                           testState === "failed" &&
                             "bg-destructive/20 border-destructive text-destructive",
-                          testState === "pending" &&
-                            "bg-muted border-border text-muted-foreground",
+                          testState === "pending" && "bg-muted border-border text-muted-foreground"
                         )}
                       >
                         {testState === "success"
@@ -1441,14 +1351,13 @@ export default function Dashboard() {
                       <div
                         className={cn(
                           "w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold border shrink-0 transition-colors duration-300",
-                          deployState === "success" &&
-                            "bg-primary/20 border-primary text-primary",
+                          deployState === "success" && "bg-primary/20 border-primary text-primary",
                           deployState === "running" &&
                             "bg-warning/20 border-warning text-warning animate-pulse",
                           deployState === "failed" &&
                             "bg-destructive/20 border-destructive text-destructive",
                           deployState === "pending" &&
-                            "bg-muted border-border text-muted-foreground",
+                            "bg-muted border-border text-muted-foreground"
                         )}
                       >
                         {deployState === "success"
@@ -1460,9 +1369,7 @@ export default function Dashboard() {
                               : "4"}
                       </div>
                       <div>
-                        <p className="text-xs font-semibold text-foreground/90">
-                          Rollout Release
-                        </p>
+                        <p className="text-xs font-semibold text-foreground/90">Rollout Release</p>
                         <p className="text-[10px] text-muted-foreground font-mono">
                           {deployState === "success"
                             ? `Rollout complete to ${selectedDeploy.env}`
@@ -1484,10 +1391,7 @@ export default function Dashboard() {
                     </div>
                     {pLogs.map((logLine, idx) => {
                       let lineClass = "text-slate-300";
-                      if (
-                        logLine.includes("[STAGE:") ||
-                        logLine.includes("[SYSTEM]")
-                      ) {
+                      if (logLine.includes("[STAGE:") || logLine.includes("[SYSTEM]")) {
                         lineClass = "text-primary/95 font-semibold";
                       } else if (
                         logLine.includes("Error:") ||
@@ -1509,10 +1413,7 @@ export default function Dashboard() {
                         lineClass = "text-slate-400";
                       }
                       return (
-                        <div
-                          key={idx}
-                          className={cn("leading-tight shrink-0", lineClass)}
-                        >
+                        <div key={idx} className={cn("leading-tight shrink-0", lineClass)}>
                           {logLine}
                         </div>
                       );
@@ -1538,8 +1439,7 @@ function getPipelineLogs(deploy: TelemetryDeploy) {
   const elapsedMs = Date.now() - new Date(deploy.at).getTime();
   const elapsedSec = Math.max(0, Math.round(elapsedMs / 1000));
 
-  const isBuildFailure =
-    deploy.status === "failed" && deploy.duration % 2 === 0;
+  const isBuildFailure = deploy.status === "failed" && deploy.duration % 2 === 0;
 
   if (deploy.status === "running") {
     if (elapsedSec < 2) {
@@ -1567,9 +1467,7 @@ function getPipelineLogs(deploy: TelemetryDeploy) {
       logs.push(`[TEST] PASS  src/pages/__tests__/Dashboard.test.tsx`);
       logs.push(`[TEST] PASS  src/components/__tests__/Layout.test.tsx`);
       logs.push(`[TEST] All 42 unit tests passed successfully.`);
-      logs.push(
-        `[STAGE: DEPLOY] Promoting container rollout to staging/production clusters...`,
-      );
+      logs.push(`[STAGE: DEPLOY] Promoting container rollout to staging/production clusters...`);
       logs.push(`[DEPLOY] K8s rolling update initiated. Replicas: 3.`);
     }
   } else if (deploy.status === "success") {
@@ -1582,16 +1480,10 @@ function getPipelineLogs(deploy: TelemetryDeploy) {
     logs.push(`[TEST] PASS  src/pages/__tests__/Dashboard.test.tsx`);
     logs.push(`[TEST] PASS  src/components/__tests__/Layout.test.tsx`);
     logs.push(`[TEST] All 42 unit tests passed successfully.`);
-    logs.push(
-      `[STAGE: DEPLOY] Promoting container rollout to staging/production clusters...`,
-    );
+    logs.push(`[STAGE: DEPLOY] Promoting container rollout to staging/production clusters...`);
     logs.push(`[DEPLOY] K8s rolling update initiated. Replicas: 3.`);
-    logs.push(
-      `[DEPLOY] Health check passed for pod opsmind-${deploy.service}-7f6d.`,
-    );
-    logs.push(
-      `[DEPLOY] Rollout completed successfully in ${deploy.duration}s!`,
-    );
+    logs.push(`[DEPLOY] Health check passed for pod opsmind-${deploy.service}-7f6d.`);
+    logs.push(`[DEPLOY] Rollout completed successfully in ${deploy.duration}s!`);
   } else if (deploy.status === "failed") {
     if (isBuildFailure) {
       logs.push(`[STAGE: BUILD] Starting docker image compilation...`);
@@ -1599,11 +1491,9 @@ function getPipelineLogs(deploy: TelemetryDeploy) {
       logs.push(`[BUILD] > vite build`);
       logs.push(`[BUILD] Error: Command failed with exit code 1: tsc`);
       logs.push(
-        `[BUILD] src/pages/Dashboard.tsx:554:13 - error TS2367: This comparison appears to be unintentional.`,
+        `[BUILD] src/pages/Dashboard.tsx:554:13 - error TS2367: This comparison appears to be unintentional.`
       );
-      logs.push(
-        `[STAGE: BUILD] Docker image compilation failed. Aborting pipeline.`,
-      );
+      logs.push(`[STAGE: BUILD] Docker image compilation failed. Aborting pipeline.`);
       logs.push(`[STAGE: DEPLOY] Release aborted.`);
     } else {
       logs.push(`[STAGE: BUILD] Starting docker image compilation...`);
@@ -1613,9 +1503,7 @@ function getPipelineLogs(deploy: TelemetryDeploy) {
       logs.push(`[STAGE: BUILD] Docker image pushed successfully to ECR.`);
       logs.push(`[STAGE: TEST] Running test suites (vitest)...`);
       logs.push(`[TEST] FAIL  src/pages/__tests__/Dashboard.test.tsx`);
-      logs.push(
-        `[TEST]   • Dashboard > new-deploy > should require credentials`,
-      );
+      logs.push(`[TEST]   • Dashboard > new-deploy > should require credentials`);
       logs.push(`[TEST]   Error: expected 200, got 500 server error.`);
       logs.push(`[STAGE: TEST] Test run failed. Aborting pipeline rollout.`);
       logs.push(`[STAGE: DEPLOY] Rollback initiated. Deploy aborted.`);
@@ -1628,10 +1516,7 @@ function getPipelineLogs(deploy: TelemetryDeploy) {
 function Legend({ dot, label }: { dot: string; label: string }) {
   return (
     <span className="inline-flex items-center gap-1">
-      <span
-        className="w-1.5 h-1.5 rounded-full"
-        style={{ background: `hsl(var(--${dot}))` }}
-      />
+      <span className="w-1.5 h-1.5 rounded-full" style={{ background: `hsl(var(--${dot}))` }} />
       {label}
     </span>
   );

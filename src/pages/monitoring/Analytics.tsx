@@ -73,8 +73,7 @@ const PROJECT_INSIGHTS: Record<
     {
       title: "api-core p95 latency drifting up over 7 days",
       severity: "info",
-      detail:
-        "+18ms since last Tuesday. Likely cause: postgres query plan change.",
+      detail: "+18ms since last Tuesday. Likely cause: postgres query plan change.",
     },
     {
       title: "Deploy success rate trending up week-over-week",
@@ -97,16 +96,14 @@ const PROJECT_INSIGHTS: Record<
     {
       title: "a4f8c12 deploy for auth-service caused 2.1% auth slow-down",
       severity: "info",
-      detail:
-        "BCrypt hashing rounds increased. Latency increased by 15ms per login.",
+      detail: "BCrypt hashing rounds increased. Latency increased by 15ms per login.",
     },
   ],
   edge: [
     {
       title: "Edge scale trigger fired: autoscaled +4 Envoy nodes",
       severity: "info",
-      detail:
-        "Traffic spike detected in ap-south-1 region. Latency remained stable under load.",
+      detail: "Traffic spike detected in ap-south-1 region. Latency remained stable under load.",
     },
     {
       title: "Cloudflare routing errors drop to zero",
@@ -116,22 +113,19 @@ const PROJECT_INSIGHTS: Record<
     {
       title: "Envoy gateway config reload latency exceeded 800ms",
       severity: "warn",
-      detail:
-        "Configuration file bloat. Suggest pruning unused route mappings.",
+      detail: "Configuration file bloat. Suggest pruning unused route mappings.",
     },
   ],
   insights: [
     {
       title: "anomaly-detector pod status is degraded (down)",
       severity: "warn",
-      detail:
-        "OOMKilled. Clickhouse connection pool exhaustion. Restarts looping.",
+      detail: "OOMKilled. Clickhouse connection pool exhaustion. Restarts looping.",
     },
     {
       title: "Kafka broker cluster offset commit latency spiked",
       severity: "warn",
-      detail:
-        "Partition lag on topic 'telemetry-metrics' increased by 12,000 messages.",
+      detail: "Partition lag on topic 'telemetry-metrics' increased by 12,000 messages.",
     },
     {
       title: "Clickhouse ingestion rate stable at 440k rec/sec",
@@ -149,14 +143,12 @@ function getInsightsForProject(projectSlug: string, projectName: string) {
     {
       title: `Deploy activity for ${projectName} is stable`,
       severity: "good",
-      detail:
-        "Telemetry streams indicate all target environments are operating within SLA bounds.",
+      detail: "Telemetry streams indicate all target environments are operating within SLA bounds.",
     },
     {
       title: `No active anomalies detected in ${projectName}`,
       severity: "info",
-      detail:
-        "System health check probes returned 100% success rate over the past 24 hours.",
+      detail: "System health check probes returned 100% success rate over the past 24 hours.",
     },
     {
       title: `Telemetry ingestion for ${projectName} initialized`,
@@ -221,22 +213,14 @@ const SUGGESTED_ANSWERS: Record<string, string> = {
     "Clickhouse buffer is currently 10s or 100k rows. Increasing this to 15s or 150k rows will batch writes larger, lowering filesystem write I/O by ~30%.",
 };
 
-function generateMockResponse(
-  question: string,
-  projectSlug: string,
-  projectName: string,
-): string {
+function generateMockResponse(question: string, projectSlug: string, projectName: string): string {
   const normalized = question.toLowerCase().trim();
 
   if (SUGGESTED_ANSWERS[normalized]) {
     return SUGGESTED_ANSWERS[normalized];
   }
 
-  if (
-    normalized.includes("hello") ||
-    normalized.includes("hi ") ||
-    normalized.includes("hey")
-  ) {
+  if (normalized.includes("hello") || normalized.includes("hi ") || normalized.includes("hey")) {
     return `Hello! I am the OpsMind AI Copilot. I have loaded operational context for **${projectName}**. How can I help you analyze your stack today?`;
   }
   if (normalized.includes("health") || normalized.includes("status")) {
@@ -272,10 +256,7 @@ export default function Analytics() {
   }, [projectList, selectedProjectSlug]);
 
   const projectName = selectedProject ? selectedProject.name : "All Projects";
-  const projectInsights = getInsightsForProject(
-    selectedProjectSlug,
-    projectName,
-  );
+  const projectInsights = getInsightsForProject(selectedProjectSlug, projectName);
 
   // Chat states
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -306,18 +287,13 @@ export default function Analytics() {
     setIsTyping(true);
 
     setTimeout(() => {
-      const reply = generateMockResponse(
-        text,
-        selectedProjectSlug,
-        projectName,
-      );
+      const reply = generateMockResponse(text, selectedProjectSlug, projectName);
       setMessages((p) => [...p, { role: "assistant", content: reply }]);
       setIsTyping(false);
     }, 1000);
   };
 
-  const currentSuggestions =
-    PROJECT_SUGGESTIONS[selectedProjectSlug] || PROJECT_SUGGESTIONS["all"];
+  const currentSuggestions = PROJECT_SUGGESTIONS[selectedProjectSlug] || PROJECT_SUGGESTIONS["all"];
 
   return (
     <DashboardLayout
@@ -418,7 +394,7 @@ export default function Analytics() {
                           ? "border-warning/40 text-warning"
                           : ins.severity === "good"
                             ? "border-primary/40 text-primary"
-                            : "border-info/40 text-info",
+                            : "border-info/40 text-info"
                       )}
                     >
                       {ins.severity}
@@ -460,7 +436,7 @@ export default function Analytics() {
                   "max-w-[85%] rounded-lg p-3 leading-relaxed",
                   m.role === "user"
                     ? "bg-primary/10 border border-primary/25 text-primary self-end animate-in-up"
-                    : "bg-muted/50 border border-border/40 text-foreground/90 self-start animate-in-fade",
+                    : "bg-muted/50 border border-border/40 text-foreground/90 self-start animate-in-fade"
                 )}
               >
                 <div className="flex items-center gap-1.5 mb-1 text-[9px] uppercase tracking-wider text-muted-foreground select-none font-bold">
@@ -530,23 +506,12 @@ export default function Analytics() {
 
       <div className="grid grid-cols-12 gap-4 mt-4">
         <div className="card-surface rounded-lg p-5 col-span-12 lg:col-span-8">
-          <h3 className="font-display font-semibold">
-            Deployment success rate
-          </h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Daily · last 14 days
-          </p>
+          <h3 className="font-display font-semibold">Deployment success rate</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">Daily · last 14 days</p>
           <div className="h-64 mt-4">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={successRate}
-                margin={{ top: 5, right: 5, left: -20, bottom: 0 }}
-              >
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="hsl(var(--border))"
-                  vertical={false}
-                />
+              <BarChart data={successRate} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
                 <XAxis
                   dataKey="d"
                   stroke="hsl(var(--muted-foreground))"
@@ -580,9 +545,7 @@ export default function Analytics() {
 
         <div className="card-surface rounded-lg p-5 col-span-12 lg:col-span-4">
           <h3 className="font-display font-semibold">Latency distribution</h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            All requests · 24h
-          </p>
+          <p className="text-xs text-muted-foreground mt-0.5">All requests · 24h</p>
           <div className="h-64 mt-4">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -605,10 +568,7 @@ export default function Analytics() {
           </div>
           <div className="space-y-1.5 mt-2">
             {latencyDist.map((d) => (
-              <div
-                key={d.name}
-                className="flex items-center justify-between text-xs font-mono"
-              >
+              <div key={d.name} className="flex items-center justify-between text-xs font-mono">
                 <span className="flex items-center gap-2">
                   <span
                     className="w-2 h-2 rounded-sm"
@@ -624,20 +584,11 @@ export default function Analytics() {
 
         <div className="card-surface rounded-lg p-5 col-span-12 lg:col-span-6">
           <h3 className="font-display font-semibold">Incident frequency</h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Weekly trend by severity
-          </p>
+          <p className="text-xs text-muted-foreground mt-0.5">Weekly trend by severity</p>
           <div className="h-56 mt-4">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={incidentsTrend}
-                margin={{ top: 5, right: 5, left: -20, bottom: 0 }}
-              >
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="hsl(var(--border))"
-                  vertical={false}
-                />
+              <BarChart data={incidentsTrend} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
                 <XAxis
                   dataKey="w"
                   stroke="hsl(var(--muted-foreground))"
@@ -652,11 +603,7 @@ export default function Analytics() {
                   axisLine={false}
                 />
                 <Tooltip {...tt} />
-                <Bar
-                  dataKey="sev1"
-                  stackId="i"
-                  fill="hsl(var(--destructive))"
-                />
+                <Bar dataKey="sev1" stackId="i" fill="hsl(var(--destructive))" />
                 <Bar dataKey="sev2" stackId="i" fill="hsl(var(--warning))" />
                 <Bar
                   dataKey="sev3"
@@ -671,46 +618,21 @@ export default function Analytics() {
 
         <div className="card-surface rounded-lg p-5 col-span-12 lg:col-span-6">
           <h3 className="font-display font-semibold">Engineering velocity</h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            PRs merged vs reviews
-          </p>
+          <p className="text-xs text-muted-foreground mt-0.5">PRs merged vs reviews</p>
           <div className="h-56 mt-4">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={productivity}
-                margin={{ top: 5, right: 5, left: -20, bottom: 0 }}
-              >
+              <AreaChart data={productivity} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
-                    <stop
-                      offset="0%"
-                      stopColor="hsl(var(--accent))"
-                      stopOpacity={0.4}
-                    />
-                    <stop
-                      offset="100%"
-                      stopColor="hsl(var(--accent))"
-                      stopOpacity={0}
-                    />
+                    <stop offset="0%" stopColor="hsl(var(--accent))" stopOpacity={0.4} />
+                    <stop offset="100%" stopColor="hsl(var(--accent))" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="pg2" x1="0" y1="0" x2="0" y2="1">
-                    <stop
-                      offset="0%"
-                      stopColor="hsl(var(--primary))"
-                      stopOpacity={0.4}
-                    />
-                    <stop
-                      offset="100%"
-                      stopColor="hsl(var(--primary))"
-                      stopOpacity={0}
-                    />
+                    <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.4} />
+                    <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  stroke="hsl(var(--border))"
-                  vertical={false}
-                />
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
                 <XAxis
                   dataKey="t"
                   stroke="hsl(var(--muted-foreground))"

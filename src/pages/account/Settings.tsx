@@ -125,36 +125,30 @@ export default function Settings() {
 
   // Project permissions form state
   const [allProjectsChecked, setAllProjectsChecked] = useState(true);
-  const [selectedInviteProjects, setSelectedInviteProjects] = useState<
-    string[]
-  >([]);
+  const [selectedInviteProjects, setSelectedInviteProjects] = useState<string[]>([]);
 
   // Environment permissions form state
   const [allEnvsChecked, setAllEnvsChecked] = useState(true);
   const [selectedInviteEnvs, setSelectedInviteEnvs] = useState<string[]>([]);
 
   // Email simulation states
-  const [inviteStep, setInviteStep] = useState<"form" | "sending" | "success">(
-    "form",
-  );
+  const [inviteStep, setInviteStep] = useState<"form" | "sending" | "success">("form");
   const [sentEmailDetails, setSentEmailDetails] = useState<{
     to: string;
     subject: string;
     body: string;
   } | null>(null);
-  const [simulatingMemberId, setSimulatingMemberId] = useState<string | null>(
-    null,
-  );
+  const [simulatingMemberId, setSimulatingMemberId] = useState<string | null>(null);
 
   const toggleInviteProject = (slug: string) => {
     setSelectedInviteProjects((prev) =>
-      prev.includes(slug) ? prev.filter((p) => p !== slug) : [...prev, slug],
+      prev.includes(slug) ? prev.filter((p) => p !== slug) : [...prev, slug]
     );
   };
 
   const toggleInviteEnv = (env: string) => {
     setSelectedInviteEnvs((prev) =>
-      prev.includes(env) ? prev.filter((e) => e !== env) : [...prev, env],
+      prev.includes(env) ? prev.filter((e) => e !== env) : [...prev, env]
     );
   };
 
@@ -220,13 +214,9 @@ export default function Settings() {
   };
 
   const handleAcceptInviteSimulated = (id: string) => {
-    setMembers((prev) =>
-      prev.map((m) => (m.id === id ? { ...m, status: "active" } : m)),
-    );
+    setMembers((prev) => prev.map((m) => (m.id === id ? { ...m, status: "active" } : m)));
     const member = members.find((m) => m.id === id) || { name: inviteName };
-    toast.success(
-      `${member.name} has accepted the invitation and joined the team!`,
-    );
+    toast.success(`${member.name} has accepted the invitation and joined the team!`);
     handleResetInviteDialog();
   };
 
@@ -261,10 +251,7 @@ export default function Settings() {
     };
   });
 
-  const toggleNotification = (
-    key: keyof typeof notifications,
-    label: string,
-  ) => {
+  const toggleNotification = (key: keyof typeof notifications, label: string) => {
     const updated = { ...notifications, [key]: !notifications[key] };
     setNotifications(updated);
     localStorage.setItem("om_settings_notifications", JSON.stringify(updated));
@@ -317,7 +304,7 @@ export default function Settings() {
     }
 
     const randomPart = Array.from({ length: 24 }, () =>
-      Math.floor(Math.random() * 16).toString(16),
+      Math.floor(Math.random() * 16).toString(16)
     ).join("");
     const key = `om_live_${randomPart}`;
     const prefixStr = `${key.substring(0, 12)}…${key.substring(key.length - 3)}`;
@@ -381,9 +368,7 @@ export default function Settings() {
   };
 
   const plan = getPlanDetails();
-  const quotaPercent = plan.max
-    ? Math.min(100, Math.round((plan.value / plan.max) * 100))
-    : 0;
+  const quotaPercent = plan.max ? Math.min(100, Math.round((plan.value / plan.max) * 100)) : 0;
 
   // ScrollSpy to highlight active link
   useEffect(() => {
@@ -434,7 +419,7 @@ export default function Settings() {
                   "px-3.5 py-2 rounded-md text-xs font-medium text-left transition-colors whitespace-nowrap w-full flex items-center justify-between",
                   activeSection === s.id
                     ? "bg-primary text-primary-foreground shadow-glow"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/40",
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
                 )}
               >
                 <span>{s.label}</span>
@@ -495,9 +480,7 @@ export default function Settings() {
                   className="flex items-center justify-between py-4 first:pt-0 last:pb-0"
                 >
                   <div className="pr-4">
-                    <p className="text-sm font-medium text-foreground">
-                      {row.t}
-                    </p>
+                    <p className="text-sm font-medium text-foreground">{row.t}</p>
                     <p className="text-xs text-muted-foreground mt-1 max-w-lg leading-relaxed">
                       {row.d}
                     </p>
@@ -554,9 +537,7 @@ export default function Settings() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-medium text-foreground">
-                          {t.name}
-                        </span>
+                        <span className="text-sm font-medium text-foreground">{t.name}</span>
                         <Badge
                           variant="outline"
                           className="text-[9px] font-mono border-primary/20 text-primary uppercase scale-90"
@@ -564,14 +545,10 @@ export default function Settings() {
                           {t.scope}
                         </Badge>
                       </div>
-                      <div className="text-xs text-muted-foreground font-mono mt-1">
-                        {t.prefix}
-                      </div>
+                      <div className="text-xs text-muted-foreground font-mono mt-1">{t.prefix}</div>
                     </div>
                     <div className="hidden sm:flex flex-col items-end shrink-0">
-                      <span className="text-[10px] text-muted-foreground/80">
-                        last active
-                      </span>
+                      <span className="text-[10px] text-muted-foreground/80">last active</span>
                       <span className="text-xs text-foreground font-medium mt-0.5">
                         {t.lastUsed}
                       </span>
@@ -580,9 +557,7 @@ export default function Settings() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() =>
-                          handleCopy(t.prefix, `Token prefix for "${t.name}"`)
-                        }
+                        onClick={() => handleCopy(t.prefix, `Token prefix for "${t.name}"`)}
                         className="h-8 w-8 text-muted-foreground hover:text-foreground"
                         title="Copy Prefix"
                       >
@@ -636,17 +611,13 @@ export default function Settings() {
                   <span className="text-[10px] text-muted-foreground uppercase font-semibold">
                     Recurring Rate
                   </span>
-                  <p className="text-lg font-bold text-foreground mt-1">
-                    {plan.price}
-                  </p>
+                  <p className="text-lg font-bold text-foreground mt-1">{plan.price}</p>
                 </div>
                 <div className="p-4 border border-border/60 bg-muted/10 rounded-lg">
                   <span className="text-[10px] text-muted-foreground uppercase font-semibold">
                     SLA Health
                   </span>
-                  <p className="text-lg font-bold text-primary mt-1">
-                    100% Guaranteed
-                  </p>
+                  <p className="text-lg font-bold text-primary mt-1">100% Guaranteed</p>
                 </div>
               </div>
 
@@ -668,7 +639,7 @@ export default function Settings() {
                         ? "bg-destructive shadow-destructive"
                         : quotaPercent > 65
                           ? "bg-warning shadow-warning"
-                          : "bg-primary shadow-glow",
+                          : "bg-primary shadow-glow"
                     )}
                     style={{ width: `${quotaPercent}%` }}
                   />
@@ -701,8 +672,7 @@ export default function Settings() {
                   Invite Team Member
                 </DialogTitle>
                 <DialogDescription>
-                  Invite developers to access specific projects and
-                  environments.
+                  Invite developers to access specific projects and environments.
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
@@ -740,21 +710,14 @@ export default function Settings() {
                   </Label>
                   <Select
                     value={inviteRole}
-                    onValueChange={(val) =>
-                      setInviteRole(val as TeamMemberRole)
-                    }
+                    onValueChange={(val) => setInviteRole(val as TeamMemberRole)}
                   >
-                    <SelectTrigger
-                      id="role"
-                      className="bg-muted/40 border-border h-9"
-                    >
+                    <SelectTrigger id="role" className="bg-muted/40 border-border h-9">
                       <SelectValue placeholder="Select a role" />
                     </SelectTrigger>
                     <SelectContent className="border-border bg-card">
                       <SelectItem value="Admin">Admin (Full writes)</SelectItem>
-                      <SelectItem value="Member">
-                        Member (Read & deploy)
-                      </SelectItem>
+                      <SelectItem value="Member">Member (Read & deploy)</SelectItem>
                       <SelectItem value="Viewer">Viewer (Read-only)</SelectItem>
                     </SelectContent>
                   </Select>
@@ -765,9 +728,7 @@ export default function Settings() {
                 {/* --- Project Access Selection --- */}
                 <div className="grid gap-2.5">
                   <div className="flex items-center justify-between">
-                    <Label className="text-xs font-semibold text-foreground">
-                      Project Access
-                    </Label>
+                    <Label className="text-xs font-semibold text-foreground">Project Access</Label>
                     <div className="flex items-center gap-1.5">
                       <Checkbox
                         id="all-projects"
@@ -789,17 +750,13 @@ export default function Settings() {
                   {!allProjectsChecked && (
                     <div className="grid grid-cols-2 gap-2 p-3 bg-muted/20 border border-border/60 rounded-lg max-h-[140px] overflow-y-auto">
                       {availableProjects.map((p) => {
-                        const isChecked = selectedInviteProjects.includes(
-                          p.slug,
-                        );
+                        const isChecked = selectedInviteProjects.includes(p.slug);
                         return (
                           <div key={p.id} className="flex items-center gap-2">
                             <Checkbox
                               id={`project-${p.slug}`}
                               checked={isChecked}
-                              onCheckedChange={() =>
-                                toggleInviteProject(p.slug)
-                              }
+                              onCheckedChange={() => toggleInviteProject(p.slug)}
                             />
                             <label
                               htmlFor={`project-${p.slug}`}
@@ -882,12 +839,10 @@ export default function Settings() {
           {inviteStep === "sending" && (
             <div className="py-12 flex flex-col items-center justify-center text-center">
               <Loader2 className="w-8 h-8 text-primary animate-spin mb-4" />
-              <h4 className="font-semibold text-base text-foreground">
-                Dispatching Invitation...
-              </h4>
+              <h4 className="font-semibold text-base text-foreground">Dispatching Invitation...</h4>
               <p className="text-xs text-muted-foreground max-w-xs mt-2 leading-relaxed">
-                Contacting SMTP servers, generating secure invitation link, and
-                routing credentials for {inviteEmail}.
+                Contacting SMTP servers, generating secure invitation link, and routing credentials
+                for {inviteEmail}.
               </p>
             </div>
           )}
@@ -900,8 +855,7 @@ export default function Settings() {
                   Invitation Mail Sent!
                 </DialogTitle>
                 <DialogDescription>
-                  The recipient needs to accept this invitation to join the team
-                  workspace.
+                  The recipient needs to accept this invitation to join the team workspace.
                 </DialogDescription>
               </DialogHeader>
 
@@ -914,31 +868,23 @@ export default function Settings() {
                   <span className="font-semibold text-muted-foreground w-14 shrink-0 text-left">
                     From:
                   </span>
-                  <span className="text-foreground">
-                    invitations@opsmind.io
-                  </span>
+                  <span className="text-foreground">invitations@opsmind.io</span>
                 </div>
                 <div className="flex gap-2 border-b border-border/40 pb-2">
                   <span className="font-semibold text-muted-foreground w-14 shrink-0 text-left">
                     To:
                   </span>
-                  <span className="text-foreground">
-                    {sentEmailDetails?.to}
-                  </span>
+                  <span className="text-foreground">{sentEmailDetails?.to}</span>
                 </div>
                 <div className="flex gap-2 border-b border-border/40 pb-2">
                   <span className="font-semibold text-muted-foreground w-14 shrink-0 text-left">
                     Subject:
                   </span>
-                  <span className="text-foreground font-semibold">
-                    {sentEmailDetails?.subject}
-                  </span>
+                  <span className="text-foreground font-semibold">{sentEmailDetails?.subject}</span>
                 </div>
 
                 <div className="pt-2 text-muted-foreground leading-relaxed text-xs font-sans space-y-4">
-                  <p className="whitespace-pre-line">
-                    {sentEmailDetails?.body}
-                  </p>
+                  <p className="whitespace-pre-line">{sentEmailDetails?.body}</p>
 
                   <div className="pt-3 pb-1 flex justify-center">
                     <Button
@@ -950,8 +896,7 @@ export default function Settings() {
                       }}
                       className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-4 py-2 rounded-md text-xs shadow-glow flex items-center gap-1.5"
                     >
-                      <Check className="w-3.5 h-3.5" /> Accept Invitation & Join
-                      Team
+                      <Check className="w-3.5 h-3.5" /> Accept Invitation & Join Team
                     </Button>
                   </div>
                 </div>
@@ -981,8 +926,7 @@ export default function Settings() {
                 Generate API Token
               </DialogTitle>
               <DialogDescription>
-                Tokens provide programmatic access to query metrics, logs, and
-                trigger deploys.
+                Tokens provide programmatic access to query metrics, logs, and trigger deploys.
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
@@ -1004,25 +948,14 @@ export default function Settings() {
                   API Scope / Permission
                 </Label>
                 <Select value={tokenScope} onValueChange={setTokenScope}>
-                  <SelectTrigger
-                    id="tokenScope"
-                    className="bg-muted/40 border-border h-9"
-                  >
+                  <SelectTrigger id="tokenScope" className="bg-muted/40 border-border h-9">
                     <SelectValue placeholder="Select a scope" />
                   </SelectTrigger>
                   <SelectContent className="border-border bg-card">
-                    <SelectItem value="metrics:read">
-                      metrics:read (ReadOnly metrics)
-                    </SelectItem>
-                    <SelectItem value="deploy:write">
-                      deploy:write (Trigger deploys)
-                    </SelectItem>
-                    <SelectItem value="logs:read">
-                      logs:read (Query log streams)
-                    </SelectItem>
-                    <SelectItem value="*">
-                      admin:all (Wildcard access)
-                    </SelectItem>
+                    <SelectItem value="metrics:read">metrics:read (ReadOnly metrics)</SelectItem>
+                    <SelectItem value="deploy:write">deploy:write (Trigger deploys)</SelectItem>
+                    <SelectItem value="logs:read">logs:read (Query log streams)</SelectItem>
+                    <SelectItem value="*">admin:all (Wildcard access)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -1058,8 +991,7 @@ export default function Settings() {
               API Key Generated Successfully
             </DialogTitle>
             <DialogDescription>
-              Copy this token key now. For security purposes, it will **never be
-              shown again**.
+              Copy this token key now. For security purposes, it will **never be shown again**.
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
@@ -1097,8 +1029,7 @@ export default function Settings() {
               Select Ingestion Tier
             </DialogTitle>
             <DialogDescription>
-              Change your telemetry ingestion limits. Event rate controls SLA
-              guarantees.
+              Change your telemetry ingestion limits. Event rate controls SLA guarantees.
             </DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 py-4">
@@ -1135,7 +1066,7 @@ export default function Settings() {
                   "p-4 border rounded-xl flex flex-col justify-between relative transition-all duration-300",
                   planItem.active
                     ? "border-primary bg-primary/5 ring-1 ring-primary shadow-glow"
-                    : "border-border hover:border-muted-foreground/45 bg-muted/5",
+                    : "border-border hover:border-muted-foreground/45 bg-muted/5"
                 )}
               >
                 {planItem.popular && (
@@ -1146,14 +1077,10 @@ export default function Settings() {
                 <div>
                   <h4 className="font-semibold text-sm text-foreground flex items-center justify-between">
                     {planItem.name}
-                    {planItem.active && (
-                      <Check className="w-3.5 h-3.5 text-primary" />
-                    )}
+                    {planItem.active && <Check className="w-3.5 h-3.5 text-primary" />}
                   </h4>
                   <div className="mt-2.5 flex items-baseline">
-                    <span className="text-xl font-bold text-foreground">
-                      {planItem.price}
-                    </span>
+                    <span className="text-xl font-bold text-foreground">{planItem.price}</span>
                     {planItem.freq && (
                       <span className="text-[10px] text-muted-foreground ml-1">
                         /{planItem.freq}
@@ -1173,7 +1100,7 @@ export default function Settings() {
                   onClick={() => handleSelectPlan(planItem.name)}
                   className={cn(
                     "mt-4 text-[10px] font-semibold h-8 w-full shadow-glow",
-                    planItem.active ? "bg-muted text-muted-foreground" : "",
+                    planItem.active ? "bg-muted text-muted-foreground" : ""
                   )}
                 >
                   {planItem.active ? "Current Plan" : "Choose Plan"}
@@ -1201,10 +1128,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section
-      id={id}
-      className="card-surface rounded-lg p-5 border border-border/50 relative"
-    >
+    <section id={id} className="card-surface rounded-lg p-5 border border-border/50 relative">
       <header className="flex items-start justify-between gap-4 mb-5 flex-wrap">
         <div>
           <h3 className="font-display font-semibold text-base text-foreground flex items-center gap-1.5">

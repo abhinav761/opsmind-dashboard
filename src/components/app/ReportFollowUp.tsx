@@ -20,13 +20,7 @@ const SUGGESTIONS = [
 ];
 
 /** Ask follow-up questions about a saved root-cause report; answers cite the report. */
-export function ReportFollowUp({
-  reportId,
-  title,
-}: {
-  reportId: string;
-  title: string;
-}) {
+export function ReportFollowUp({ reportId, title }: { reportId: string; title: string }) {
   const [items, setItems] = useState<Followup[]>([]);
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
@@ -63,28 +57,23 @@ export function ReportFollowUp({
         .single();
       if (rErr || !report) throw new Error("Could not load the saved report.");
       const { data: s } = await supabase.auth.getSession();
-      const res = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rca-analyze`,
-        {
-          method: "POST",
-          signal: controller.signal,
-          headers: {
-            "content-type": "application/json",
-            ...(s.session
-              ? { authorization: `Bearer ${s.session.access_token}` }
-              : {}),
-          },
-          body: JSON.stringify({
-            mode: "followup",
-            report,
-            question: text,
-            history: items.map(({ question, answer }) => ({
-              question,
-              answer,
-            })),
-          }),
+      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rca-analyze`, {
+        method: "POST",
+        signal: controller.signal,
+        headers: {
+          "content-type": "application/json",
+          ...(s.session ? { authorization: `Bearer ${s.session.access_token}` } : {}),
         },
-      );
+        body: JSON.stringify({
+          mode: "followup",
+          report,
+          question: text,
+          history: items.map(({ question, answer }) => ({
+            question,
+            answer,
+          })),
+        }),
+      });
       if (!res.ok || !res.body) {
         const p = await res.json().catch(() => null);
         throw new Error(p?.error ?? "The question could not be answered.");
@@ -107,8 +96,7 @@ export function ReportFollowUp({
               setAnswer(full);
             } else if (evt.t === "error") throw new Error(evt.v);
           } catch (e) {
-            if (e instanceof Error && e.message && !(e instanceof SyntaxError))
-              throw e;
+            if (e instanceof Error && e.message && !(e instanceof SyntaxError)) throw e;
           }
         }
       }
@@ -136,8 +124,7 @@ export function ReportFollowUp({
   return (
     <div className="card-surface rounded-xl p-4">
       <h3 className="flex items-center gap-2 font-display text-sm font-semibold">
-        <MessageSquareText className="h-4 w-4 text-accent" /> Ask about “{title}
-        ”
+        <MessageSquareText className="h-4 w-4 text-accent" /> Ask about “{title}”
       </h3>
       <div className="mt-3 space-y-4">
         {items.map((f) => (
@@ -199,19 +186,11 @@ export function ReportFollowUp({
         />
         <div className="flex justify-end gap-2">
           {running ? (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => abortRef.current?.abort()}
-            >
+            <Button size="sm" variant="outline" onClick={() => abortRef.current?.abort()}>
               Stop
             </Button>
           ) : (
-            <Button
-              size="sm"
-              onClick={() => ask(question)}
-              disabled={!question.trim()}
-            >
+            <Button size="sm" onClick={() => ask(question)} disabled={!question.trim()}>
               Ask
             </Button>
           )}

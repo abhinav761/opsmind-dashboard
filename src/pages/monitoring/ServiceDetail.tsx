@@ -18,14 +18,7 @@ import { services as staticServices } from "@/lib/mock";
 import { supabase } from "@/lib/supabase";
 import { ServiceIntegrations } from "@/components/app/ServiceIntegrations";
 import { cn } from "@/lib/utils";
-import {
-  ArrowLeft,
-  Bot,
-  GitCommit,
-  ScrollText,
-  Wand2,
-  Waypoints,
-} from "lucide-react";
+import { ArrowLeft, Bot, GitCommit, ScrollText, Wand2, Waypoints } from "lucide-react";
 
 const RANGES = {
   "15m": 15 * 60_000,
@@ -164,17 +157,13 @@ export default function ServiceDetail() {
       rps: [] as number[],
     }));
     for (const m of metrics) {
-      const i = Math.min(
-        points - 1,
-        Math.floor((new Date(m.at).getTime() - since) / step),
-      );
+      const i = Math.min(points - 1, Math.floor((new Date(m.at).getTime() - since) / step));
       if (i < 0) continue;
       buckets[i].lat.push(m.p95 ?? m.latency);
       buckets[i].err.push(Number(m.error_rate));
       buckets[i].rps.push(m.rps);
     }
-    const avg = (a: number[]) =>
-      a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+    const avg = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
     return buckets.map((b) => ({
       t: b.t,
       latency: b.lat.length ? Math.round(avg(b.lat)!) : null,
@@ -187,8 +176,7 @@ export default function ServiceDetail() {
     if (!metrics.length) return null;
     const recent = metrics.slice(-20);
     const lat = Math.max(...recent.map((m) => m.p95 ?? m.latency));
-    const err =
-      recent.reduce((a, m) => a + Number(m.error_rate), 0) / recent.length;
+    const err = recent.reduce((a, m) => a + Number(m.error_rate), 0) / recent.length;
     return { lat, err: +err.toFixed(2) };
   }, [metrics]);
 
@@ -222,7 +210,7 @@ export default function ServiceDetail() {
                   "rounded px-2.5 py-1 font-mono text-xs",
                   range === r
                     ? "bg-primary/15 text-primary"
-                    : "text-muted-foreground hover:text-foreground",
+                    : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 {r}
@@ -230,9 +218,7 @@ export default function ServiceDetail() {
             ))}
           </div>
           <Button asChild size="sm" variant="outline" className="gap-1.5">
-            <Link
-              to={`/brief?service=${encodeURIComponent(name)}&range=${range}`}
-            >
+            <Link to={`/brief?service=${encodeURIComponent(name)}&range=${range}`}>
               <Wand2 className="h-3.5 w-3.5" /> Incident brief
             </Link>
           </Button>
@@ -267,9 +253,7 @@ export default function ServiceDetail() {
           { k: "Error rate", v: live ? `${live.err}%` : "no data" },
         ].map((m) => (
           <div key={m.k} className="card-surface rounded-xl p-4">
-            <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
-              {m.k}
-            </div>
+            <div className="text-[11px] uppercase tracking-wide text-muted-foreground">{m.k}</div>
             <div className="mt-1 font-mono text-lg capitalize">{m.v}</div>
           </div>
         ))}
@@ -290,15 +274,10 @@ export default function ServiceDetail() {
             },
           ] as const
         ).map((c) => (
-          <div
-            key={c.key}
-            className="card-surface col-span-12 rounded-xl p-4 lg:col-span-6"
-          >
+          <div key={c.key} className="card-surface col-span-12 rounded-xl p-4 lg:col-span-6">
             <div className="flex items-center justify-between">
               <h3 className="font-display text-sm font-semibold">{c.label}</h3>
-              <span className="text-[11px] text-muted-foreground">
-                dashed lines = deploys
-              </span>
+              <span className="text-[11px] text-muted-foreground">dashed lines = deploys</span>
             </div>
             <div className="mt-3 h-48">
               {series.length === 0 ? (
@@ -328,20 +307,14 @@ export default function ServiceDetail() {
                       stroke="hsl(var(--muted-foreground))"
                       fontSize={10}
                     />
-                    <YAxis
-                      stroke="hsl(var(--muted-foreground))"
-                      fontSize={10}
-                      width={36}
-                    />
+                    <YAxis stroke="hsl(var(--muted-foreground))" fontSize={10} width={36} />
                     <Tooltip
                       contentStyle={{
                         background: "hsl(var(--popover))",
                         border: "1px solid hsl(var(--border))",
                         fontSize: 12,
                       }}
-                      labelFormatter={(t) =>
-                        new Date(t as number).toLocaleString()
-                      }
+                      labelFormatter={(t) => new Date(t as number).toLocaleString()}
                     />
                     {deployMarkers.map((t) => (
                       <ReferenceLine
@@ -372,18 +345,12 @@ export default function ServiceDetail() {
           </h3>
           <div className="mt-3 space-y-3">
             {traces.length === 0 && (
-              <p className="text-xs text-muted-foreground">
-                No traces received in this window.
-              </p>
+              <p className="text-xs text-muted-foreground">No traces received in this window.</p>
             )}
             {traces.map((tr) => (
               <div key={tr.id} className="space-y-1">
                 <div className="flex justify-between font-mono text-[11px]">
-                  <span
-                    className={
-                      tr.error ? "text-destructive" : "text-muted-foreground"
-                    }
-                  >
+                  <span className={tr.error ? "text-destructive" : "text-muted-foreground"}>
                     {tr.trace_id.slice(0, 12)} {tr.error && "· error"}
                   </span>
                   <span>
@@ -395,7 +362,7 @@ export default function ServiceDetail() {
                     <div
                       className={cn(
                         "absolute h-4 rounded",
-                        i === 0 ? "bg-primary/40" : "bg-accent/40",
+                        i === 0 ? "bg-primary/40" : "bg-accent/40"
                       )}
                       style={{
                         left: `${(s.offset / Math.max(1, tr.duration_ms)) * 100}%`,
@@ -418,9 +385,7 @@ export default function ServiceDetail() {
           </h3>
           <div className="mt-3 space-y-2">
             {deploys.length === 0 && (
-              <p className="text-xs text-muted-foreground">
-                No deploys in this window.
-              </p>
+              <p className="text-xs text-muted-foreground">No deploys in this window.</p>
             )}
             {deploys.map((d) => (
               <div
@@ -458,18 +423,11 @@ export default function ServiceDetail() {
           </h3>
           <div className="mt-3 space-y-2">
             {agentForService.length === 0 && (
-              <p className="text-xs text-muted-foreground">
-                No agent calls in this window.
-              </p>
+              <p className="text-xs text-muted-foreground">No agent calls in this window.</p>
             )}
             {agentForService.slice(0, 8).map((e) => (
               <div key={e.id} className="flex justify-between text-xs">
-                <span
-                  className={cn(
-                    "font-mono",
-                    e.status === "error" && "text-destructive",
-                  )}
-                >
+                <span className={cn("font-mono", e.status === "error" && "text-destructive")}>
                   {e.agent}/{e.tool}
                 </span>
                 <span className="text-muted-foreground">
@@ -495,13 +453,8 @@ export default function ServiceDetail() {
               </p>
             )}
             {logs.map((l) => (
-              <div
-                key={l.id}
-                className="flex gap-3 border-b border-border/40 py-1"
-              >
-                <span className="text-muted-foreground">
-                  {new Date(l.at).toLocaleTimeString()}
-                </span>
+              <div key={l.id} className="flex gap-3 border-b border-border/40 py-1">
+                <span className="text-muted-foreground">{new Date(l.at).toLocaleTimeString()}</span>
                 <span
                   className={cn(
                     "w-12 uppercase",
@@ -509,7 +462,7 @@ export default function ServiceDetail() {
                       ? "text-destructive"
                       : l.level === "warn"
                         ? "text-warning"
-                        : "text-muted-foreground",
+                        : "text-muted-foreground"
                   )}
                 >
                   {l.level}

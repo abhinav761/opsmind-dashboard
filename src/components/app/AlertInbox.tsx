@@ -32,20 +32,17 @@ export async function evaluateAlertsNow(workspaceId?: string) {
   if (!workspaceId) return null;
   const { data } = await supabase.auth.getSession();
   if (!data.session) return null;
-  const res = await fetch(
-    `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/alerts-evaluate`,
-    {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${data.session.access_token}`,
-      },
-      body: JSON.stringify({
-        workspaceId,
-        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      }),
+  const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/alerts-evaluate`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${data.session.access_token}`,
     },
-  );
+    body: JSON.stringify({
+      workspaceId,
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    }),
+  });
   return res.ok ? res.json() : null;
 }
 
@@ -78,12 +75,12 @@ export function AlertInbox() {
         (p) => {
           const n = p.new as Notice;
           const failed = Object.entries(n.channels ?? {}).filter(
-            ([, v]) => v.startsWith("failed") || v === "not_configured",
+            ([, v]) => v.startsWith("failed") || v === "not_configured"
           );
           if (failed.length)
             toast.warning(
               `Delivery problem: ${failed.map(([k, v]) => `${k} ${v.replace(/_/g, " ")}`).join(", ")}`,
-              { id: `notice-fail-${n.id}` },
+              { id: `notice-fail-${n.id}` }
             );
           setItems((prev) => [n, ...prev].slice(0, 30));
           if (n.channels?.in_app) {
@@ -95,15 +92,12 @@ export function AlertInbox() {
                   : toast.info;
             fn(n.title, { description: n.body, id: `notice-${n.id}` });
           }
-        },
+        }
       )
       .subscribe();
 
     void evaluateAlertsNow(wsId);
-    const timer = setInterval(
-      () => void evaluateAlertsNow(wsId),
-      EVAL_EVERY_MS,
-    );
+    const timer = setInterval(() => void evaluateAlertsNow(wsId), EVAL_EVERY_MS);
     return () => {
       alive = false;
       clearInterval(timer);
@@ -115,10 +109,7 @@ export function AlertInbox() {
   const unread = inApp.filter((n) => !n.read).length;
 
   const markAll = async () => {
-    await supabase
-      .from("notifications")
-      .update({ read: true })
-      .eq("read", false);
+    await supabase.from("notifications").update({ read: true }).eq("read", false);
     setItems((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
@@ -141,17 +132,11 @@ export function AlertInbox() {
           )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        className="w-96 border-border bg-card/95 backdrop-blur-md"
-      >
+      <DropdownMenuContent align="end" className="w-96 border-border bg-card/95 backdrop-blur-md">
         <DropdownMenuLabel className="flex items-center justify-between text-xs">
           <span>Alert notifications</span>
           {unread > 0 && (
-            <button
-              onClick={markAll}
-              className="text-[11px] font-normal text-primary"
-            >
+            <button onClick={markAll} className="text-[11px] font-normal text-primary">
               Mark all read
             </button>
           )}
@@ -159,17 +144,12 @@ export function AlertInbox() {
         <DropdownMenuSeparator />
         <div className="max-h-96 overflow-auto">
           {inApp.length === 0 && (
-            <p className="p-3 text-xs text-muted-foreground">
-              No alerts have fired.
-            </p>
+            <p className="p-3 text-xs text-muted-foreground">No alerts have fired.</p>
           )}
           {inApp.map((n) => (
             <div
               key={n.id}
-              className={cn(
-                "border-b border-border/40 px-3 py-2",
-                !n.read && "bg-primary/5",
-              )}
+              className={cn("border-b border-border/40 px-3 py-2", !n.read && "bg-primary/5")}
             >
               <div className="flex justify-between gap-2 text-xs font-medium">
                 <span
@@ -187,17 +167,13 @@ export function AlertInbox() {
                   {new Date(n.created_at).toLocaleTimeString()}
                 </span>
               </div>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">
-                {n.body}
-              </p>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">{n.body}</p>
               <div className="mt-1 flex flex-wrap gap-x-2 font-mono text-[10px] text-muted-foreground">
                 {Object.entries(n.channels ?? {}).map(([k, v]) => (
                   <span
                     key={k}
                     className={
-                      v.startsWith("failed") || v === "not_configured"
-                        ? "text-warning"
-                        : ""
+                      v.startsWith("failed") || v === "not_configured" ? "text-warning" : ""
                     }
                   >
                     {k}: {v.replace(/_/g, " ")}

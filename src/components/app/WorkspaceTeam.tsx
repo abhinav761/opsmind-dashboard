@@ -65,13 +65,11 @@ export function WorkspaceTeam() {
     void load();
   }, [load]);
 
-  if (!current)
-    return <p className="text-sm text-muted-foreground">Loading workspace…</p>;
+  if (!current) return <p className="text-sm text-muted-foreground">Loading workspace…</p>;
 
   const invite = async () => {
     const e = email.trim().toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))
-      return toast.error("Enter a valid email.");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return toast.error("Enter a valid email.");
     const { error } = await supabase
       .from("workspace_invites")
       .insert({ workspace_id: current.id, email: e, role });
@@ -110,19 +108,11 @@ export function WorkspaceTeam() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end gap-2">
         <div className="flex-1 space-y-1">
-          <label className="text-xs text-muted-foreground">
-            Workspace name
-          </label>
-          <Input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            disabled={!isAdmin}
-          />
+          <label className="text-xs text-muted-foreground">Workspace name</label>
+          <Input value={name} onChange={(e) => setName(e.target.value)} disabled={!isAdmin} />
         </div>
         <div className="flex-1 space-y-1">
-          <label className="text-xs text-muted-foreground">
-            Alert email sender
-          </label>
+          <label className="text-xs text-muted-foreground">Alert email sender</label>
           <Input
             value={from}
             onChange={(e) => setFrom(e.target.value)}
@@ -137,8 +127,8 @@ export function WorkspaceTeam() {
         )}
       </div>
       <p className="-mt-4 text-[11px] text-muted-foreground">
-        The sender must use a domain verified in your Resend account. Without
-        one, Resend only delivers to the Resend account owner.
+        The sender must use a domain verified in your Resend account. Without one, Resend only
+        delivers to the Resend account owner.
       </p>
 
       <div>
@@ -147,13 +137,9 @@ export function WorkspaceTeam() {
         </h4>
         <div className="divide-y divide-border/40 rounded-lg border border-border/60">
           {members.map((m) => (
-            <div
-              key={m.user_id}
-              className="flex items-center justify-between px-3 py-2 text-sm"
-            >
+            <div key={m.user_id} className="flex items-center justify-between px-3 py-2 text-sm">
               <span className="font-mono text-xs">
-                {m.email ?? m.user_id.slice(0, 8)}{" "}
-                {m.user_id === user?.id && "(you)"}
+                {m.email ?? m.user_id.slice(0, 8)} {m.user_id === user?.id && "(you)"}
               </span>
               <span className="flex items-center gap-2">
                 {isAdmin && m.user_id !== user?.id ? (
@@ -183,11 +169,7 @@ export function WorkspaceTeam() {
                     size="icon"
                     variant="ghost"
                     className="h-7 w-7"
-                    aria-label={
-                      m.user_id === user?.id
-                        ? "Leave workspace"
-                        : "Remove member"
-                    }
+                    aria-label={m.user_id === user?.id ? "Leave workspace" : "Remove member"}
                     onClick={async () => {
                       await supabase
                         .from("workspace_members")
@@ -223,10 +205,7 @@ export function WorkspaceTeam() {
                     className="h-7 w-7"
                     aria-label="Cancel invite"
                     onClick={async () => {
-                      await supabase
-                        .from("workspace_invites")
-                        .delete()
-                        .eq("id", i.id);
+                      await supabase.from("workspace_invites").delete().eq("id", i.id);
                       void load();
                     }}
                   >
@@ -275,10 +254,7 @@ export function WorkspaceTeam() {
               <button
                 aria-label={`Remove ${s.name}`}
                 onClick={async () => {
-                  await supabase
-                    .from("workspace_services")
-                    .delete()
-                    .eq("id", s.id);
+                  await supabase.from("workspace_services").delete().eq("id", s.id);
                   void load();
                 }}
               >

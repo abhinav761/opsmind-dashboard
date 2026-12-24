@@ -155,9 +155,7 @@ export const projects: Project[] = [
       latency: [45, 48, 42, 58, 52, 49, 44, 46, 50, 48, 43],
       deploys: [2, 4, 3, 5, 2, 6, 4, 3, 5, 4, 3],
       traffic: [820, 850, 890, 840, 860, 910, 880, 870, 930, 900, 920],
-      errorRate: [
-        0.05, 0.04, 0.08, 0.12, 0.07, 0.05, 0.04, 0.06, 0.09, 0.08, 0.05,
-      ],
+      errorRate: [0.05, 0.04, 0.08, 0.12, 0.07, 0.05, 0.04, 0.06, 0.09, 0.08, 0.05],
     },
   },
   {
@@ -183,20 +181,15 @@ export const projects: Project[] = [
     sparklines: {
       latency: [12, 14, 11, 15, 13, 12, 14, 18, 15, 12, 13],
       deploys: [1, 0, 2, 1, 1, 3, 0, 1, 2, 1, 2],
-      traffic: [
-        1420, 1480, 1530, 1610, 1590, 1680, 1720, 1690, 1780, 1820, 1890,
-      ],
-      errorRate: [
-        0.01, 0.01, 0.02, 0.03, 0.02, 0.01, 0.01, 0.05, 0.02, 0.01, 0.01,
-      ],
+      traffic: [1420, 1480, 1530, 1610, 1590, 1680, 1720, 1690, 1780, 1820, 1890],
+      errorRate: [0.01, 0.01, 0.02, 0.03, 0.02, 0.01, 0.01, 0.05, 0.02, 0.01, 0.01],
     },
   },
   {
     id: "p3",
     name: "Insights Pipeline",
     slug: "insights",
-    description:
-      "Streaming real-time analytics, ML ingestion, and anomaly detection",
+    description: "Streaming real-time analytics, ML ingestion, and anomaly detection",
     env: ["prod", "dev"],
     services: 6,
     deploysWeek: 18,
@@ -269,9 +262,7 @@ export function saveStoredProjects(list: Project[]) {
 
 export function saveSingleProject(project: Project) {
   const list = getStoredProjects();
-  const index = list.findIndex(
-    (p) => p.id === project.id || p.slug === project.slug,
-  );
+  const index = list.findIndex((p) => p.id === project.id || p.slug === project.slug);
   if (index > -1) {
     list[index] = project;
     saveStoredProjects(list);
@@ -359,7 +350,7 @@ export function genSeries(
   points = 30,
   base = 50,
   jitter = 20,
-  timeRange: "15m" | "1h" | "6h" | "24h" | "7d" = "1h",
+  timeRange: "15m" | "1h" | "6h" | "24h" | "7d" = "1h"
 ) {
   const now = Date.now();
   let stepMs = 60_000; // default 1 min
@@ -391,11 +382,7 @@ export function genSeries(
       t,
       value: Math.max(
         0,
-        Math.round(
-          base +
-            Math.sin(i / 3) * jitter * 0.4 +
-            (Math.random() - 0.5) * jitter,
-        ),
+        Math.round(base + Math.sin(i / 3) * jitter * 0.4 + (Math.random() - 0.5) * jitter)
       ),
     };
   });

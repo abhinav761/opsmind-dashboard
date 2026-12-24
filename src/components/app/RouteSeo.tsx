@@ -10,15 +10,13 @@ const ROUTE_META: Record<string, Meta> = {
       "Realtime observability, deploy intelligence, and engineering workflow analytics in one dark, fast console.",
   },
   "/guides/observability-best-practices": {
-    title:
-      "What is Observability: Best Practices for Senior Engineering Teams — OpsMind",
+    title: "What is Observability: Best Practices for Senior Engineering Teams — OpsMind",
     description:
       "Observability explained for senior engineering teams: how it differs from monitoring, the roles of metrics, logs and traces, and eight practices for reliable systems.",
   },
   "/login": {
     title: "Sign in — OpsMind",
-    description:
-      "Sign in to your OpsMind workspace to view realtime service health and deploys.",
+    description: "Sign in to your OpsMind workspace to view realtime service health and deploys.",
   },
   "/dashboard": {
     title: "Dashboard — OpsMind",
@@ -47,8 +45,7 @@ const ROUTE_META: Record<string, Meta> = {
   },
   "/settings": {
     title: "Settings — OpsMind",
-    description:
-      "Manage team members, notifications, API tokens, and workspace preferences.",
+    description: "Manage team members, notifications, API tokens, and workspace preferences.",
   },
   "/leader-console": {
     title: "Leader console — OpsMind",
@@ -57,8 +54,7 @@ const ROUTE_META: Record<string, Meta> = {
   },
   "/profile": {
     title: "Your profile — OpsMind",
-    description:
-      "Update your OpsMind display name, avatar, and account details.",
+    description: "Update your OpsMind display name, avatar, and account details.",
   },
 };
 
@@ -77,11 +73,5 @@ export function RouteSeo() {
   }
 
   const resolved = meta ?? FALLBACK;
-  return (
-    <Seo
-      title={resolved.title}
-      description={resolved.description}
-      path={pathname}
-    />
-  );
+  return <Seo title={resolved.title} description={resolved.description} path={pathname} />;
 }

@@ -13,10 +13,7 @@ type MetricRow = {
 };
 
 const avg = (values: number[]) =>
-  values.length
-    ? Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 100) /
-      100
-    : 0;
+  values.length ? Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 100) / 100 : 0;
 
 export default defineTool({
   name: "metrics_summary",
@@ -50,8 +47,7 @@ export default defineTool({
         isError: true,
       };
     const rows = (data ?? []) as MetricRow[];
-    if (rows.length === 0)
-      return { content: [{ type: "text", text: "No metrics recorded yet." }] };
+    if (rows.length === 0) return { content: [{ type: "text", text: "No metrics recorded yet." }] };
     const summary = {
       samples: rows.length,
       window_start: rows[rows.length - 1].at,

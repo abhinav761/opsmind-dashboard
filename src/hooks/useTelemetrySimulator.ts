@@ -27,16 +27,12 @@ export function useTelemetrySimulator() {
         localStorage.setItem("opsmind_leader_id", tabId.current);
         localStorage.setItem("opsmind_leader_ts", now.toString());
         if (!isLeaderRef.current) {
-          console.log(
-            `[TelemetrySimulator] Tab ${tabId.current} is now the leader.`,
-          );
+          console.log(`[TelemetrySimulator] Tab ${tabId.current} is now the leader.`);
           isLeaderRef.current = true;
         }
       } else {
         if (isLeaderRef.current) {
-          console.log(
-            `[TelemetrySimulator] Tab ${tabId.current} yielded leadership.`,
-          );
+          console.log(`[TelemetrySimulator] Tab ${tabId.current} yielded leadership.`);
           isLeaderRef.current = false;
         }
       }
@@ -59,12 +55,8 @@ export function useTelemetrySimulator() {
       if (!isLeaderRef.current) return;
       tick++;
 
-      const rps = Math.round(
-        800 + Math.sin(tick / 10) * 200 + Math.random() * 100,
-      );
-      const latency = Math.round(
-        60 + Math.cos(tick / 5) * 15 + Math.random() * 10,
-      );
+      const rps = Math.round(800 + Math.sin(tick / 10) * 200 + Math.random() * 100);
+      const latency = Math.round(60 + Math.cos(tick / 5) * 15 + Math.random() * 10);
       const cpu = Math.round(40 + Math.sin(tick / 8) * 15 + Math.random() * 8);
       const mem = Math.round(55 + Math.random() * 3);
       const net = Math.round(20 + Math.cos(tick / 12) * 10 + Math.random() * 5);
@@ -98,15 +90,8 @@ export function useTelemetrySimulator() {
 
       const levelRoll = Math.random();
       const level =
-        levelRoll < 0.7
-          ? "info"
-          : levelRoll < 0.9
-            ? "warn"
-            : levelRoll < 0.98
-              ? "error"
-              : "debug";
-      const service =
-        services[Math.floor(Math.random() * services.length)].name;
+        levelRoll < 0.7 ? "info" : levelRoll < 0.9 ? "warn" : levelRoll < 0.98 ? "error" : "debug";
+      const service = services[Math.floor(Math.random() * services.length)].name;
 
       let message = "";
       const randNum = Math.floor(Math.random() * 1000);
@@ -235,8 +220,7 @@ export function useTelemetrySimulator() {
             },
           ];
 
-          const template =
-            templates[Math.floor(Math.random() * templates.length)];
+          const template = templates[Math.floor(Math.random() * templates.length)];
           await supabase.from("telemetry_incidents").insert({
             title: template.title,
             severity: template.severity,
@@ -278,18 +262,11 @@ export function useTelemetrySimulator() {
 
         if (runningDeploys && runningDeploys.length > 0) return;
 
-        const service =
-          services[Math.floor(Math.random() * services.length)].name;
-        const env =
-          Math.random() < 0.6
-            ? "prod"
-            : Math.random() < 0.85
-              ? "staging"
-              : "dev";
+        const service = services[Math.floor(Math.random() * services.length)].name;
+        const env = Math.random() < 0.6 ? "prod" : Math.random() < 0.85 ? "staging" : "dev";
         const sha = Math.random().toString(16).slice(2, 9);
         const authorsList = ["a.lin", "kshah", "rmorales", "jdoe", "bot/ci"];
-        const author =
-          authorsList[Math.floor(Math.random() * authorsList.length)];
+        const author = authorsList[Math.floor(Math.random() * authorsList.length)];
 
         const { data: newDeploy } = await supabase
           .from("telemetry_deploys")

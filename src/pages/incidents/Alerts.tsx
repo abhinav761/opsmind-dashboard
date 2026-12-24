@@ -150,29 +150,24 @@ export default function Alerts() {
     void load();
   }, [load]);
 
-  const [server, setServer] = useState<
-    Record<string, { state: string; value?: number }>
-  >({});
+  const [server, setServer] = useState<Record<string, { state: string; value?: number }>>({});
 
   const refreshStatus = useCallback(
     async (notify: boolean) => {
       const { data } = await supabase.auth.getSession();
       if (!data.session) return;
-      const res = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/alerts-evaluate`,
-        {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${data.session.access_token}`,
-          },
-          body: JSON.stringify({
-            workspaceId: workspace?.id,
-            dryRun: !notify,
-            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-          }),
+      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/alerts-evaluate`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${data.session.access_token}`,
         },
-      );
+        body: JSON.stringify({
+          workspaceId: workspace?.id,
+          dryRun: !notify,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
+      });
       if (!res.ok) return void toast.error("Could not evaluate alert rules.");
       const body = (await res.json()) as {
         results: { id: string; state: string; value?: number }[];
@@ -180,15 +175,11 @@ export default function Alerts() {
       setServer(Object.fromEntries(body.results.map((r) => [r.id, r])));
       if (notify) {
         const fired = body.results.filter((r) => r.state === "fired").length;
-        toast.success(
-          fired
-            ? `${fired} alert${fired > 1 ? "s" : ""} sent`
-            : "Nothing new to send",
-        );
+        toast.success(fired ? `${fired} alert${fired > 1 ? "s" : ""} sent` : "Nothing new to send");
         void load();
       }
     },
-    [load, workspace],
+    [load, workspace]
   );
 
   useEffect(() => {
@@ -201,11 +192,7 @@ export default function Alerts() {
       const r = server[rule.id];
       if (!r) return { firing: false, detail: "checking…" };
       const unit =
-        rule.kind === "latency"
-          ? "ms"
-          : rule.kind === "service_health"
-            ? "% uptime"
-            : "%";
+        rule.kind === "latency" ? "ms" : rule.kind === "service_health" ? "% uptime" : "%";
       const v = r.value !== undefined ? `${r.value}${unit}` : "";
       switch (r.state) {
         case "no_data":
@@ -225,14 +212,12 @@ export default function Alerts() {
           return { firing: true, detail: v };
       }
     },
-    [server],
+    [server]
   );
 
   const firingCount = useMemo(
-    () =>
-      rules.filter((r) => r.enabled && !isMuted(r) && evaluate(r).firing)
-        .length,
-    [evaluate, rules],
+    () => rules.filter((r) => r.enabled && !isMuted(r) && evaluate(r).firing).length,
+    [evaluate, rules]
   );
 
   const openNew = () => {
@@ -253,9 +238,7 @@ export default function Alerts() {
       toast.error("Give the rule a name.");
       return;
     }
-    const bad = draft.email_recipients.find(
-      (e) => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e),
-    );
+    const bad = draft.email_recipients.find((e) => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
     if (bad) {
       toast.error(`"${bad}" is not a valid email.`);
       return;
@@ -281,19 +264,13 @@ export default function Alerts() {
   };
 
   const toggle = async (rule: Rule, enabled: boolean) => {
-    setRules((prev) =>
-      prev.map((r) => (r.id === rule.id ? { ...r, enabled } : r)),
-    );
+    setRules((prev) => prev.map((r) => (r.id === rule.id ? { ...r, enabled } : r)));
     await supabase.from("alert_rules").update({ enabled }).eq("id", rule.id);
   };
 
   const mute = async (rule: Rule, hours: number | null) => {
-    const mute_until = hours
-      ? new Date(Date.now() + hours * 3_600_000).toISOString()
-      : null;
-    setRules((prev) =>
-      prev.map((r) => (r.id === rule.id ? { ...r, mute_until } : r)),
-    );
+    const mute_until = hours ? new Date(Date.now() + hours * 3_600_000).toISOString() : null;
+    setRules((prev) => prev.map((r) => (r.id === rule.id ? { ...r, mute_until } : r)));
     await supabase.from("alert_rules").update({ mute_until }).eq("id", rule.id);
     toast.success(hours ? `Muted for ${hours}h` : "Unmuted");
   };
@@ -311,18 +288,11 @@ export default function Alerts() {
       actions={
         <div className="flex items-center gap-2">
           {firingCount > 0 && (
-            <Badge
-              variant="outline"
-              className="gap-1.5 border-destructive/40 text-destructive"
-            >
+            <Badge variant="outline" className="gap-1.5 border-destructive/40 text-destructive">
               <AlertTriangle className="h-3 w-3" /> {firingCount} firing
             </Badge>
           )}
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => refreshStatus(true)}
-          >
+          <Button size="sm" variant="outline" onClick={() => refreshStatus(true)}>
             Evaluate & notify now
           </Button>
           <Button size="sm" className="gap-1.5" onClick={openNew}>
@@ -332,19 +302,15 @@ export default function Alerts() {
       }
     >
       <div className="space-y-3">
-        {loading && (
-          <p className="text-sm text-muted-foreground">Loading rules…</p>
-        )}
+        {loading && <p className="text-sm text-muted-foreground">Loading rules…</p>}
 
         {!loading && rules.length === 0 && (
           <div className="card-surface rounded-xl p-10 text-center">
             <BellRing className="mx-auto h-8 w-8 text-muted-foreground" />
-            <h3 className="mt-3 font-display text-base font-semibold">
-              No alert rules yet
-            </h3>
+            <h3 className="mt-3 font-display text-base font-semibold">No alert rules yet</h3>
             <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-              Create a rule to be told when a service degrades, latency climbs,
-              error rates spike, or your AI agents start failing.
+              Create a rule to be told when a service degrades, latency climbs, error rates spike,
+              or your AI agents start failing.
             </p>
             <Button className="mt-4 gap-1.5" onClick={openNew}>
               <Plus className="h-4 w-4" /> Create your first rule
@@ -363,7 +329,7 @@ export default function Alerts() {
               key={rule.id}
               className={cn(
                 "card-surface rounded-xl p-4 transition-colors",
-                active && "border-destructive/40",
+                active && "border-destructive/40"
               )}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -373,7 +339,7 @@ export default function Alerts() {
                       "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border",
                       active
                         ? "border-destructive/40 bg-destructive/10 text-destructive"
-                        : "border-border bg-muted/30 text-muted-foreground",
+                        : "border-border bg-muted/30 text-muted-foreground"
                     )}
                   >
                     <Icon className="h-4 w-4" />
@@ -383,10 +349,7 @@ export default function Alerts() {
                       <span className="truncate font-medium">{rule.name}</span>
                       <Badge
                         variant="outline"
-                        className={cn(
-                          "text-[10px]",
-                          SEVERITY_STYLE[rule.severity],
-                        )}
+                        className={cn("text-[10px]", SEVERITY_STYLE[rule.severity])}
                       >
                         {rule.severity.toUpperCase()}
                       </Badge>
@@ -408,9 +371,8 @@ export default function Alerts() {
                       )}
                     </div>
                     <p className="mt-1 font-mono text-xs text-muted-foreground">
-                      {meta.label} · {rule.service} ·{" "}
-                      {rule.comparator === "gt" ? ">" : "<"} {rule.threshold}{" "}
-                      {meta.unit} over {rule.window_minutes}m
+                      {meta.label} · {rule.service} · {rule.comparator === "gt" ? ">" : "<"}{" "}
+                      {rule.threshold} {meta.unit} over {rule.window_minutes}m
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {detail} · notifies{" "}
@@ -435,18 +397,10 @@ export default function Alerts() {
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8"
-                    aria-label={
-                      muted
-                        ? `Unmute ${rule.name}`
-                        : `Mute ${rule.name} for 1 hour`
-                    }
+                    aria-label={muted ? `Unmute ${rule.name}` : `Mute ${rule.name} for 1 hour`}
                     onClick={() => mute(rule, muted ? null : 1)}
                   >
-                    {muted ? (
-                      <BellRing className="h-4 w-4" />
-                    ) : (
-                      <BellOff className="h-4 w-4" />
-                    )}
+                    {muted ? <BellRing className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}
                   </Button>
                   <Button
                     variant="ghost"
@@ -476,9 +430,7 @@ export default function Alerts() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90vh] overflow-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>
-              {editing ? "Edit alert rule" : "New alert rule"}
-            </DialogTitle>
+            <DialogTitle>{editing ? "Edit alert rule" : "New alert rule"}</DialogTitle>
             <DialogDescription>{KIND_META[draft.kind].hint}</DialogDescription>
           </DialogHeader>
 
@@ -498,9 +450,7 @@ export default function Alerts() {
                 <select
                   aria-label="Condition type"
                   value={draft.kind}
-                  onChange={(e) =>
-                    setDraft({ ...draft, kind: e.target.value as RuleKind })
-                  }
+                  onChange={(e) => setDraft({ ...draft, kind: e.target.value as RuleKind })}
                   className="h-9 w-full rounded-md border border-border bg-background px-2 text-sm"
                 >
                   {(Object.keys(KIND_META) as RuleKind[]).map((k) => (
@@ -515,9 +465,7 @@ export default function Alerts() {
                 <select
                   aria-label="Service"
                   value={draft.service}
-                  onChange={(e) =>
-                    setDraft({ ...draft, service: e.target.value })
-                  }
+                  onChange={(e) => setDraft({ ...draft, service: e.target.value })}
                   className="h-9 w-full rounded-md border border-border bg-background px-2 text-sm"
                   disabled={draft.kind === "agent_failure"}
                 >
@@ -556,9 +504,7 @@ export default function Alerts() {
                 <Input
                   type="number"
                   value={draft.threshold}
-                  onChange={(e) =>
-                    setDraft({ ...draft, threshold: Number(e.target.value) })
-                  }
+                  onChange={(e) => setDraft({ ...draft, threshold: Number(e.target.value) })}
                 />
               </label>
               <label className="space-y-1.5 text-xs">
@@ -588,7 +534,7 @@ export default function Alerts() {
                       "rounded-md border px-3 py-1.5 text-xs transition-colors",
                       draft.severity === s
                         ? SEVERITY_STYLE[s]
-                        : "border-border text-muted-foreground hover:text-foreground",
+                        : "border-border text-muted-foreground hover:text-foreground"
                     )}
                   >
                     {s.toUpperCase()}
@@ -619,7 +565,7 @@ export default function Alerts() {
                       "rounded-md border px-2 py-1 text-[11px]",
                       draft.mute_days.includes(d)
                         ? "border-primary/50 bg-primary/10 text-primary"
-                        : "border-border text-muted-foreground",
+                        : "border-border text-muted-foreground"
                     )}
                   >
                     {d}
@@ -632,9 +578,7 @@ export default function Alerts() {
                   <Input
                     type="time"
                     value={draft.mute_start ?? ""}
-                    onChange={(e) =>
-                      setDraft({ ...draft, mute_start: e.target.value || null })
-                    }
+                    onChange={(e) => setDraft({ ...draft, mute_start: e.target.value || null })}
                   />
                 </label>
                 <label className="space-y-1 text-[11px]">
@@ -642,9 +586,7 @@ export default function Alerts() {
                   <Input
                     type="time"
                     value={draft.mute_end ?? ""}
-                    onChange={(e) =>
-                      setDraft({ ...draft, mute_end: e.target.value || null })
-                    }
+                    onChange={(e) => setDraft({ ...draft, mute_end: e.target.value || null })}
                   />
                 </label>
               </div>
@@ -655,26 +597,21 @@ export default function Alerts() {
               <label className="flex items-center gap-2 text-xs">
                 <Checkbox
                   checked={draft.notify_in_app}
-                  onCheckedChange={(v) =>
-                    setDraft({ ...draft, notify_in_app: Boolean(v) })
-                  }
+                  onCheckedChange={(v) => setDraft({ ...draft, notify_in_app: Boolean(v) })}
                 />
                 In-app notification
               </label>
               <label className="flex items-center gap-2 text-xs">
                 <Checkbox
                   checked={draft.notify_email}
-                  onCheckedChange={(v) =>
-                    setDraft({ ...draft, notify_email: Boolean(v) })
-                  }
+                  onCheckedChange={(v) => setDraft({ ...draft, notify_email: Boolean(v) })}
                 />
                 Email
               </label>
               {draft.notify_email && (
                 <label className="block space-y-1 text-[11px]">
                   <span className="text-muted-foreground">
-                    Email recipients (comma-separated; empty = all workspace
-                    members)
+                    Email recipients (comma-separated; empty = all workspace members)
                   </span>
                   <Input
                     value={draft.email_recipients.join(", ")}
@@ -692,9 +629,7 @@ export default function Alerts() {
                 </label>
               )}
               <label className="block space-y-1 text-[11px]">
-                <span className="text-muted-foreground">
-                  Webhook URL (optional)
-                </span>
+                <span className="text-muted-foreground">Webhook URL (optional)</span>
                 <Input
                   value={draft.notify_webhook ?? ""}
                   onChange={(e) =>
@@ -713,9 +648,7 @@ export default function Alerts() {
             <Button variant="outline" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={save}>
-              {editing ? "Save changes" : "Create rule"}
-            </Button>
+            <Button onClick={save}>{editing ? "Save changes" : "Create rule"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

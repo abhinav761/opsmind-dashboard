@@ -23,12 +23,7 @@ export function MetricCard({
   const up = (delta ?? 0) >= 0;
   const good = up ? deltaGood === "up" : deltaGood === "down";
   return (
-    <div
-      className={cn(
-        "card-surface rounded-lg p-5 relative overflow-hidden group",
-        className,
-      )}
-    >
+    <div className={cn("card-surface rounded-lg p-5 relative overflow-hidden group", className)}>
       <div className="absolute inset-0 bg-gradient-glow opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
       <div className="relative">
         <div className="flex items-center justify-between mb-3">
@@ -43,21 +38,15 @@ export function MetricCard({
             <span
               className={cn(
                 "font-mono text-xs flex items-center gap-0.5",
-                good ? "text-primary" : "text-destructive",
+                good ? "text-primary" : "text-destructive"
               )}
             >
-              {up ? (
-                <ArrowUpRight className="w-3 h-3" />
-              ) : (
-                <ArrowDownRight className="w-3 h-3" />
-              )}
+              {up ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
               {Math.abs(delta).toFixed(1)}%
             </span>
           )}
         </div>
-        {sub && (
-          <p className="text-xs text-muted-foreground mt-1 font-mono">{sub}</p>
-        )}
+        {sub && <p className="text-xs text-muted-foreground mt-1 font-mono">{sub}</p>}
       </div>
     </div>
   );

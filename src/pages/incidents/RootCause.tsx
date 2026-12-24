@@ -13,16 +13,7 @@ import { supabase, supabaseUrl } from "@/lib/supabase";
 import { services as staticServices } from "@/lib/mock";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import {
-  Brain,
-  Loader2,
-  RefreshCw,
-  Save,
-  Sparkles,
-  Trash2,
-  Wand2,
-  History,
-} from "lucide-react";
+import { Brain, Loader2, RefreshCw, Save, Sparkles, Trash2, Wand2, History } from "lucide-react";
 
 const RANGES = ["15m", "1h", "6h", "24h"] as const;
 type Range = (typeof RANGES)[number];
@@ -65,10 +56,7 @@ export default function RootCause() {
 
   const { alerts: agentAlerts } = useAgentActivity(40);
 
-  const serviceMeta = useMemo(
-    () => staticServices.find((s) => s.name === service),
-    [service],
-  );
+  const serviceMeta = useMemo(() => staticServices.find((s) => s.name === service), [service]);
 
   const loadReports = useCallback(async () => {
     const { data } = await supabase
@@ -107,9 +95,9 @@ export default function RootCause() {
       data
         .map(
           (l) =>
-            `${new Date(l.at).toISOString()} [${l.level.toUpperCase()}] ${l.service}: ${l.message}`,
+            `${new Date(l.at).toISOString()} [${l.level.toUpperCase()}] ${l.service}: ${l.message}`
         )
-        .join("\n"),
+        .join("\n")
     );
     toast.success(`Pulled ${data.length} log lines`);
   }, [range, service]);
@@ -207,16 +195,7 @@ export default function RootCause() {
       setRunning(false);
       abortRef.current = null;
     }
-  }, [
-    agentAlerts,
-    environment,
-    logs,
-    notes,
-    range,
-    selectedAlerts,
-    service,
-    serviceMeta,
-  ]);
+  }, [agentAlerts, environment, logs, notes, range, selectedAlerts, service, serviceMeta]);
 
   const saveReport = useCallback(async () => {
     if (!analysis.trim()) return;
@@ -235,22 +214,14 @@ export default function RootCause() {
     }
     toast.success("Analysis saved");
     void loadReports();
-  }, [
-    analysis,
-    environment,
-    loadReports,
-    notes,
-    range,
-    selectedAlerts.length,
-    service,
-  ]);
+  }, [analysis, environment, loadReports, notes, range, selectedAlerts.length, service]);
 
   const deleteReport = useCallback(
     async (id: string) => {
       await supabase.from("rca_reports").delete().eq("id", id);
       void loadReports();
     },
-    [loadReports],
+    [loadReports]
   );
 
   return (
@@ -258,10 +229,7 @@ export default function RootCause() {
       title="Root Cause AI"
       subtitle="Feed in logs, agent alerts and service context — get a likely cause and prioritized fixes"
       actions={
-        <Badge
-          variant="outline"
-          className="gap-1.5 border-primary/40 text-primary"
-        >
+        <Badge variant="outline" className="gap-1.5 border-primary/40 text-primary">
           <Sparkles className="h-3 w-3" /> AI analysis
         </Badge>
       }
@@ -318,7 +286,7 @@ export default function RootCause() {
                     "rounded-md border px-2.5 py-1 font-mono text-xs transition-colors",
                     range === r
                       ? "border-primary/50 bg-primary/10 text-primary"
-                      : "border-border text-muted-foreground hover:text-foreground",
+                      : "border-border text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {r}
@@ -329,26 +297,16 @@ export default function RootCause() {
             {serviceMeta && (
               <div className="mt-3 grid grid-cols-3 gap-2 rounded-lg border border-border/60 bg-muted/20 p-2 text-center">
                 <div>
-                  <div className="font-mono text-sm">
-                    {serviceMeta.latency}ms
-                  </div>
-                  <div className="text-[10px] uppercase text-muted-foreground">
-                    p95
-                  </div>
+                  <div className="font-mono text-sm">{serviceMeta.latency}ms</div>
+                  <div className="text-[10px] uppercase text-muted-foreground">p95</div>
                 </div>
                 <div>
-                  <div className="font-mono text-sm">
-                    {serviceMeta.errorRate}%
-                  </div>
-                  <div className="text-[10px] uppercase text-muted-foreground">
-                    errors
-                  </div>
+                  <div className="font-mono text-sm">{serviceMeta.errorRate}%</div>
+                  <div className="text-[10px] uppercase text-muted-foreground">errors</div>
                 </div>
                 <div>
                   <div className="font-mono text-sm">{serviceMeta.uptime}%</div>
-                  <div className="text-[10px] uppercase text-muted-foreground">
-                    uptime
-                  </div>
+                  <div className="text-[10px] uppercase text-muted-foreground">uptime</div>
                 </div>
               </div>
             )}
@@ -381,20 +339,15 @@ export default function RootCause() {
             </p>
             <div className="mt-3 max-h-40 space-y-2 overflow-auto">
               {agentAlerts.length === 0 && (
-                <p className="text-xs text-muted-foreground">
-                  No agent failures recorded.
-                </p>
+                <p className="text-xs text-muted-foreground">No agent failures recorded.</p>
               )}
               {agentAlerts.map((a) => (
-                <label
-                  key={a.id}
-                  className="flex cursor-pointer items-start gap-2 text-xs"
-                >
+                <label key={a.id} className="flex cursor-pointer items-start gap-2 text-xs">
                   <Checkbox
                     checked={selectedAlerts.includes(a.id)}
                     onCheckedChange={(v) =>
                       setSelectedAlerts((prev) =>
-                        v ? [...prev, a.id] : prev.filter((id) => id !== a.id),
+                        v ? [...prev, a.id] : prev.filter((id) => id !== a.id)
                       )
                     }
                   />
@@ -402,9 +355,7 @@ export default function RootCause() {
                     <span className="font-mono text-destructive">
                       {a.agent}/{a.tool}
                     </span>{" "}
-                    <span className="text-muted-foreground">
-                      {a.summary ?? "failed"}
-                    </span>
+                    <span className="text-muted-foreground">{a.summary ?? "failed"}</span>
                   </span>
                 </label>
               ))}
@@ -477,8 +428,7 @@ export default function RootCause() {
                   <div className="py-16 text-center text-sm text-muted-foreground">
                     {running ? (
                       <span className="inline-flex items-center gap-2">
-                        <Loader2 className="h-4 w-4 animate-spin" /> Reading
-                        your telemetry…
+                        <Loader2 className="h-4 w-4 animate-spin" /> Reading your telemetry…
                       </span>
                     ) : (
                       "Add context on the left and run an analysis."
@@ -495,9 +445,7 @@ export default function RootCause() {
             </h3>
             <div className="mt-3 space-y-2">
               {reports.length === 0 && (
-                <p className="text-xs text-muted-foreground">
-                  Nothing saved yet.
-                </p>
+                <p className="text-xs text-muted-foreground">Nothing saved yet.</p>
               )}
               {reports.map((r) => (
                 <div
@@ -513,12 +461,9 @@ export default function RootCause() {
                       setError(null);
                     }}
                   >
-                    <div className="truncate text-xs font-medium">
-                      {r.title}
-                    </div>
+                    <div className="truncate text-xs font-medium">{r.title}</div>
                     <div className="font-mono text-[10px] text-muted-foreground">
-                      {r.service} · {r.time_range} ·{" "}
-                      {new Date(r.created_at).toLocaleString()}
+                      {r.service} · {r.time_range} · {new Date(r.created_at).toLocaleString()}
                     </div>
                   </button>
                   <Button
@@ -538,10 +483,7 @@ export default function RootCause() {
             </div>
           </div>
           {activeReport ? (
-            <ReportFollowUp
-              reportId={activeReport.id}
-              title={activeReport.title}
-            />
+            <ReportFollowUp reportId={activeReport.id} title={activeReport.title} />
           ) : (
             reports.length > 0 && (
               <p className="px-1 text-xs text-muted-foreground">

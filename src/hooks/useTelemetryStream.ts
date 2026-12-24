@@ -30,9 +30,7 @@ export interface TelemetryStreamApi {
  */
 export function useTelemetryStream(opts: Options = {}): TelemetryStreamApi {
   const { paused = false, onMessage } = opts;
-  const [state, setState] = useState<ConnState>(
-    paused ? "closed" : "connecting",
-  );
+  const [state, setState] = useState<ConnState>(paused ? "closed" : "connecting");
   const [retryCount, setRetryCount] = useState(0);
   const [nextRetryAt, setNextRetryAt] = useState<number | null>(null);
   const handlerRef = useRef(onMessage);

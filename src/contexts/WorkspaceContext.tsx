@@ -1,10 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -39,9 +33,7 @@ const KEY = "om_workspace";
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
-  const [currentId, setCurrentId] = useState<string | null>(() =>
-    localStorage.getItem(KEY),
-  );
+  const [currentId, setCurrentId] = useState<string | null>(() => localStorage.getItem(KEY));
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
@@ -86,8 +78,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     void refresh();
   }, [refresh]);
 
-  const current =
-    workspaces.find((w) => w.id === currentId) ?? workspaces[0] ?? null;
+  const current = workspaces.find((w) => w.id === currentId) ?? workspaces[0] ?? null;
 
   const select = (id: string) => {
     localStorage.setItem(KEY, id);
@@ -105,9 +96,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <WorkspaceContext.Provider
-      value={{ workspaces, current, loading, select, refresh, create }}
-    >
+    <WorkspaceContext.Provider value={{ workspaces, current, loading, select, refresh, create }}>
       {children}
     </WorkspaceContext.Provider>
   );

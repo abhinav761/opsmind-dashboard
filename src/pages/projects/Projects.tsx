@@ -120,58 +120,23 @@ function Sparkline({ data, status }: { data: number[]; status: string }) {
   return (
     <div className="h-8 w-full mt-2 opacity-80 group-hover:opacity-100 transition-opacity">
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart
-          data={chartData}
-          margin={{ top: 1, right: 1, left: 1, bottom: 1 }}
-        >
+        <AreaChart data={chartData} margin={{ top: 1, right: 1, left: 1, bottom: 1 }}>
           <defs>
             <linearGradient id="primaryGlow" x1="0" y1="0" x2="0" y2="1">
-              <stop
-                offset="0%"
-                stopColor="hsl(var(--primary))"
-                stopOpacity={0.2}
-              />
-              <stop
-                offset="100%"
-                stopColor="hsl(var(--primary))"
-                stopOpacity={0}
-              />
+              <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.2} />
+              <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
             </linearGradient>
             <linearGradient id="destructiveGlow" x1="0" y1="0" x2="0" y2="1">
-              <stop
-                offset="0%"
-                stopColor="hsl(var(--destructive))"
-                stopOpacity={0.2}
-              />
-              <stop
-                offset="100%"
-                stopColor="hsl(var(--destructive))"
-                stopOpacity={0}
-              />
+              <stop offset="0%" stopColor="hsl(var(--destructive))" stopOpacity={0.2} />
+              <stop offset="100%" stopColor="hsl(var(--destructive))" stopOpacity={0} />
             </linearGradient>
             <linearGradient id="warningGlow" x1="0" y1="0" x2="0" y2="1">
-              <stop
-                offset="0%"
-                stopColor="hsl(var(--warning))"
-                stopOpacity={0.2}
-              />
-              <stop
-                offset="100%"
-                stopColor="hsl(var(--warning))"
-                stopOpacity={0}
-              />
+              <stop offset="0%" stopColor="hsl(var(--warning))" stopOpacity={0.2} />
+              <stop offset="100%" stopColor="hsl(var(--warning))" stopOpacity={0} />
             </linearGradient>
             <linearGradient id="accentGlow" x1="0" y1="0" x2="0" y2="1">
-              <stop
-                offset="0%"
-                stopColor="hsl(var(--accent))"
-                stopOpacity={0.2}
-              />
-              <stop
-                offset="100%"
-                stopColor="hsl(var(--accent))"
-                stopOpacity={0}
-              />
+              <stop offset="0%" stopColor="hsl(var(--accent))" stopOpacity={0.2} />
+              <stop offset="100%" stopColor="hsl(var(--accent))" stopOpacity={0} />
             </linearGradient>
           </defs>
           <Area
@@ -216,9 +181,7 @@ export default function Projects() {
   const [envFilter, setEnvFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [cloudFilter, setCloudFilter] = useState<string>("all");
-  const [sortBy, setSortBy] = useState<
-    "name" | "health" | "services" | "deploys"
-  >("health");
+  const [sortBy, setSortBy] = useState<"name" | "health" | "services" | "deploys">("health");
 
   // Simulated metrics updates to make it feel alive!
   useEffect(() => {
@@ -229,25 +192,19 @@ export default function Projects() {
         const next = [...prev];
         const proj = next[idx];
 
-        const deltaHealth =
-          Math.random() > 0.85 ? (Math.random() > 0.5 ? 1 : -1) : 0;
-        const newHealth = Math.min(
-          100,
-          Math.max(70, proj.health + deltaHealth),
-        );
+        const deltaHealth = Math.random() > 0.85 ? (Math.random() > 0.5 ? 1 : -1) : 0;
+        const newHealth = Math.min(100, Math.max(70, proj.health + deltaHealth));
 
         const newLatency = [
           ...proj.sparklines.latency.slice(1),
           Math.round(
-            proj.sparklines.latency[proj.sparklines.latency.length - 1] +
-              (Math.random() - 0.5) * 8,
+            proj.sparklines.latency[proj.sparklines.latency.length - 1] + (Math.random() - 0.5) * 8
           ),
         ];
         const newTraffic = [
           ...proj.sparklines.traffic.slice(1),
           Math.round(
-            proj.sparklines.traffic[proj.sparklines.traffic.length - 1] +
-              (Math.random() - 0.5) * 40,
+            proj.sparklines.traffic[proj.sparklines.traffic.length - 1] + (Math.random() - 0.5) * 40
           ),
         ];
 
@@ -272,14 +229,12 @@ export default function Projects() {
       val
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
-        .replace(/(^-|-$)/g, ""),
+        .replace(/(^-|-$)/g, "")
     );
   };
 
   const toggleEnv = (env: "prod" | "staging" | "dev") => {
-    setEnvs((prev) =>
-      prev.includes(env) ? prev.filter((e) => e !== env) : [...prev, env],
-    );
+    setEnvs((prev) => (prev.includes(env) ? prev.filter((e) => e !== env) : [...prev, env]));
   };
 
   const handleCreate = (e: React.FormEvent) => {
@@ -317,15 +272,9 @@ export default function Projects() {
         status: "success",
       },
       sparklines: {
-        latency: Array.from({ length: 11 }).map(() =>
-          Math.round(30 + Math.random() * 80),
-        ),
-        deploys: Array.from({ length: 11 }).map(() =>
-          Math.round(Math.random() * 5),
-        ),
-        traffic: Array.from({ length: 11 }).map(() =>
-          Math.round(400 + Math.random() * 600),
-        ),
+        latency: Array.from({ length: 11 }).map(() => Math.round(30 + Math.random() * 80)),
+        deploys: Array.from({ length: 11 }).map(() => Math.round(Math.random() * 5)),
+        traffic: Array.from({ length: 11 }).map(() => Math.round(400 + Math.random() * 600)),
         errorRate: Array.from({ length: 11 }).map(() => Math.random() * 1.5),
       },
     };
@@ -352,13 +301,12 @@ export default function Projects() {
     setProjectList((prev) =>
       prev.map((p) => {
         if (p.id === projectId) {
-          const nextStatus =
-            p.status === "maintenance" ? "healthy" : "maintenance";
+          const nextStatus = p.status === "maintenance" ? "healthy" : "maintenance";
           toast.success(`Project "${p.name}" status updated to ${nextStatus}`);
           return { ...p, status: nextStatus };
         }
         return p;
-      }),
+      })
     );
   };
 
@@ -379,10 +327,8 @@ export default function Projects() {
           p.name.toLowerCase().includes(search.toLowerCase()) ||
           p.slug.toLowerCase().includes(search.toLowerCase()) ||
           p.description.toLowerCase().includes(search.toLowerCase());
-        const matchesEnv =
-          envFilter === "all" || p.env.includes(envFilter as any);
-        const matchesStatus =
-          statusFilter === "all" || p.status === statusFilter;
+        const matchesEnv = envFilter === "all" || p.env.includes(envFilter as any);
+        const matchesStatus = statusFilter === "all" || p.status === statusFilter;
         const matchesCloud = cloudFilter === "all" || p.cloud === cloudFilter;
         return matchesSearch && matchesEnv && matchesStatus && matchesCloud;
       })
@@ -402,22 +348,15 @@ export default function Projects() {
       actions={
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button
-              size="sm"
-              className="h-8 bg-gradient-primary text-primary-foreground"
-            >
+            <Button size="sm" className="h-8 bg-gradient-primary text-primary-foreground">
               <Plus className="w-3.5 h-3.5 mr-1.5" />
               New project
             </Button>
           </DialogTrigger>
           <DialogContent className="border-border bg-card/95 backdrop-blur-md max-w-sm max-h-[85vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="font-display text-lg">
-                Create New Project
-              </DialogTitle>
-              <DialogDescription>
-                Create a static workspace locally.
-              </DialogDescription>
+              <DialogTitle className="font-display text-lg">Create New Project</DialogTitle>
+              <DialogDescription>Create a static workspace locally.</DialogDescription>
             </DialogHeader>
             <form onSubmit={handleCreate} className="space-y-4 mt-2">
               <div className="space-y-1.5">
@@ -433,9 +372,7 @@ export default function Projects() {
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-xs font-mono uppercase text-muted-foreground">
-                  Slug
-                </label>
+                <label className="text-xs font-mono uppercase text-muted-foreground">Slug</label>
                 <Input
                   value={slug}
                   onChange={(e) => setSlug(e.target.value)}
@@ -456,9 +393,7 @@ export default function Projects() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-mono uppercase text-muted-foreground">
-                    Cloud
-                  </label>
+                  <label className="text-xs font-mono uppercase text-muted-foreground">Cloud</label>
                   <select
                     aria-label="Cloud provider"
                     value={cloud}
@@ -504,9 +439,7 @@ export default function Projects() {
                     min={90}
                     max={100}
                     value={uptime}
-                    onChange={(e) =>
-                      setUptime(parseFloat(e.target.value) || 99.99)
-                    }
+                    onChange={(e) => setUptime(parseFloat(e.target.value) || 99.99)}
                     className="bg-background border-border"
                   />
                 </div>
@@ -536,7 +469,7 @@ export default function Projects() {
                         "py-1.5 rounded-md border text-xs font-mono uppercase transition-all",
                         envs.includes(e)
                           ? "border-primary bg-primary/10 text-primary"
-                          : "border-border hover:bg-muted text-muted-foreground",
+                          : "border-border hover:bg-muted text-muted-foreground"
                       )}
                     >
                       {e}
@@ -553,9 +486,7 @@ export default function Projects() {
                     type="number"
                     min={1}
                     value={servicesCount}
-                    onChange={(e) =>
-                      setServicesCount(parseInt(e.target.value) || 1)
-                    }
+                    onChange={(e) => setServicesCount(parseInt(e.target.value) || 1)}
                     className="bg-background border-border"
                   />
                 </div>
@@ -567,20 +498,13 @@ export default function Projects() {
                     type="number"
                     min={0}
                     value={deploysCount}
-                    onChange={(e) =>
-                      setDeploysCount(parseInt(e.target.value) || 0)
-                    }
+                    onChange={(e) => setDeploysCount(parseInt(e.target.value) || 0)}
                     className="bg-background border-border"
                   />
                 </div>
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setOpen(false)}
-                >
+                <Button type="button" variant="outline" size="sm" onClick={() => setOpen(false)}>
                   Cancel
                 </Button>
                 <Button
@@ -694,10 +618,7 @@ export default function Projects() {
             </option>
           </select>
 
-          {(search ||
-            envFilter !== "all" ||
-            statusFilter !== "all" ||
-            cloudFilter !== "all") && (
+          {(search || envFilter !== "all" || statusFilter !== "all" || cloudFilter !== "all") && (
             <Button
               variant="ghost"
               size="sm"
@@ -724,8 +645,8 @@ export default function Projects() {
             No projects found
           </h3>
           <p className="text-xs text-muted-foreground mt-2 max-w-xs leading-relaxed">
-            We couldn't find any workspaces matching your filters. Reset search
-            criteria or add a new project.
+            We couldn't find any workspaces matching your filters. Reset search criteria or add a
+            new project.
           </p>
           <div className="flex gap-2.5 mt-5">
             <Button
@@ -777,18 +698,13 @@ export default function Projects() {
                       {p.name}
                       <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground/60 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
                     </h3>
-                    <p className="text-[10px] text-muted-foreground mt-0.5 font-mono">
-                      /{p.slug}
-                    </p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5 font-mono">/{p.slug}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1">
                   {renderStatusBadge(p.status)}
                   <DropdownMenu>
-                    <DropdownMenuTrigger
-                      asChild
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
                       <Button
                         variant="ghost"
                         size="icon"
@@ -811,8 +727,7 @@ export default function Projects() {
                           navigate(`/projects/${p.slug}`);
                         }}
                       >
-                        <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />{" "}
-                        Open console
+                        <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" /> Open console
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         className="cursor-pointer flex items-center gap-2 text-xs"
@@ -821,8 +736,7 @@ export default function Projects() {
                           handleTriggerDeploy(p.id);
                         }}
                       >
-                        <Play className="w-3.5 h-3.5 text-muted-foreground" />{" "}
-                        Deploy code
+                        <Play className="w-3.5 h-3.5 text-muted-foreground" /> Deploy code
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         className="cursor-pointer flex items-center gap-2 text-xs"
@@ -831,8 +745,7 @@ export default function Projects() {
                           navigate("/activity");
                         }}
                       >
-                        <Activity className="w-3.5 h-3.5 text-muted-foreground" />{" "}
-                        View activity
+                        <Activity className="w-3.5 h-3.5 text-muted-foreground" /> View activity
                       </DropdownMenuItem>
                       <DropdownMenuSeparator className="bg-border" />
                       <DropdownMenuItem
@@ -843,9 +756,7 @@ export default function Projects() {
                         }}
                       >
                         <Pause className="w-3.5 h-3.5" />{" "}
-                        {p.status === "maintenance"
-                          ? "Resume project"
-                          : "Pause project"}
+                        {p.status === "maintenance" ? "Resume project" : "Pause project"}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -891,9 +802,7 @@ export default function Projects() {
               <div className="mt-3">
                 <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground/70 mb-0.5">
                   <span>Latency trend</span>
-                  <span>
-                    {p.sparklines.latency[p.sparklines.latency.length - 1]}ms
-                  </span>
+                  <span>{p.sparklines.latency[p.sparklines.latency.length - 1]}ms</span>
                 </div>
                 <Sparkline data={p.sparklines.latency} status={p.status} />
               </div>
@@ -901,25 +810,19 @@ export default function Projects() {
               {/* Metrics Grid */}
               <div className="mt-4 pt-3 border-t border-border/30 grid grid-cols-4 gap-2 text-center text-xs">
                 <div className="border-r border-border/30 pr-1">
-                  <div className="font-display font-bold text-foreground">
-                    {p.health}%
-                  </div>
+                  <div className="font-display font-bold text-foreground">{p.health}%</div>
                   <div className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">
                     Health
                   </div>
                 </div>
                 <div className="border-r border-border/30 pr-1">
-                  <div className="font-display font-bold text-foreground">
-                    {p.services}
-                  </div>
+                  <div className="font-display font-bold text-foreground">{p.services}</div>
                   <div className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">
                     Services
                   </div>
                 </div>
                 <div className="border-r border-border/30 pr-1">
-                  <div className="font-display font-bold text-primary">
-                    {p.deploysWeek}
-                  </div>
+                  <div className="font-display font-bold text-primary">{p.deploysWeek}</div>
                   <div className="text-[9px] uppercase tracking-wider text-muted-foreground mt-0.5">
                     Deploys
                   </div>
@@ -928,9 +831,7 @@ export default function Projects() {
                   <div
                     className={cn(
                       "font-display font-bold",
-                      p.status === "incident"
-                        ? "text-destructive"
-                        : "text-foreground",
+                      p.status === "incident" ? "text-destructive" : "text-foreground"
                     )}
                   >
                     {p.status === "incident" ? "1" : "0"}
@@ -952,7 +853,7 @@ export default function Projects() {
                         ? "text-red-400"
                         : p.latestActivity.status === "warning"
                           ? "text-amber-400"
-                          : "text-emerald-400",
+                          : "text-emerald-400"
                     )}
                   >
                     {p.latestActivity.description}
@@ -972,7 +873,7 @@ export default function Projects() {
                         ? "bg-emerald-500/40"
                         : env === "staging"
                           ? "bg-amber-500/40"
-                          : "bg-primary/40",
+                          : "bg-primary/40"
                     )}
                     title={env}
                   />

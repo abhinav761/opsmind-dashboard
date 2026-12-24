@@ -8,10 +8,7 @@ import { useAgentActivity } from "@/hooks/useAgentActivity";
 const ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL ?? ""}/functions/v1/mcp`;
 
 const TOOLS = [
-  [
-    "metrics_summary",
-    "Average recent request rate, latency, CPU, memory and error rate",
-  ],
+  ["metrics_summary", "Average recent request rate, latency, CPU, memory and error rate"],
   ["recent_logs", "Read the latest log lines, filtered by service or level"],
   ["recent_deploys", "List recent releases and their outcome"],
   ["list_incidents", "List open, acknowledged or resolved incidents"],
@@ -36,12 +33,7 @@ export function AgentConnectionCard() {
         <code className="flex-1 min-w-[260px] font-mono text-xs bg-muted/30 border border-border rounded-md px-3 py-2 truncate">
           {ENDPOINT}
         </code>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={copy}
-          className="h-8 text-xs"
-        >
+        <Button variant="outline" size="sm" onClick={copy} className="h-8 text-xs">
           {copied ? (
             <Check className="w-3.5 h-3.5 mr-1.5" />
           ) : (
@@ -64,10 +56,10 @@ export function AgentConnectionCard() {
       </div>
 
       <p className="text-xs text-muted-foreground leading-relaxed">
-        Add the endpoint above as a custom connector in your assistant. It will
-        ask you to sign in to OpsMind and approve access, then acts strictly as
-        your account. Every call it makes is recorded and shows up live on the
-        dashboard and in the activity feed — failures appear there as alerts.
+        Add the endpoint above as a custom connector in your assistant. It will ask you to sign in
+        to OpsMind and approve access, then acts strictly as your account. Every call it makes is
+        recorded and shows up live on the dashboard and in the activity feed — failures appear there
+        as alerts.
       </p>
 
       <div className="grid gap-2 sm:grid-cols-2">
@@ -76,9 +68,7 @@ export function AgentConnectionCard() {
             <div className="flex items-center gap-2 font-mono text-xs text-foreground">
               <Bot className="w-3.5 h-3.5 text-accent" /> {name}
             </div>
-            <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">
-              {desc}
-            </p>
+            <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">{desc}</p>
           </div>
         ))}
       </div>

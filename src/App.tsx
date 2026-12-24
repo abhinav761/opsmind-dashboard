@@ -41,14 +41,8 @@ const App = () => (
               {/* Public Routes */}
               <Route path="/" element={<Index />} />
               <Route path="/login" element={<Login />} />
-              <Route
-                path="/guides/observability-best-practices"
-                element={<ObservabilityGuide />}
-              />
-              <Route
-                path="/.lovable/oauth/consent"
-                element={<OAuthConsent />}
-              />
+              <Route path="/guides/observability-best-practices" element={<ObservabilityGuide />} />
+              <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
 
               {/* Protected Routes */}
               <Route

@@ -33,16 +33,11 @@ describe("ProtectedRoute", () => {
       >
         <Routes>
           <Route path="/login" element={<div>Sign in</div>} />
-          <Route
-            path="/dashboard"
-            element={<ProtectedRoute>Private page</ProtectedRoute>}
-          />
+          <Route path="/dashboard" element={<ProtectedRoute>Private page</ProtectedRoute>} />
         </Routes>
-      </MemoryRouter>,
+      </MemoryRouter>
     );
-    expect(screen.queryByText("Private page") !== null).toBe(
-      visible === "Private page",
-    );
+    expect(screen.queryByText("Private page") !== null).toBe(visible === "Private page");
     expect(screen.queryByText("Sign in") !== null).toBe(visible === "Sign in");
   });
 });

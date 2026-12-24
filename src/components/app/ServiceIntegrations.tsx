@@ -103,19 +103,16 @@ export function ServiceIntegrations({ service }: { service: string }) {
         </div>
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        Each integration gets its own token. Everything sent with it is stored
-        against <span className="font-mono">{service}</span> and drives the
-        charts, traces and alert rules above.
+        Each integration gets its own token. Everything sent with it is stored against{" "}
+        <span className="font-mono">{service}</span> and drives the charts, traces and alert rules
+        above.
       </p>
       <div className="mt-3 space-y-3">
         {items.length === 0 && (
           <p className="text-xs text-muted-foreground">No integrations yet.</p>
         )}
         {items.map((it) => (
-          <div
-            key={it.id}
-            className="rounded-lg border border-border/60 p-3 text-xs"
-          >
+          <div key={it.id} className="rounded-lg border border-border/60 p-3 text-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-medium">{it.label || KINDS[it.kind]}</span>
               <span className="flex items-center gap-2">
@@ -140,10 +137,7 @@ export function ServiceIntegrations({ service }: { service: string }) {
                   variant="ghost"
                   aria-label="Delete integration"
                   onClick={async () => {
-                    await supabase
-                      .from("telemetry_integrations")
-                      .delete()
-                      .eq("id", it.id);
+                    await supabase.from("telemetry_integrations").delete().eq("id", it.id);
                     void load();
                   }}
                 >

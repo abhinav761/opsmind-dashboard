@@ -1,12 +1,5 @@
 import { Link } from "react-router-dom";
-import {
-  ArrowLeft,
-  Activity,
-  FileText,
-  GitBranch,
-  Radar,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowLeft, Activity, FileText, GitBranch, Radar, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/app/Logo";
 import { Button } from "@/components/ui/button";
 import { Seo } from "@/components/app/Seo";
@@ -14,8 +7,7 @@ import { Seo } from "@/components/app/Seo";
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Article",
-  headline:
-    "What is Observability: Best Practices for Senior Engineering Teams",
+  headline: "What is Observability: Best Practices for Senior Engineering Teams",
   description:
     "A practical guide to observability: how it differs from monitoring, the roles of metrics, logs and traces, and the practices senior engineering teams use to run reliable systems.",
   author: { "@type": "Organization", name: "OpsMind" },
@@ -108,32 +100,27 @@ export default function ObservabilityGuide() {
             <span className="glow-text">senior engineering teams</span>
           </h1>
           <p className="text-lg text-muted-foreground leading-relaxed">
-            Observability is the ability to understand what a system is doing
-            internally from the data it emits — without shipping new code to
-            answer each new question. Monitoring tells you a known thing broke.
-            Observability lets you investigate an unknown one while it is still
-            happening.
+            Observability is the ability to understand what a system is doing internally from the
+            data it emits — without shipping new code to answer each new question. Monitoring tells
+            you a known thing broke. Observability lets you investigate an unknown one while it is
+            still happening.
           </p>
         </article>
 
         <section className="space-y-5">
-          <h2 className="font-display text-2xl font-bold">
-            From monitoring to observability
-          </h2>
+          <h2 className="font-display text-2xl font-bold">From monitoring to observability</h2>
           <p className="text-muted-foreground leading-relaxed">
-            Traditional monitoring was built for a handful of long-lived hosts:
-            fixed dashboards, threshold alerts, and a runbook per failure mode.
-            That model breaks once a request crosses a dozen services, deploys
-            land several times a day, and the interesting failures are partial —
-            slow for one tenant, one region, one code path.
+            Traditional monitoring was built for a handful of long-lived hosts: fixed dashboards,
+            threshold alerts, and a runbook per failure mode. That model breaks once a request
+            crosses a dozen services, deploys land several times a day, and the interesting failures
+            are partial — slow for one tenant, one region, one code path.
           </p>
           <p className="text-muted-foreground leading-relaxed">
-            Senior teams respond by changing the unit of work. Instead of
-            maintaining an ever-longer list of alerts, they invest in rich,
-            structured telemetry and fast exploration, then keep the alerting
-            surface small and tied to user-visible objectives. The measure of a
-            good setup is not dashboard count — it is how quickly a responder
-            who has never seen this failure can form and test a hypothesis.
+            Senior teams respond by changing the unit of work. Instead of maintaining an ever-longer
+            list of alerts, they invest in rich, structured telemetry and fast exploration, then
+            keep the alerting surface small and tied to user-visible objectives. The measure of a
+            good setup is not dashboard count — it is how quickly a responder who has never seen
+            this failure can form and test a hypothesis.
           </p>
         </section>
 
@@ -143,23 +130,17 @@ export default function ObservabilityGuide() {
           </h2>
           <div className="grid gap-4 sm:grid-cols-3">
             {pillars.map((p) => (
-              <div
-                key={p.title}
-                className="card-surface rounded-xl p-5 space-y-3"
-              >
+              <div key={p.title} className="card-surface rounded-xl p-5 space-y-3">
                 <p.icon className="h-5 w-5 text-primary" />
                 <h3 className="font-display font-semibold">{p.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {p.body}
-                </p>
+                <p className="text-sm text-muted-foreground leading-relaxed">{p.body}</p>
               </div>
             ))}
           </div>
           <p className="text-muted-foreground leading-relaxed">
-            The pillars are useful as a checklist, not as a goal. Value comes
-            from the links between them: a latency alert that opens the traces
-            behind it, a trace that opens the logs of the failing span, and both
-            annotated with the deploy that shipped minutes earlier.
+            The pillars are useful as a checklist, not as a goal. Value comes from the links between
+            them: a latency alert that opens the traces behind it, a trace that opens the logs of
+            the failing span, and both annotated with the deploy that shipped minutes earlier.
           </p>
         </section>
 
@@ -169,19 +150,14 @@ export default function ObservabilityGuide() {
           </h2>
           <ol className="space-y-5">
             {practices.map((p, i) => (
-              <li
-                key={p.title}
-                className="card-surface rounded-xl p-5 space-y-2"
-              >
+              <li key={p.title} className="card-surface rounded-xl p-5 space-y-2">
                 <div className="flex items-baseline gap-3">
                   <span className="font-mono text-xs text-primary">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <h3 className="font-display font-semibold">{p.title}</h3>
                 </div>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {p.body}
-                </p>
+                <p className="text-sm text-muted-foreground leading-relaxed">{p.body}</p>
               </li>
             ))}
           </ol>
@@ -192,8 +168,7 @@ export default function ObservabilityGuide() {
             How the OpsMind dashboard maps to this
           </h2>
           <p className="text-muted-foreground leading-relaxed">
-            The dashboard is built around the same model, so nothing here stays
-            theoretical:
+            The dashboard is built around the same model, so nothing here stays theoretical:
           </p>
           <ul className="space-y-3">
             {[
@@ -220,43 +195,34 @@ export default function ObservabilityGuide() {
             ].map(([title, body]) => (
               <li key={title} className="card-surface rounded-xl p-5">
                 <h3 className="font-display font-semibold">{title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed mt-1">
-                  {body}
-                </p>
+                <p className="text-sm text-muted-foreground leading-relaxed mt-1">{body}</p>
               </li>
             ))}
           </ul>
         </section>
 
         <section className="space-y-5">
-          <h2 className="font-display text-2xl font-bold">
-            A workable starting point
-          </h2>
+          <h2 className="font-display text-2xl font-bold">A workable starting point</h2>
           <p className="text-muted-foreground leading-relaxed">
-            For a small team, a credible baseline is: one SLO per user-facing
-            service, RED metrics (rate, errors, duration) on every endpoint,
-            structured logs with a trace ID, tracing on the two or three paths
-            that carry most revenue, deploy markers on every chart, and a single
-            on-call view that shows service health and recent changes side by
-            side. Expand only when an incident proves something was missing.
+            For a small team, a credible baseline is: one SLO per user-facing service, RED metrics
+            (rate, errors, duration) on every endpoint, structured logs with a trace ID, tracing on
+            the two or three paths that carry most revenue, deploy markers on every chart, and a
+            single on-call view that shows service health and recent changes side by side. Expand
+            only when an incident proves something was missing.
           </p>
         </section>
 
         <section className="card-surface rounded-xl p-6 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <h2 className="font-display text-xl font-bold flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-primary" /> See it in one
-              console
+              <ShieldCheck className="h-5 w-5 text-primary" /> See it in one console
             </h2>
             <p className="text-sm text-muted-foreground">
-              OpsMind puts metrics, logs, deploys, incidents, and a live service
-              map on one timeline.
+              OpsMind puts metrics, logs, deploys, incidents, and a live service map on one
+              timeline.
             </p>
           </div>
-          <Button
-            asChild
-            className="bg-gradient-primary text-primary-foreground shadow-glow"
-          >
+          <Button asChild className="bg-gradient-primary text-primary-foreground shadow-glow">
             <Link to="/login">Open the dashboard</Link>
           </Button>
         </section>

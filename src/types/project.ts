@@ -5,13 +5,11 @@
 
 export type ServiceStatus = "healthy" | "degraded" | "down";
 
-export type ServiceKind =
-  "api" | "worker" | "db" | "cache" | "gateway" | "queue";
+export type ServiceKind = "api" | "worker" | "db" | "cache" | "gateway" | "queue";
 
 export type EnvName = "prod" | "staging" | "dev";
 
-export type ProjectStatus =
-  "healthy" | "degraded" | "incident" | "scaling" | "maintenance";
+export type ProjectStatus = "healthy" | "degraded" | "incident" | "scaling" | "maintenance";
 
 export type Cloud = "AWS" | "GCP" | "Azure";
 

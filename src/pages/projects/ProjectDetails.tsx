@@ -241,8 +241,7 @@ function TerminalLogs({ projectSlug }: { projectSlug: string }) {
     const timer = setInterval(() => {
       const now = new Date();
       const timeStr = now.toTimeString().split(" ")[0];
-      const randLog =
-        logTemplates[Math.floor(Math.random() * logTemplates.length)];
+      const randLog = logTemplates[Math.floor(Math.random() * logTemplates.length)];
       setLogs((prev) => [...prev.slice(-40), `[${timeStr}] ${randLog}`]);
     }, 2500);
 
@@ -261,8 +260,7 @@ function TerminalLogs({ projectSlug }: { projectSlug: string }) {
       <div className="flex-1 flex flex-col justify-end">
         {logs.map((log, i) => {
           let color = "text-zinc-300";
-          if (log.includes("200 OK") || log.includes("Accepted"))
-            color = "text-emerald-400";
+          if (log.includes("200 OK") || log.includes("Accepted")) color = "text-emerald-400";
           if (
             log.includes("ALERT") ||
             log.includes("deviation") ||
@@ -280,9 +278,7 @@ function TerminalLogs({ projectSlug }: { projectSlug: string }) {
 
           return (
             <div key={i} className={cn("py-0.5", color)}>
-              <span className="text-zinc-600 select-none mr-2 font-bold">
-                $
-              </span>
+              <span className="text-zinc-600 select-none mr-2 font-bold">$</span>
               {log}
             </div>
           );
@@ -297,9 +293,9 @@ export default function ProjectDetails() {
   const navigate = useNavigate();
   const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<
-    "overview" | "metrics" | "services" | "logs"
-  >("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "metrics" | "services" | "logs">(
+    "overview"
+  );
 
   // Load project
   useEffect(() => {
@@ -324,24 +320,18 @@ export default function ProjectDetails() {
     const timer = setInterval(() => {
       setProject((prev) => {
         if (!prev) return null;
-        const deltaHealth =
-          Math.random() > 0.8 ? (Math.random() > 0.5 ? 1 : -1) : 0;
-        const newHealth = Math.min(
-          100,
-          Math.max(70, prev.health + deltaHealth),
-        );
+        const deltaHealth = Math.random() > 0.8 ? (Math.random() > 0.5 ? 1 : -1) : 0;
+        const newHealth = Math.min(100, Math.max(70, prev.health + deltaHealth));
         const newLatency = [
           ...prev.sparklines.latency.slice(1),
           Math.round(
-            prev.sparklines.latency[prev.sparklines.latency.length - 1] +
-              (Math.random() - 0.5) * 8,
+            prev.sparklines.latency[prev.sparklines.latency.length - 1] + (Math.random() - 0.5) * 8
           ),
         ];
         const newTraffic = [
           ...prev.sparklines.traffic.slice(1),
           Math.round(
-            prev.sparklines.traffic[prev.sparklines.traffic.length - 1] +
-              (Math.random() - 0.5) * 50,
+            prev.sparklines.traffic[prev.sparklines.traffic.length - 1] + (Math.random() - 0.5) * 50
           ),
         ];
         return {
@@ -398,9 +388,7 @@ export default function ProjectDetails() {
         cpu: Math.round(baseCpu + sinVal * 12 + Math.random() * 6),
         memory: Math.round(baseMemory + cosVal * 4 + Math.random() * 2),
         ingress: Math.round(
-          baseIngress +
-            sinVal * (baseIngress * 0.1) +
-            Math.random() * (baseIngress * 0.05),
+          baseIngress + sinVal * (baseIngress * 0.1) + Math.random() * (baseIngress * 0.05)
         ),
       };
     });
@@ -410,9 +398,7 @@ export default function ProjectDetails() {
   const recentDeploys = useMemo(() => {
     if (!project) return [];
     const servicesList = getProjectServices(project.slug);
-    const seed = project.slug
-      .split("")
-      .reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    const seed = project.slug.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
 
     return [
       {
@@ -420,10 +406,7 @@ export default function ProjectDetails() {
         buildNumber: seed + 4829,
         service: servicesList[0]?.name || "service-a",
         status: project.status === "incident" ? "failed" : "success",
-        message:
-          project.status === "incident"
-            ? "Stripe webhook failure"
-            : "deploy succeeded",
+        message: project.status === "incident" ? "Stripe webhook failure" : "deploy succeeded",
         time: "12m ago",
       },
       {
@@ -447,8 +430,7 @@ export default function ProjectDetails() {
 
   const handleToggleMaintenance = () => {
     if (!project) return;
-    const nextStatus =
-      project.status === "maintenance" ? "healthy" : "maintenance";
+    const nextStatus = project.status === "maintenance" ? "healthy" : "maintenance";
     setProject((prev) => (prev ? { ...prev, status: nextStatus } : null));
     toast.success(`Project workspace status changed to ${nextStatus}`);
   };
@@ -464,10 +446,7 @@ export default function ProjectDetails() {
 
   if (loading) {
     return (
-      <DashboardLayout
-        title="Loading Project"
-        subtitle="Fetching configuration details..."
-      >
+      <DashboardLayout title="Loading Project" subtitle="Fetching configuration details...">
         <div className="grid place-items-center min-h-[300px]">
           <RefreshCw className="w-8 h-8 text-primary animate-spin" />
         </div>
@@ -483,12 +462,9 @@ export default function ProjectDetails() {
       >
         <div className="text-center py-12 max-w-sm mx-auto">
           <AlertCircle className="w-12 h-12 text-destructive mx-auto mb-4" />
-          <h3 className="font-display font-semibold text-lg">
-            Project not found
-          </h3>
+          <h3 className="font-display font-semibold text-lg">Project not found</h3>
           <p className="text-sm text-muted-foreground mt-2">
-            The workspace slot you requested does not exist or may have been
-            removed.
+            The workspace slot you requested does not exist or may have been removed.
           </p>
           <Button className="mt-6" asChild>
             <Link to="/projects">
@@ -539,9 +515,7 @@ export default function ProjectDetails() {
             <Activity className="w-3.5 h-3.5 text-primary" />
             <span>Health Score</span>
           </div>
-          <div className="text-xl font-display font-bold text-foreground">
-            {project.health}%
-          </div>
+          <div className="text-xl font-display font-bold text-foreground">{project.health}%</div>
         </div>
 
         <div className="card-surface rounded-lg p-4 border border-border/40 bg-card/40">
@@ -565,9 +539,7 @@ export default function ProjectDetails() {
             <ShieldCheck className="w-3.5 h-3.5 text-primary" />
             <span>Target Uptime</span>
           </div>
-          <div className="text-xl font-display font-bold text-foreground">
-            {project.uptime}%
-          </div>
+          <div className="text-xl font-display font-bold text-foreground">{project.uptime}%</div>
         </div>
 
         <div className="card-surface rounded-lg p-4 border border-border/40 bg-card/40">
@@ -595,9 +567,7 @@ export default function ProjectDetails() {
             <User className="w-3.5 h-3.5 text-primary" />
             <span>Owner Squad</span>
           </div>
-          <div className="text-sm font-semibold text-foreground truncate">
-            {project.owner}
-          </div>
+          <div className="text-sm font-semibold text-foreground truncate">{project.owner}</div>
         </div>
       </div>
 
@@ -609,7 +579,7 @@ export default function ProjectDetails() {
             "py-2.5 px-4 text-xs font-mono uppercase border-b-2 -mb-[2px] transition-colors",
             activeTab === "overview"
               ? "border-primary text-primary font-semibold"
-              : "border-transparent text-muted-foreground hover:text-foreground",
+              : "border-transparent text-muted-foreground hover:text-foreground"
           )}
         >
           Overview
@@ -620,7 +590,7 @@ export default function ProjectDetails() {
             "py-2.5 px-4 text-xs font-mono uppercase border-b-2 -mb-[2px] transition-colors",
             activeTab === "metrics"
               ? "border-primary text-primary font-semibold"
-              : "border-transparent text-muted-foreground hover:text-foreground",
+              : "border-transparent text-muted-foreground hover:text-foreground"
           )}
         >
           Detailed Telemetry
@@ -631,7 +601,7 @@ export default function ProjectDetails() {
             "py-2.5 px-4 text-xs font-mono uppercase border-b-2 -mb-[2px] transition-colors",
             activeTab === "services"
               ? "border-primary text-primary font-semibold"
-              : "border-transparent text-muted-foreground hover:text-foreground",
+              : "border-transparent text-muted-foreground hover:text-foreground"
           )}
         >
           Services ({childServices.length})
@@ -642,7 +612,7 @@ export default function ProjectDetails() {
             "py-2.5 px-4 text-xs font-mono uppercase border-b-2 -mb-[2px] transition-colors",
             activeTab === "logs"
               ? "border-primary text-primary font-semibold"
-              : "border-transparent text-muted-foreground hover:text-foreground",
+              : "border-transparent text-muted-foreground hover:text-foreground"
           )}
         >
           System Console
@@ -659,10 +629,7 @@ export default function ProjectDetails() {
                 <h4 className="font-display font-semibold text-sm text-foreground/90">
                   Cluster Ingress & CPU Overview
                 </h4>
-                <Badge
-                  variant="outline"
-                  className="font-mono text-[10px] text-muted-foreground"
-                >
+                <Badge variant="outline" className="font-mono text-[10px] text-muted-foreground">
                   Rolling 30m
                 </Badge>
               </div>
@@ -671,34 +638,12 @@ export default function ProjectDetails() {
                   <AreaChart data={detailsChartData}>
                     <defs>
                       <linearGradient id="cpuGlow" x1="0" y1="0" x2="0" y2="1">
-                        <stop
-                          offset="0%"
-                          stopColor="hsl(var(--primary))"
-                          stopOpacity={0.25}
-                        />
-                        <stop
-                          offset="100%"
-                          stopColor="hsl(var(--primary))"
-                          stopOpacity={0}
-                        />
+                        <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.25} />
+                        <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                       </linearGradient>
-                      <linearGradient
-                        id="ingressGlow"
-                        x1="0"
-                        y1="0"
-                        x2="0"
-                        y2="1"
-                      >
-                        <stop
-                          offset="0%"
-                          stopColor="hsl(var(--accent))"
-                          stopOpacity={0.2}
-                        />
-                        <stop
-                          offset="100%"
-                          stopColor="hsl(var(--accent))"
-                          stopOpacity={0}
-                        />
+                      <linearGradient id="ingressGlow" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="hsl(var(--accent))" stopOpacity={0.2} />
+                        <stop offset="100%" stopColor="hsl(var(--accent))" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid
@@ -706,12 +651,7 @@ export default function ProjectDetails() {
                       stroke="rgba(255,255,255,0.03)"
                       vertical={false}
                     />
-                    <XAxis
-                      dataKey="name"
-                      stroke="#666"
-                      fontSize={9}
-                      className="font-mono"
-                    />
+                    <XAxis dataKey="name" stroke="#666" fontSize={9} className="font-mono" />
                     <YAxis stroke="#666" fontSize={9} className="font-mono" />
                     <Tooltip
                       contentStyle={{
@@ -765,8 +705,8 @@ export default function ProjectDetails() {
                 Infrastructure Components Stack
               </h4>
               <p className="text-xs text-muted-foreground mb-4">
-                These container slots are provisioned and synchronized
-                dynamically in the active workspace.
+                These container slots are provisioned and synchronized dynamically in the active
+                workspace.
               </p>
               <div className="flex flex-col gap-2">
                 {project.infra.map((inf, idx) => (
@@ -775,9 +715,7 @@ export default function ProjectDetails() {
                     className="flex items-center justify-between p-2 rounded bg-muted/20 border border-border/30 hover:border-primary/20 transition-colors"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs text-zinc-400">
-                        0{idx + 1}.
-                      </span>
+                      <span className="font-mono text-xs text-zinc-400">0{idx + 1}.</span>
                       <span className="font-semibold text-xs text-foreground/90 font-mono">
                         {inf}
                       </span>
@@ -809,29 +747,19 @@ export default function ProjectDetails() {
                         <span
                           className={cn(
                             "w-2 h-2 rounded-full",
-                            dep.status === "success"
-                              ? "bg-emerald-500"
-                              : "bg-red-500 animate-pulse",
+                            dep.status === "success" ? "bg-emerald-500" : "bg-red-500 animate-pulse"
                           )}
                         />
                         <span className="font-mono font-medium">
-                          Build #{dep.buildNumber} - {dep.service} (
-                          {dep.message})
+                          Build #{dep.buildNumber} - {dep.service} ({dep.message})
                         </span>
                       </div>
-                      <span className="text-muted-foreground font-mono">
-                        {dep.time}
-                      </span>
+                      <span className="text-muted-foreground font-mono">{dep.time}</span>
                     </div>
                   ))}
                 </div>
               </div>
-              <Button
-                size="sm"
-                variant="outline"
-                className="w-full mt-4"
-                asChild
-              >
+              <Button size="sm" variant="outline" className="w-full mt-4" asChild>
                 <Link to="/activity">View Complete Activity Log</Link>
               </Button>
             </div>
@@ -850,9 +778,7 @@ export default function ProjectDetails() {
                 Multi-variable monitoring matrices across containers.
               </p>
             </div>
-            <Badge className="bg-primary/10 text-primary border-primary/20">
-              Live Syncing
-            </Badge>
+            <Badge className="bg-primary/10 text-primary border-primary/20">Live Syncing</Badge>
           </div>
 
           <div className="grid md:grid-cols-2 gap-6">
@@ -864,16 +790,8 @@ export default function ProjectDetails() {
                 <AreaChart data={detailsChartData}>
                   <defs>
                     <linearGradient id="cpuGlowTab" x1="0" y1="0" x2="0" y2="1">
-                      <stop
-                        offset="0%"
-                        stopColor="hsl(var(--primary))"
-                        stopOpacity={0.2}
-                      />
-                      <stop
-                        offset="100%"
-                        stopColor="hsl(var(--primary))"
-                        stopOpacity={0}
-                      />
+                      <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.2} />
+                      <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid
@@ -951,9 +869,7 @@ export default function ProjectDetails() {
                     <h4 className="font-display font-semibold text-sm text-foreground/90">
                       {srv.name}
                     </h4>
-                    <p className="text-[10px] text-muted-foreground font-mono">
-                      {srv.type}
-                    </p>
+                    <p className="text-[10px] text-muted-foreground font-mono">{srv.type}</p>
                   </div>
                 </div>
                 <Badge
@@ -963,7 +879,7 @@ export default function ProjectDetails() {
                       ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
                       : srv.status === "degraded"
                         ? "bg-amber-500/10 text-amber-400 border-amber-500/20"
-                        : "bg-red-500/10 text-red-400 border-red-500/20 animate-pulse",
+                        : "bg-red-500/10 text-red-400 border-red-500/20 animate-pulse"
                   )}
                 >
                   {srv.status}
@@ -972,20 +888,12 @@ export default function ProjectDetails() {
 
               <div className="grid grid-cols-2 gap-2 text-center border-t border-border/20 pt-4 mt-2">
                 <div>
-                  <div className="font-display font-bold text-xs text-foreground">
-                    {srv.cpu}%
-                  </div>
-                  <div className="text-[9px] uppercase text-muted-foreground font-mono">
-                    CPU
-                  </div>
+                  <div className="font-display font-bold text-xs text-foreground">{srv.cpu}%</div>
+                  <div className="text-[9px] uppercase text-muted-foreground font-mono">CPU</div>
                 </div>
                 <div>
-                  <div className="font-display font-bold text-xs text-foreground">
-                    {srv.memory}
-                  </div>
-                  <div className="text-[9px] uppercase text-muted-foreground font-mono">
-                    RAM
-                  </div>
+                  <div className="font-display font-bold text-xs text-foreground">{srv.memory}</div>
+                  <div className="text-[9px] uppercase text-muted-foreground font-mono">RAM</div>
                 </div>
               </div>
             </div>
