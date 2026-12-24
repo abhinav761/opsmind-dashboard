@@ -49,8 +49,10 @@ export function useAgentActivity(limit = 100) {
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "agent_activity" },
         (payload) => {
-          setEvents((prev) => [payload.new as AgentEvent, ...prev].slice(0, limit));
-        }
+          setEvents((prev) =>
+            [payload.new as AgentEvent, ...prev].slice(0, limit),
+          );
+        },
       )
       .subscribe((status) => setLive(status === "SUBSCRIBED"));
     return () => {
@@ -63,13 +65,16 @@ export function useAgentActivity(limit = 100) {
     const errors = events.filter((e) => e.status === "error").length;
     const counts = new Map<string, number>();
     events.forEach((e) => counts.set(e.tool, (counts.get(e.tool) ?? 0) + 1));
-    const topTool = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+    const topTool =
+      [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
     return {
       total,
       errors,
       errorRate: total ? Math.round((errors / total) * 1000) / 10 : 0,
       avgDuration: total
-        ? Math.round(events.reduce((a, e) => a + (e.duration_ms ?? 0), 0) / total)
+        ? Math.round(
+            events.reduce((a, e) => a + (e.duration_ms ?? 0), 0) / total,
+          )
         : 0,
       agents: [...new Set(events.map((e) => e.agent))],
       topTool,
@@ -77,7 +82,10 @@ export function useAgentActivity(limit = 100) {
     };
   }, [events]);
 
-  const alerts = useMemo(() => events.filter((e) => e.status === "error"), [events]);
+  const alerts = useMemo(
+    () => events.filter((e) => e.status === "error"),
+    [events],
+  );
 
   return { events, alerts, stats, loading, live, refresh: load };
 }

@@ -45,7 +45,9 @@ export default function ActivityPage() {
     setPaused,
   } = useDashboardFilters();
 
-  const [filter, setFilter] = useState<"all" | "error" | "deploy" | "warn" | "agent">("all");
+  const [filter, setFilter] = useState<
+    "all" | "error" | "deploy" | "warn" | "agent"
+  >("all");
   const [search, setSearch] = useState("");
   const [entries, setEntries] = useState<Entry[]>([]);
 
@@ -58,9 +60,13 @@ export default function ActivityPage() {
     paused,
     onMessage: (msg) => {
       if (msg.type === "log") {
-        setEntries((p) => [{ kind: "log" as const, ...msg.payload }, ...p].slice(0, 200));
+        setEntries((p) =>
+          [{ kind: "log" as const, ...msg.payload }, ...p].slice(0, 200),
+        );
       } else if (msg.type === "deploy") {
-        setEntries((p) => [{ kind: "deploy" as const, ...msg.payload }, ...p].slice(0, 200));
+        setEntries((p) =>
+          [{ kind: "deploy" as const, ...msg.payload }, ...p].slice(0, 200),
+        );
       }
     },
   });
@@ -68,14 +74,18 @@ export default function ActivityPage() {
   const { events: agentEvents, alerts: agentAlerts } = useAgentActivity(80);
 
   const matchesService = (svc: string) =>
-    selectedServices.length === 0 || (selectedServices as string[]).includes(svc);
+    selectedServices.length === 0 ||
+    (selectedServices as string[]).includes(svc);
   const matchesEnv = (env: string) =>
     selectedEnvs.length === 0 || (selectedEnvs as string[]).includes(env);
 
   const merged = useMemo<Entry[]>(() => {
-    const agents: Entry[] = agentEvents.map((e) => ({ kind: "agent" as const, ...e }));
+    const agents: Entry[] = agentEvents.map((e) => ({
+      kind: "agent" as const,
+      ...e,
+    }));
     return [...entries, ...agents].sort(
-      (a, b) => new Date(b.at).getTime() - new Date(a.at).getTime()
+      (a, b) => new Date(b.at).getTime() - new Date(a.at).getTime(),
     );
   }, [entries, agentEvents]);
 
@@ -92,7 +102,8 @@ export default function ActivityPage() {
           )
         )
           return false;
-        if (filter === "warn" && !(e.kind === "log" && e.level === "warn")) return false;
+        if (filter === "warn" && !(e.kind === "log" && e.level === "warn"))
+          return false;
         if (filter === "deploy" && e.kind !== "deploy") return false;
         if (filter === "agent" && e.kind !== "agent") return false;
         if (search) {
@@ -106,7 +117,7 @@ export default function ActivityPage() {
         }
         return true;
       }),
-    [merged, filter, search, selectedServices, selectedEnvs]
+    [merged, filter, search, selectedServices, selectedEnvs],
   );
 
   const handleExport = () => {
@@ -148,20 +159,33 @@ export default function ActivityPage() {
             `${e.duration_ms}ms`,
           ];
         } else {
-          return [time, "LOG", e.level || "", e.service || "", e.message || "", "", ""];
+          return [
+            time,
+            "LOG",
+            e.level || "",
+            e.service || "",
+            e.message || "",
+            "",
+            "",
+          ];
         }
       });
 
       const csvContent = [
         headers.join(","),
-        ...rows.map((row) => row.map((val) => `"${String(val).replace(/"/g, '""')}"`).join(",")),
+        ...rows.map((row) =>
+          row.map((val) => `"${String(val).replace(/"/g, '""')}"`).join(","),
+        ),
       ].join("\n");
 
       const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.setAttribute("href", url);
-      const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, "-");
+      const timestamp = new Date()
+        .toISOString()
+        .slice(0, 19)
+        .replace(/:/g, "-");
       link.setAttribute("download", `opsmind-activity-${timestamp}.csv`);
       document.body.appendChild(link);
       link.click();
@@ -222,7 +246,12 @@ export default function ActivityPage() {
               </>
             )}
           </Button>
-          <Button variant="outline" size="sm" onClick={handleExport} className="h-8 text-xs">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExport}
+            className="h-8 text-xs"
+          >
             <Download className="w-3.5 h-3.5 mr-1.5" />
             Export
           </Button>
@@ -234,10 +263,12 @@ export default function ActivityPage() {
           <Bot className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
           <div className="text-xs font-mono">
             <p className="text-destructive font-semibold">
-              {agentAlerts.length} failed agent tool call{agentAlerts.length > 1 ? "s" : ""}
+              {agentAlerts.length} failed agent tool call
+              {agentAlerts.length > 1 ? "s" : ""}
             </p>
             <p className="text-muted-foreground mt-0.5">
-              latest: {agentAlerts[0].summary ?? agentAlerts[0].tool} · {agentAlerts[0].agent}
+              latest: {agentAlerts[0].summary ?? agentAlerts[0].tool} ·{" "}
+              {agentAlerts[0].agent}
             </p>
           </div>
           <Button
@@ -271,7 +302,7 @@ export default function ActivityPage() {
                 "px-3 py-1 rounded text-xs font-mono uppercase transition-colors",
                 filter === f
                   ? "bg-card text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               {f}
@@ -290,7 +321,7 @@ export default function ActivityPage() {
                   ? "text-primary"
                   : wsState === "connecting"
                     ? "text-warning"
-                    : "text-destructive"
+                    : "text-destructive",
               )}
             >
               {wsState}
@@ -299,11 +330,17 @@ export default function ActivityPage() {
               <span className="ml-2 text-foreground/60">
                 · filtered to
                 {selectedServices.length > 0 && (
-                  <span className="text-primary"> {selectedServices.length} svc</span>
+                  <span className="text-primary">
+                    {" "}
+                    {selectedServices.length} svc
+                  </span>
                 )}
                 {selectedServices.length > 0 && selectedEnvs.length > 0 && " /"}
                 {selectedEnvs.length > 0 && (
-                  <span className="text-primary"> {selectedEnvs.join(",")}</span>
+                  <span className="text-primary">
+                    {" "}
+                    {selectedEnvs.join(",")}
+                  </span>
                 )}
               </span>
             )}
@@ -312,13 +349,17 @@ export default function ActivityPage() {
             variant="outline"
             className={cn(
               "text-[10px] font-mono",
-              !paused && wsState === "open" && "border-primary/40 text-primary"
+              !paused && wsState === "open" && "border-primary/40 text-primary",
             )}
           >
             {!paused && wsState === "open" && (
               <span className="pulse-dot w-1.5 h-1.5 rounded-full bg-primary text-primary mr-1.5 inline-block" />
             )}
-            {paused ? "PAUSED" : wsState === "open" ? "STREAMING" : wsState.toUpperCase()}
+            {paused
+              ? "PAUSED"
+              : wsState === "open"
+                ? "STREAMING"
+                : wsState.toUpperCase()}
           </Badge>
         </div>
         <div className="divide-y divide-border/40 max-h-[60vh] overflow-auto">
@@ -340,11 +381,13 @@ export default function ActivityPage() {
                     All events filtered out
                   </p>
                   <p className="text-[11px] text-muted-foreground font-mono mt-1 max-w-md">
-                    There are {entries.length} total events in memory, but none match your current
-                    search query, service, environment, or event-type filters.
+                    There are {entries.length} total events in memory, but none
+                    match your current search query, service, environment, or
+                    event-type filters.
                   </p>
                   <div className="flex gap-2 mt-4">
-                    {(selectedServices.length > 0 || selectedEnvs.length > 0) && (
+                    {(selectedServices.length > 0 ||
+                      selectedEnvs.length > 0) && (
                       <Button
                         variant="outline"
                         size="sm"
@@ -404,21 +447,25 @@ function TimelineRow({ entry }: { entry: Entry }) {
         <Bot
           className={cn(
             "w-3.5 h-3.5 mt-0.5 shrink-0",
-            entry.status === "error" ? "text-destructive" : "text-accent"
+            entry.status === "error" ? "text-destructive" : "text-accent",
           )}
         />
         <span
           className={cn(
             "w-12 shrink-0 uppercase text-[10px] font-semibold",
-            entry.status === "error" ? "text-destructive" : "text-accent"
+            entry.status === "error" ? "text-destructive" : "text-accent",
           )}
         >
           AGENT
         </span>
         <span className="text-foreground shrink-0">{entry.agent}</span>
         <span className="text-primary shrink-0">{entry.tool}</span>
-        <span className="text-muted-foreground truncate">{entry.summary ?? ""}</span>
-        <span className="ml-auto text-muted-foreground/70 shrink-0">{entry.duration_ms}ms</span>
+        <span className="text-muted-foreground truncate">
+          {entry.summary ?? ""}
+        </span>
+        <span className="ml-auto text-muted-foreground/70 shrink-0">
+          {entry.duration_ms}ms
+        </span>
       </div>
     );
   }
@@ -433,7 +480,7 @@ function TimelineRow({ entry }: { entry: Entry }) {
               ? "text-destructive"
               : entry.status === "running"
                 ? "text-accent"
-                : "text-primary"
+                : "text-primary",
           )}
         />
         <span className="w-12 shrink-0 uppercase text-[10px] font-semibold text-muted-foreground">
@@ -477,7 +524,7 @@ function TimelineRow({ entry }: { entry: Entry }) {
           entry.level === "error" && "text-destructive",
           entry.level === "warn" && "text-warning",
           entry.level === "info" && "text-info",
-          entry.level === "debug" && "text-muted-foreground"
+          entry.level === "debug" && "text-muted-foreground",
         )}
       >
         {entry.level}

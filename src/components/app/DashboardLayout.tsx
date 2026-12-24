@@ -70,7 +70,9 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
         const saved = localStorage.getItem("om_settings_members");
         if (saved) {
           const list = JSON.parse(saved);
-          const current = list.find((m: any) => m.email.toLowerCase() === user.email.toLowerCase());
+          const current = list.find(
+            (m: any) => m.email.toLowerCase() === user.email.toLowerCase(),
+          );
           if (current) {
             setMemberProfile(current);
             setIsPendingInvite(current.status === "pending");
@@ -91,12 +93,12 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
         const updated = list.map((m: any) =>
           m.email.toLowerCase() === user.email.toLowerCase()
             ? { ...m, status: "active" as const }
-            : m
+            : m,
         );
         localStorage.setItem("om_settings_members", JSON.stringify(updated));
         setIsPendingInvite(false);
         toast.success(
-          "Welcome! You have successfully accepted the invitation and joined the workspace."
+          "Welcome! You have successfully accepted the invitation and joined the workspace.",
         );
         window.location.reload();
       }
@@ -125,7 +127,8 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
       statusDotColor = "bg-warning text-warning animate-pulse";
     } else {
       statusText = "system status: info";
-      statusDotColor = "bg-muted-foreground text-muted-foreground animate-pulse";
+      statusDotColor =
+        "bg-muted-foreground text-muted-foreground animate-pulse";
     }
   }
 
@@ -162,10 +165,13 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
 
           // Trigger live toast notifications for incident events
           if (payload.eventType === "INSERT") {
-            toast.error(`[${newInc.severity.toUpperCase()}] New Incident: ${newInc.title}`, {
-              id: `incident-${newInc.id}-${newInc.status}`,
-              description: `Service: ${newInc.service}`,
-            });
+            toast.error(
+              `[${newInc.severity.toUpperCase()}] New Incident: ${newInc.title}`,
+              {
+                id: `incident-${newInc.id}-${newInc.status}`,
+                description: `Service: ${newInc.service}`,
+              },
+            );
           } else if (payload.eventType === "UPDATE") {
             if (newInc && oldInc && newInc.status !== oldInc.status) {
               if (newInc.status === "resolved") {
@@ -198,7 +204,7 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
             }
             return [data, ...prev];
           });
-        }
+        },
       )
       .subscribe();
 
@@ -208,7 +214,10 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
   }, []);
 
   const displayName =
-    user?.user_metadata?.display_name || user?.user_metadata?.full_name || user?.email || "User";
+    user?.user_metadata?.display_name ||
+    user?.user_metadata?.full_name ||
+    user?.email ||
+    "User";
   const initials = displayName
     .split(" ")
     .map((n: string) => n[0])
@@ -225,7 +234,10 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
             <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
             <div className="hidden md:flex items-center gap-2 ml-2 text-xs text-muted-foreground font-mono">
               <span
-                className={cn("pulse-dot inline-block w-1.5 h-1.5 rounded-full", statusDotColor)}
+                className={cn(
+                  "pulse-dot inline-block w-1.5 h-1.5 rounded-full",
+                  statusDotColor,
+                )}
               />
               <span>{statusText}</span>
             </div>
@@ -251,33 +263,60 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
                 <option value="all" className="bg-background text-foreground">
                   All applications
                 </option>
-                <option value="api-core" className="bg-background text-foreground">
+                <option
+                  value="api-core"
+                  className="bg-background text-foreground"
+                >
                   api-core
                 </option>
-                <option value="edge-gateway" className="bg-background text-foreground">
+                <option
+                  value="edge-gateway"
+                  className="bg-background text-foreground"
+                >
                   edge-gateway
                 </option>
-                <option value="auth-service" className="bg-background text-foreground">
+                <option
+                  value="auth-service"
+                  className="bg-background text-foreground"
+                >
                   auth-service
                 </option>
-                <option value="event-bus" className="bg-background text-foreground">
+                <option
+                  value="event-bus"
+                  className="bg-background text-foreground"
+                >
                   event-bus
                 </option>
-                <option value="metrics-ingest" className="bg-background text-foreground">
+                <option
+                  value="metrics-ingest"
+                  className="bg-background text-foreground"
+                >
                   metrics-ingest
                 </option>
-                <option value="postgres-primary" className="bg-background text-foreground">
+                <option
+                  value="postgres-primary"
+                  className="bg-background text-foreground"
+                >
                   postgres-primary
                 </option>
-                <option value="redis-cluster" className="bg-background text-foreground">
+                <option
+                  value="redis-cluster"
+                  className="bg-background text-foreground"
+                >
                   redis-cluster
                 </option>
-                <option value="anomaly-detector" className="bg-background text-foreground">
+                <option
+                  value="anomaly-detector"
+                  className="bg-background text-foreground"
+                >
                   anomaly-detector
                 </option>
               </select>
 
-              <div className="relative flex-grow cursor-pointer" onClick={() => setOpen(true)}>
+              <div
+                className="relative flex-grow cursor-pointer"
+                onClick={() => setOpen(true)}
+              >
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                 <Input
                   placeholder="Search services, deploys, logs..."
@@ -299,7 +338,8 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
                   className="h-8 w-8 text-muted-foreground relative mr-2"
                 >
                   <Bell className="w-4 h-4" />
-                  {incidents.filter((i) => i.status !== "resolved").length > 0 && (
+                  {incidents.filter((i) => i.status !== "resolved").length >
+                    0 && (
                     <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-destructive animate-pulse" />
                   )}
                 </Button>
@@ -311,17 +351,23 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
               >
                 <DropdownMenuLabel className="font-display font-semibold flex items-center justify-between text-xs py-2 px-3 text-foreground">
                   <span>
-                    Active incidents ({incidents.filter((i) => i.status !== "resolved").length})
+                    Active incidents (
+                    {incidents.filter((i) => i.status !== "resolved").length})
                   </span>
-                  {incidents.filter((i) => i.status !== "resolved").length > 0 && (
-                    <Badge variant="destructive" className="text-[9px] uppercase scale-90">
+                  {incidents.filter((i) => i.status !== "resolved").length >
+                    0 && (
+                    <Badge
+                      variant="destructive"
+                      className="text-[9px] uppercase scale-90"
+                    >
                       critical
                     </Badge>
                   )}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="bg-border/50" />
                 <div className="max-h-64 overflow-y-auto divide-y divide-border/30">
-                  {incidents.filter((i) => i.status !== "resolved").length === 0 ? (
+                  {incidents.filter((i) => i.status !== "resolved").length ===
+                  0 ? (
                     <div className="text-center py-6 text-xs text-muted-foreground font-mono">
                       No active incidents
                     </div>
@@ -334,14 +380,29 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
                           className="p-3 text-xs flex flex-col gap-1.5 hover:bg-muted/20 cursor-pointer"
                           onClick={() => {
                             if (window.location.pathname !== "/dashboard") {
-                              navigate(`/dashboard?highlightIncident=${inc.id}`);
+                              navigate(
+                                `/dashboard?highlightIncident=${inc.id}`,
+                              );
                             } else {
-                              const el = document.getElementById(`incident-${inc.id}`);
+                              const el = document.getElementById(
+                                `incident-${inc.id}`,
+                              );
                               if (el) {
-                                el.scrollIntoView({ behavior: "smooth", block: "center" });
-                                el.classList.add("ring-2", "ring-primary", "animate-pulse");
+                                el.scrollIntoView({
+                                  behavior: "smooth",
+                                  block: "center",
+                                });
+                                el.classList.add(
+                                  "ring-2",
+                                  "ring-primary",
+                                  "animate-pulse",
+                                );
                                 setTimeout(() => {
-                                  el.classList.remove("ring-2", "ring-primary", "animate-pulse");
+                                  el.classList.remove(
+                                    "ring-2",
+                                    "ring-primary",
+                                    "animate-pulse",
+                                  );
                                 }, 3000);
                               }
                             }
@@ -356,7 +417,7 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
                                     ? "bg-destructive"
                                     : inc.severity === "sev2"
                                       ? "bg-warning"
-                                      : "bg-muted-foreground"
+                                      : "bg-muted-foreground",
                                 )}
                               />
                               {inc.severity} · {inc.service}
@@ -364,30 +425,40 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
                             <span className="text-[9px] text-muted-foreground font-mono">
                               {Math.max(
                                 0,
-                                Math.round((Date.now() - new Date(inc.at).getTime()) / 60000)
+                                Math.round(
+                                  (Date.now() - new Date(inc.at).getTime()) /
+                                    60000,
+                                ),
                               )}
                               m ago
                             </span>
                           </div>
-                          <p className="font-medium text-foreground/90 truncate">{inc.title}</p>
+                          <p className="font-medium text-foreground/90 truncate">
+                            {inc.title}
+                          </p>
                           <div className="flex justify-end gap-1.5 pt-1">
                             <button
                               onClick={async (e) => {
                                 e.stopPropagation();
                                 try {
-                                  const nextStatus = inc.status === "open" ? "ack" : "resolved";
+                                  const nextStatus =
+                                    inc.status === "open" ? "ack" : "resolved";
                                   const { error } = await supabase
                                     .from("telemetry_incidents")
                                     .update({ status: nextStatus })
                                     .eq("id", inc.id);
                                   if (error) throw error;
                                 } catch (err: any) {
-                                  toast.error(err.message || "Failed to update incident");
+                                  toast.error(
+                                    err.message || "Failed to update incident",
+                                  );
                                 }
                               }}
                               className="px-2 py-0.5 rounded bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 text-[9px] font-mono uppercase transition-colors"
                             >
-                              {inc.status === "open" ? "Acknowledge" : "Resolve"}
+                              {inc.status === "open"
+                                ? "Acknowledge"
+                                : "Resolve"}
                             </button>
                           </div>
                         </div>
@@ -428,7 +499,9 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
                         user?.user_metadata?.full_name ||
                         "User"}
                     </p>
-                    <p className="text-xs leading-none text-muted-foreground">{user?.email}</p>
+                    <p className="text-xs leading-none text-muted-foreground">
+                      {user?.email}
+                    </p>
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="bg-border/50" />
@@ -478,11 +551,19 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
               <div className="px-6 lg:px-8 pt-8 pb-6 flex items-start justify-between gap-4 flex-wrap">
                 <div>
                   {title && (
-                    <h1 className="font-display text-2xl lg:text-3xl font-bold">{title}</h1>
+                    <h1 className="font-display text-2xl lg:text-3xl font-bold">
+                      {title}
+                    </h1>
                   )}
-                  {subtitle && <p className="text-sm text-muted-foreground/90 mt-1">{subtitle}</p>}
+                  {subtitle && (
+                    <p className="text-sm text-muted-foreground/90 mt-1">
+                      {subtitle}
+                    </p>
+                  )}
                 </div>
-                {actions && <div className="flex items-center gap-2">{actions}</div>}
+                {actions && (
+                  <div className="flex items-center gap-2">{actions}</div>
+                )}
               </div>
             )}
             <div className="px-6 lg:px-8 pb-12">{children}</div>
@@ -547,7 +628,9 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
 
           <CommandGroup heading="Services / Applications">
             {services
-              .filter((s) => headerService === "all" || s.name === headerService)
+              .filter(
+                (s) => headerService === "all" || s.name === headerService,
+              )
               .map((s) => (
                 <CommandItem
                   key={s.id}
@@ -564,7 +647,7 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
                         ? "bg-primary"
                         : s.status === "degraded"
                           ? "bg-warning"
-                          : "bg-destructive"
+                          : "bg-destructive",
                     )}
                   />
                   <span className="font-mono text-xs">{s.name}</span>
@@ -582,14 +665,15 @@ export function DashboardLayout({ children, title, subtitle, actions }: Props) {
               .filter(
                 (i) =>
                   i.status !== "resolved" &&
-                  (headerService === "all" || i.service === headerService)
+                  (headerService === "all" || i.service === headerService),
               )
               .map((inc) => (
                 <CommandItem
                   key={inc.id}
                   onSelect={async () => {
                     try {
-                      const nextStatus = inc.status === "open" ? "ack" : "resolved";
+                      const nextStatus =
+                        inc.status === "open" ? "ack" : "resolved";
                       const { error } = await supabase
                         .from("telemetry_incidents")
                         .update({ status: nextStatus })

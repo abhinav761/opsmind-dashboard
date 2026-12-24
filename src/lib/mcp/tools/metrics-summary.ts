@@ -13,7 +13,10 @@ type MetricRow = {
 };
 
 const avg = (values: number[]) =>
-  values.length ? Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 100) / 100 : 0;
+  values.length
+    ? Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 100) /
+      100
+    : 0;
 
 export default defineTool({
   name: "metrics_summary",
@@ -32,13 +35,20 @@ export default defineTool({
   annotations: { readOnlyHint: true, openWorldHint: false },
   handler: async ({ samples }, ctx) => {
     if (!ctx.isAuthenticated())
-      return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
+      return {
+        content: [{ type: "text", text: "Not authenticated" }],
+        isError: true,
+      };
     const { data, error } = await supabaseForUser(ctx)
       .from("telemetry_metrics")
       .select("at,rps,latency,cpu,mem,net,error_rate")
       .order("at", { ascending: false })
       .limit(samples ?? 60);
-    if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    if (error)
+      return {
+        content: [{ type: "text", text: error.message }],
+        isError: true,
+      };
     const rows = (data ?? []) as MetricRow[];
     if (rows.length === 0)
       return { content: [{ type: "text", text: "No metrics recorded yet." }] };

@@ -50,15 +50,36 @@
     --sidebar-border: 222 20% 10%;
     --sidebar-ring: 160 84% 52%;
 
-    --gradient-primary: linear-gradient(135deg, hsl(160 84% 52%), hsl(190 95% 55%));
+    --gradient-primary: linear-gradient(
+      135deg,
+      hsl(160 84% 52%),
+      hsl(190 95% 55%)
+    );
     --gradient-radial:
-      radial-gradient(circle at 30% 20%, hsl(160 84% 52% / 0.18), transparent 55%),
-      radial-gradient(circle at 80% 80%, hsl(190 95% 55% / 0.15), transparent 50%);
-    --gradient-card: linear-gradient(180deg, hsl(222 22% 9%) 0%, hsl(222 22% 6%) 100%);
-    --gradient-glow: radial-gradient(circle, hsl(160 100% 65% / 0.35), transparent 70%);
+      radial-gradient(
+        circle at 30% 20%,
+        hsl(160 84% 52% / 0.18),
+        transparent 55%
+      ),
+      radial-gradient(
+        circle at 80% 80%,
+        hsl(190 95% 55% / 0.15),
+        transparent 50%
+      );
+    --gradient-card: linear-gradient(
+      180deg,
+      hsl(222 22% 9%) 0%,
+      hsl(222 22% 6%) 100%
+    );
+    --gradient-glow: radial-gradient(
+      circle,
+      hsl(160 100% 65% / 0.35),
+      transparent 70%
+    );
 
     --shadow-glow: 0 0 40px -8px hsl(160 100% 65% / 0.5);
-    --shadow-card: 0 1px 0 0 hsl(0 0% 100% / 0.04) inset, 0 8px 24px -12px hsl(0 0% 0% / 0.6);
+    --shadow-card:
+      0 1px 0 0 hsl(0 0% 100% / 0.04) inset, 0 8px 24px -12px hsl(0 0% 0% / 0.6);
 
     --grid-color: hsl(222 20% 12%);
   }
@@ -160,7 +181,12 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.08), transparent);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      hsl(var(--primary) / 0.08),
+      transparent
+    );
     animation: shimmer 2.5s infinite;
   }
 
@@ -232,7 +258,8 @@
       linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
       linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
     background-size: 48px 48px;
-    transform: perspective(600px) rotateX(55deg) translateY(-25%) translateZ(-120px);
+    transform: perspective(600px) rotateX(55deg) translateY(-25%)
+      translateZ(-120px);
     transform-origin: top center;
     mask-image: linear-gradient(to bottom, black 10%, transparent 80%);
     animation: gridScroll 12s linear infinite;

@@ -1,8 +1,19 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/contexts/AuthContext";
 
-export type Workspace = { id: string; name: string; role: "admin" | "member"; email_from: string | null };
+export type Workspace = {
+  id: string;
+  name: string;
+  role: "admin" | "member";
+  email_from: string | null;
+};
 
 type Ctx = {
   workspaces: Workspace[];
@@ -28,7 +39,9 @@ const KEY = "om_workspace";
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
-  const [currentId, setCurrentId] = useState<string | null>(() => localStorage.getItem(KEY));
+  const [currentId, setCurrentId] = useState<string | null>(() =>
+    localStorage.getItem(KEY),
+  );
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
@@ -42,12 +55,27 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       .from("workspace_members")
       .select("role, workspaces(id,name,email_from)")
       .eq("user_id", user.id);
-    let list = ((data ?? []) as unknown as { role: Workspace["role"]; workspaces: Omit<Workspace, "role"> | null }[])
+    let list = (
+      (data ?? []) as unknown as {
+        role: Workspace["role"];
+        workspaces: Omit<Workspace, "role"> | null;
+      }[]
+    )
       .filter((r) => r.workspaces)
       .map((r) => ({ ...r.workspaces!, role: r.role }));
     if (list.length === 0) {
-      const { data: id } = await supabase.rpc("create_workspace", { _name: "My workspace" });
-      if (id) list = [{ id: id as string, name: "My workspace", role: "admin", email_from: null }];
+      const { data: id } = await supabase.rpc("create_workspace", {
+        _name: "My workspace",
+      });
+      if (id)
+        list = [
+          {
+            id: id as string,
+            name: "My workspace",
+            role: "admin",
+            email_from: null,
+          },
+        ];
     }
     setWorkspaces(list);
     setLoading(false);
@@ -58,7 +86,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     void refresh();
   }, [refresh]);
 
-  const current = workspaces.find((w) => w.id === currentId) ?? workspaces[0] ?? null;
+  const current =
+    workspaces.find((w) => w.id === currentId) ?? workspaces[0] ?? null;
 
   const select = (id: string) => {
     localStorage.setItem(KEY, id);
@@ -66,7 +95,9 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   };
 
   const create = async (name: string) => {
-    const { data, error } = await supabase.rpc("create_workspace", { _name: name });
+    const { data, error } = await supabase.rpc("create_workspace", {
+      _name: name,
+    });
     if (error) return null;
     await refresh();
     select(data as string);
@@ -74,7 +105,9 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <WorkspaceContext.Provider value={{ workspaces, current, loading, select, refresh, create }}>
+    <WorkspaceContext.Provider
+      value={{ workspaces, current, loading, select, refresh, create }}
+    >
       {children}
     </WorkspaceContext.Provider>
   );

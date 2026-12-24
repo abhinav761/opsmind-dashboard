@@ -18,10 +18,14 @@ export default function Profile() {
   useEffect(() => {
     if (user) {
       setDisplayNameInput(
-        user?.user_metadata?.display_name || user?.user_metadata?.full_name || ""
+        user?.user_metadata?.display_name ||
+          user?.user_metadata?.full_name ||
+          "",
       );
       setRoleInput(user?.user_metadata?.role || "Engineering lead");
-      setTimezoneInput(user?.user_metadata?.timezone || "UTC−5 / America/New_York");
+      setTimezoneInput(
+        user?.user_metadata?.timezone || "UTC−5 / America/New_York",
+      );
       setAvatarUrlInput(user?.user_metadata?.avatar_url || "");
     }
   }, [user]);
@@ -51,7 +55,10 @@ export default function Profile() {
   };
 
   return (
-    <DashboardLayout title="Edit Profile" subtitle="Manage your public identity in OpsMind">
+    <DashboardLayout
+      title="Edit Profile"
+      subtitle="Manage your public identity in OpsMind"
+    >
       <div className="max-w-2xl mx-auto">
         <section className="card-surface rounded-lg p-6">
           <header className="mb-5">
@@ -63,7 +70,9 @@ export default function Profile() {
           <form onSubmit={handleSaveProfile} className="space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-xs text-muted-foreground">Display name</Label>
+                <Label className="text-xs text-muted-foreground">
+                  Display name
+                </Label>
                 <Input
                   value={displayNameInput}
                   onChange={(e) => setDisplayNameInput(e.target.value)}
@@ -89,7 +98,9 @@ export default function Profile() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs text-muted-foreground">Timezone</Label>
+                <Label className="text-xs text-muted-foreground">
+                  Timezone
+                </Label>
                 <Input
                   value={timezoneInput}
                   onChange={(e) => setTimezoneInput(e.target.value)}
@@ -97,7 +108,9 @@ export default function Profile() {
                 />
               </div>
               <div className="space-y-1.5 md:col-span-2">
-                <Label className="text-xs text-muted-foreground">Avatar URL</Label>
+                <Label className="text-xs text-muted-foreground">
+                  Avatar URL
+                </Label>
                 <Input
                   value={avatarUrlInput}
                   onChange={(e) => setAvatarUrlInput(e.target.value)}

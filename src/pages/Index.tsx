@@ -45,7 +45,10 @@ export default function Index() {
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <Logo />
           <div className="flex items-center gap-4 md:gap-8 text-xs md:text-sm text-muted-foreground">
-            <a href="#features" className="hover:text-foreground transition-colors">
+            <a
+              href="#features"
+              className="hover:text-foreground transition-colors"
+            >
               Features
             </a>
             <Link
@@ -54,10 +57,16 @@ export default function Index() {
             >
               Guide
             </Link>
-            <a href="#platform" className="hover:text-foreground transition-colors">
+            <a
+              href="#platform"
+              className="hover:text-foreground transition-colors"
+            >
               Platform
             </a>
-            <a href="#architecture" className="hover:text-foreground transition-colors">
+            <a
+              href="#architecture"
+              className="hover:text-foreground transition-colors"
+            >
               Architecture
             </a>
             <a href="#docs" className="hover:text-foreground transition-colors">
@@ -104,8 +113,9 @@ export default function Index() {
                 <span className="glow-text">engineering teams.</span>
               </h1>
               <p className="mt-8 text-lg lg:text-xl text-muted-foreground max-w-2xl leading-relaxed">
-                OpsMind unifies realtime infrastructure monitoring, deploy intelligence, and
-                workflow analytics into one dark, fast, and beautifully designed command surface.
+                OpsMind unifies realtime infrastructure monitoring, deploy
+                intelligence, and workflow analytics into one dark, fast, and
+                beautifully designed command surface.
               </p>
 
               <div className="mt-8">
@@ -185,16 +195,20 @@ export default function Index() {
               </div>
               <div className="grid grid-cols-12 gap-px bg-border">
                 <div className="col-span-3 bg-sidebar p-4 hidden md:block">
-                  {["Dashboard", "Projects", "Architecture", "Activity", "Analytics"].map(
-                    (i, idx) => (
-                      <div
-                        key={i}
-                        className={`text-xs py-2 px-2 rounded ${idx === 0 ? "bg-sidebar-accent text-foreground border-l-2 border-primary" : "text-muted-foreground"}`}
-                      >
-                        {i}
-                      </div>
-                    )
-                  )}
+                  {[
+                    "Dashboard",
+                    "Projects",
+                    "Architecture",
+                    "Activity",
+                    "Analytics",
+                  ].map((i, idx) => (
+                    <div
+                      key={i}
+                      className={`text-xs py-2 px-2 rounded ${idx === 0 ? "bg-sidebar-accent text-foreground border-l-2 border-primary" : "text-muted-foreground"}`}
+                    >
+                      {i}
+                    </div>
+                  ))}
                 </div>
                 <div className="col-span-12 md:col-span-9 bg-card p-6">
                   <div className="grid grid-cols-3 gap-4 mb-6">
@@ -210,7 +224,11 @@ export default function Index() {
                         <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
                           {m.l}
                         </div>
-                        <div className={`font-display text-xl font-bold mt-1 ${m.c}`}>{m.v}</div>
+                        <div
+                          className={`font-display text-xl font-bold mt-1 ${m.c}`}
+                        >
+                          {m.v}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -219,8 +237,16 @@ export default function Index() {
                       <AreaChart data={mini}>
                         <defs>
                           <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.5} />
-                            <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                            <stop
+                              offset="0%"
+                              stopColor="hsl(var(--primary))"
+                              stopOpacity={0.5}
+                            />
+                            <stop
+                              offset="100%"
+                              stopColor="hsl(var(--primary))"
+                              stopOpacity={0}
+                            />
                           </linearGradient>
                         </defs>
                         <Area
@@ -254,7 +280,8 @@ export default function Index() {
               Built for engineers who ship.
             </h2>
             <p className="text-muted-foreground mt-4 text-lg">
-              Everything you need to operate modern software — from a single, unified surface.
+              Everything you need to operate modern software — from a single,
+              unified surface.
             </p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-border rounded-xl overflow-hidden border border-border">
@@ -297,7 +324,9 @@ export default function Index() {
               renderStatus={() => (
                 <div className="flex items-center gap-2 mt-4 text-[10px] font-mono text-muted-foreground bg-muted/20 border border-border/50 px-2 py-1 rounded w-full overflow-hidden whitespace-nowrap text-ellipsis">
                   <span className="text-primary font-bold">LOG:</span>
-                  <span>[auth-service] user login request authenticated successfully</span>
+                  <span>
+                    [auth-service] user login request authenticated successfully
+                  </span>
                 </div>
               )}
             />
@@ -341,9 +370,9 @@ export default function Index() {
                 See your stack as one living system.
               </h2>
               <p className="text-muted-foreground mt-5 text-lg leading-relaxed">
-                The architecture canvas renders your fleet as a graph of services, colored by
-                realtime health. Drill into a node to inspect deploys, dependencies, and incident
-                impact in context.
+                The architecture canvas renders your fleet as a graph of
+                services, colored by realtime health. Drill into a node to
+                inspect deploys, dependencies, and incident impact in context.
               </p>
               <ul className="mt-8 space-y-3 text-sm">
                 {[
@@ -352,7 +381,10 @@ export default function Index() {
                   { i: LineChart, t: "Inline latency and error sparklines" },
                   { i: Terminal, t: "One-click drilldown into logs" },
                 ].map((x) => (
-                  <li key={x.t} className="flex items-center gap-3 text-muted-foreground">
+                  <li
+                    key={x.t}
+                    className="flex items-center gap-3 text-muted-foreground"
+                  >
                     <x.i className="w-4 h-4 text-primary" /> {x.t}
                   </li>
                 ))}
@@ -362,7 +394,8 @@ export default function Index() {
                 className="mt-8 bg-gradient-primary text-primary-foreground shadow-glow"
               >
                 <Link to="/architecture">
-                  Explore the architecture map <ArrowRight className="w-4 h-4 ml-1.5" />
+                  Explore the architecture map{" "}
+                  <ArrowRight className="w-4 h-4 ml-1.5" />
                 </Link>
               </Button>
             </div>
@@ -394,22 +427,28 @@ export default function Index() {
                 API & Integration Docs
               </h2>
               <p className="text-muted-foreground mt-5 text-lg leading-relaxed">
-                Integrate your own services with OpsMind's streaming architecture. Connect directly
-                to the Edge telemetry stream or ingest data directly into PostgreSQL.
+                Integrate your own services with OpsMind's streaming
+                architecture. Connect directly to the Edge telemetry stream or
+                ingest data directly into PostgreSQL.
               </p>
               <div className="mt-8 space-y-4">
                 <div>
-                  <h4 className="font-semibold text-sm text-foreground">WebSocket Endpoint</h4>
+                  <h4 className="font-semibold text-sm text-foreground">
+                    WebSocket Endpoint
+                  </h4>
                   <p className="text-xs text-muted-foreground mt-1 font-mono">
                     {getTelemetryUrl()}
                   </p>
                 </div>
                 <div>
-                  <h4 className="font-semibold text-sm text-foreground">Database Ingestion</h4>
+                  <h4 className="font-semibold text-sm text-foreground">
+                    Database Ingestion
+                  </h4>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Insert directly into the <code>public.telemetry_metrics</code> or{" "}
-                    <code>public.telemetry_logs</code> tables to broadcast live updates to all open
-                    dashboards instantly.
+                    Insert directly into the{" "}
+                    <code>public.telemetry_metrics</code> or{" "}
+                    <code>public.telemetry_logs</code> tables to broadcast live
+                    updates to all open dashboards instantly.
                   </p>
                 </div>
               </div>
@@ -423,25 +462,33 @@ export default function Index() {
               </div>
               <div className="space-y-4 text-muted-foreground">
                 <div>
-                  <span className="text-primary"># 1. Install dependencies</span>
+                  <span className="text-primary">
+                    # 1. Install dependencies
+                  </span>
                   <pre className="text-foreground mt-1 bg-muted/40 p-2.5 rounded border border-border/50">
                     npm install
                   </pre>
                 </div>
                 <div>
-                  <span className="text-primary"># 2. Configure environment</span>
+                  <span className="text-primary">
+                    # 2. Configure environment
+                  </span>
                   <pre className="text-foreground mt-1 bg-muted/40 p-2.5 rounded border border-border/50">
                     cp .env.example .env
                   </pre>
                 </div>
                 <div>
-                  <span className="text-primary"># 3. Deploy Supabase DB and Realtime</span>
+                  <span className="text-primary">
+                    # 3. Deploy Supabase DB and Realtime
+                  </span>
                   <pre className="text-foreground mt-1 bg-muted/40 p-2.5 rounded border border-border/50">
                     npx supabase db push
                   </pre>
                 </div>
                 <div>
-                  <span className="text-primary"># 4. Start local development server</span>
+                  <span className="text-primary">
+                    # 4. Start local development server
+                  </span>
                   <pre className="text-foreground mt-1 bg-muted/40 p-2.5 rounded border border-border/50">
                     npm run dev
                   </pre>
@@ -464,7 +511,8 @@ export default function Index() {
                 <span className="glow-text">a senior team.</span>
               </h2>
               <p className="text-muted-foreground mt-5 max-w-xl mx-auto">
-                Open the OpsMind console and explore a fully simulated production stack.
+                Open the OpsMind console and explore a fully simulated
+                production stack.
               </p>
               <Button
                 asChild
@@ -519,7 +567,11 @@ function CliCopyBox() {
         className="ml-3 hover:text-foreground text-muted-foreground/75 transition-colors p-1"
         title="Copy to clipboard"
       >
-        {copied ? <Check className="w-3.5 h-3.5 text-primary" /> : <Copy className="w-3.5 h-3.5" />}
+        {copied ? (
+          <Check className="w-3.5 h-3.5 text-primary" />
+        ) : (
+          <Copy className="w-3.5 h-3.5" />
+        )}
       </button>
     </div>
   );
@@ -613,7 +665,9 @@ function TerminalSandbox() {
           <span className="w-2.5 h-2.5 rounded-full bg-warning/60" />
           <span className="w-2.5 h-2.5 rounded-full bg-primary/60" />
         </div>
-        <span className="text-[10px] text-muted-foreground">opsmind-cli sandbox</span>
+        <span className="text-[10px] text-muted-foreground">
+          opsmind-cli sandbox
+        </span>
         <span className="w-8" />
       </div>
       {/* Output */}
@@ -717,7 +771,10 @@ function RegionHeatmap() {
     },
   ]);
 
-  const [hoveredHost, setHoveredHost] = useState<{ host: Host; regionCode: string } | null>(null);
+  const [hoveredHost, setHoveredHost] = useState<{
+    host: Host;
+    regionCode: string;
+  } | null>(null);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -727,7 +784,7 @@ function RegionHeatmap() {
             if (Math.random() < 0.15) {
               const newCpu = Math.max(
                 10,
-                Math.min(99, host.cpu + (Math.random() < 0.5 ? -10 : 10))
+                Math.min(99, host.cpu + (Math.random() < 0.5 ? -10 : 10)),
               );
               let status: NodeStatus = "healthy";
               if (newCpu > 85) status = "error";
@@ -737,7 +794,7 @@ function RegionHeatmap() {
             return host;
           });
           return { ...reg, hosts: updatedHosts };
-        })
+        }),
       );
     }, 1500);
     return () => clearInterval(timer);
@@ -755,14 +812,18 @@ function RegionHeatmap() {
               <span className="text-[11px] font-bold tracking-wide uppercase text-foreground">
                 {reg.name}
               </span>
-              <span className="text-[9px] font-mono text-muted-foreground">{reg.code}</span>
+              <span className="text-[9px] font-mono text-muted-foreground">
+                {reg.code}
+              </span>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {reg.hosts.map((host) => (
                 <div
                   key={host.id}
                   className="relative group cursor-crosshair"
-                  onMouseEnter={() => setHoveredHost({ host, regionCode: reg.code })}
+                  onMouseEnter={() =>
+                    setHoveredHost({ host, regionCode: reg.code })
+                  }
                   onMouseLeave={() => setHoveredHost(null)}
                 >
                   <div
@@ -785,13 +846,21 @@ function RegionHeatmap() {
         {hoveredHost ? (
           <>
             <div>
-              <span className="text-foreground font-semibold">{hoveredHost.host.name}</span>
-              <span className="text-muted-foreground/60 ml-2">({hoveredHost.regionCode})</span>
+              <span className="text-foreground font-semibold">
+                {hoveredHost.host.name}
+              </span>
+              <span className="text-muted-foreground/60 ml-2">
+                ({hoveredHost.regionCode})
+              </span>
             </div>
             <div className="flex items-center gap-4">
               <span>
                 CPU:{" "}
-                <strong className={hoveredHost.host.cpu > 70 ? "text-warning" : "text-primary"}>
+                <strong
+                  className={
+                    hoveredHost.host.cpu > 70 ? "text-warning" : "text-primary"
+                  }
+                >
                   {hoveredHost.host.cpu}%
                 </strong>
               </span>
@@ -822,7 +891,9 @@ function RegionHeatmap() {
 }
 
 function VisualTabsPreview() {
-  const [activeTab, setActiveTab] = useState<"topology" | "heatmap">("topology");
+  const [activeTab, setActiveTab] = useState<"topology" | "heatmap">(
+    "topology",
+  );
 
   return (
     <div className="card-surface rounded-xl p-6 relative overflow-hidden h-[420px] flex flex-col">
@@ -867,12 +938,54 @@ function VisualTabsPreview() {
 
 function ArchPreview() {
   const nodes = [
-    { id: "gw", x: 50, y: 15, label: "edge-gateway", color: "primary", health: "healthy" },
-    { id: "api", x: 25, y: 45, label: "api-core", color: "primary", health: "healthy" },
-    { id: "auth", x: 75, y: 45, label: "auth-service", color: "primary", health: "healthy" },
-    { id: "db", x: 15, y: 80, label: "postgres-db", color: "accent", health: "healthy" },
-    { id: "cache", x: 50, y: 80, label: "redis-cache", color: "accent", health: "healthy" },
-    { id: "q", x: 85, y: 80, label: "event-bus", color: "warning", health: "warn" },
+    {
+      id: "gw",
+      x: 50,
+      y: 15,
+      label: "edge-gateway",
+      color: "primary",
+      health: "healthy",
+    },
+    {
+      id: "api",
+      x: 25,
+      y: 45,
+      label: "api-core",
+      color: "primary",
+      health: "healthy",
+    },
+    {
+      id: "auth",
+      x: 75,
+      y: 45,
+      label: "auth-service",
+      color: "primary",
+      health: "healthy",
+    },
+    {
+      id: "db",
+      x: 15,
+      y: 80,
+      label: "postgres-db",
+      color: "accent",
+      health: "healthy",
+    },
+    {
+      id: "cache",
+      x: 50,
+      y: 80,
+      label: "redis-cache",
+      color: "accent",
+      health: "healthy",
+    },
+    {
+      id: "q",
+      x: 85,
+      y: 80,
+      label: "event-bus",
+      color: "warning",
+      health: "warn",
+    },
   ];
   const links = [
     ["gw", "api"],
@@ -893,7 +1006,11 @@ function ArchPreview() {
   }, []);
 
   return (
-    <svg viewBox="0 0 100 100" className="w-full h-full relative" preserveAspectRatio="none">
+    <svg
+      viewBox="0 0 100 100"
+      className="w-full h-full relative"
+      preserveAspectRatio="none"
+    >
       {links.map(([a, b], i) => {
         const from = pos[a];
         const to = pos[b];
@@ -930,7 +1047,11 @@ function ArchPreview() {
             cx={n.x}
             cy={n.y}
             r="3.5"
-            fill={n.health === "warn" ? "hsl(var(--warning))" : `hsl(var(--${n.color}))`}
+            fill={
+              n.health === "warn"
+                ? "hsl(var(--warning))"
+                : `hsl(var(--${n.color}))`
+            }
             opacity="0.2"
             className="group-hover:scale-125 transition-transform duration-300"
           />
@@ -938,7 +1059,11 @@ function ArchPreview() {
             cx={n.x}
             cy={n.y}
             r="1.6"
-            fill={n.health === "warn" ? "hsl(var(--warning))" : `hsl(var(--${n.color}))`}
+            fill={
+              n.health === "warn"
+                ? "hsl(var(--warning))"
+                : `hsl(var(--${n.color}))`
+            }
           />
           <text
             x={n.x}
@@ -964,7 +1089,9 @@ function FeatureCard({ icon: Icon, title, desc, renderStatus }: FeatureItem) {
           <Icon className="w-4 h-4" />
         </div>
         <h3 className="font-display text-lg font-semibold">{title}</h3>
-        <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{desc}</p>
+        <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
+          {desc}
+        </p>
       </div>
       {renderStatus?.()}
     </div>
@@ -991,7 +1118,7 @@ function ScrollReveal({
           observer.unobserve(entry.target);
         }
       },
-      { threshold: 0.05 }
+      { threshold: 0.05 },
     );
 
     if (ref.current) {

@@ -5,7 +5,15 @@ import { services, type Service } from "@/lib/mock";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StatusDot } from "@/components/app/StatusDot";
-import { Boxes, Database, Globe, Layers, Server, Workflow, X } from "lucide-react";
+import {
+  Boxes,
+  Database,
+  Globe,
+  Layers,
+  Server,
+  Workflow,
+  X,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useDashboardFilters } from "@/hooks/useDashboardFilters";
 import {
@@ -43,15 +51,20 @@ export default function Architecture() {
   const [filterRegion, setFilterRegion] = useState<string>("all");
   const [viewMode, setViewMode] = useState<"2D" | "3D">("2D");
 
-  const { selectedServices, setSelectedServices, selectedEnvs, setSelectedEnvs } =
-    useDashboardFilters();
+  const {
+    selectedServices,
+    setSelectedServices,
+    selectedEnvs,
+    setSelectedEnvs,
+  } = useDashboardFilters();
 
   const nodePositions = defaultPositions;
   const containerRef = useRef<HTMLDivElement>(null);
 
   const isMatch = (s: Service) => {
     const matchService =
-      selectedServices.length === 0 || selectedServices.includes(s.name as ServiceName);
+      selectedServices.length === 0 ||
+      selectedServices.includes(s.name as ServiceName);
     const matchEnv =
       selectedEnvs.length === 0 ||
       (s.envs && s.envs.some((e) => selectedEnvs.includes(e as EnvName)));
@@ -71,12 +84,15 @@ export default function Architecture() {
     s.dependsOn?.forEach((d) => {
       const target = services.find((x) => x.id === d || x.name.includes(d));
       if (target) links.push([s.id, target.id]);
-    })
+    }),
   );
 
   const pos = (id: string) =>
     nodePositions[id] ??
-    nodePositions[services.find((s) => s.id === id)?.name ?? ""] ?? { x: 50, y: 50 };
+    nodePositions[services.find((s) => s.id === id)?.name ?? ""] ?? {
+      x: 50,
+      y: 50,
+    };
 
   const linkMatches = (aId: string, bId: string) => {
     const serviceA = services.find((s) => s.id === aId);
@@ -118,7 +134,7 @@ export default function Architecture() {
                   "h-7 px-3 text-xs font-medium font-sans transition-all rounded-md",
                   viewMode === "2D"
                     ? "bg-background text-foreground shadow-sm hover:bg-background hover:text-foreground"
-                    : "text-muted-foreground hover:text-foreground hover:bg-transparent"
+                    : "text-muted-foreground hover:text-foreground hover:bg-transparent",
                 )}
               >
                 2D Grid
@@ -131,7 +147,7 @@ export default function Architecture() {
                   "h-7 px-3 text-xs font-medium font-sans transition-all rounded-md",
                   viewMode === "3D"
                     ? "bg-background text-foreground shadow-sm hover:bg-background hover:text-foreground"
-                    : "text-muted-foreground hover:text-foreground hover:bg-transparent"
+                    : "text-muted-foreground hover:text-foreground hover:bg-transparent",
                 )}
               >
                 3D Stack
@@ -176,13 +192,22 @@ export default function Architecture() {
               <option value="all" className="bg-background text-foreground">
                 All Regions
               </option>
-              <option value="us-east-1" className="bg-background text-foreground">
+              <option
+                value="us-east-1"
+                className="bg-background text-foreground"
+              >
                 us-east-1
               </option>
-              <option value="us-west-2" className="bg-background text-foreground">
+              <option
+                value="us-west-2"
+                className="bg-background text-foreground"
+              >
                 us-west-2
               </option>
-              <option value="eu-west-1" className="bg-background text-foreground">
+              <option
+                value="eu-west-1"
+                className="bg-background text-foreground"
+              >
                 eu-west-1
               </option>
             </select>
@@ -266,15 +291,19 @@ export default function Architecture() {
                     className={cn(
                       "absolute -translate-x-1/2 -translate-y-1/2 group animate-in-up transition-all duration-300",
                       selected?.id === s.id && "z-10",
-                      !activeNode && "opacity-20 pointer-events-none scale-95"
+                      !activeNode && "opacity-20 pointer-events-none scale-95",
                     )}
-                    style={{ left: `${p.x}%`, top: `${p.y}%`, animationDelay: `${idx * 50}ms` }}
+                    style={{
+                      left: `${p.x}%`,
+                      top: `${p.y}%`,
+                      animationDelay: `${idx * 50}ms`,
+                    }}
                   >
                     <div className="relative">
                       <div
                         className={cn(
                           "absolute inset-0 rounded-full blur-xl opacity-50 group-hover:opacity-100 transition-opacity",
-                          `bg-${color}/40`
+                          `bg-${color}/40`,
                         )}
                         style={{ background: `hsl(var(--${color}) / 0.35)` }}
                       />
@@ -286,7 +315,7 @@ export default function Architecture() {
                           color === "warning" && "border-warning/60",
                           color === "destructive" && "border-destructive/60",
                           selected?.id === s.id &&
-                            "ring-2 ring-offset-2 ring-offset-background ring-primary"
+                            "ring-2 ring-offset-2 ring-offset-background ring-primary",
                         )}
                       >
                         <Icon
@@ -294,7 +323,7 @@ export default function Architecture() {
                             "w-5 h-5",
                             color === "primary" && "text-primary",
                             color === "warning" && "text-warning",
-                            color === "destructive" && "text-destructive"
+                            color === "destructive" && "text-destructive",
                           )}
                         />
                         <div className="absolute -top-1 -right-1">
@@ -333,7 +362,9 @@ export default function Architecture() {
           {!selected ? (
             <div className="text-center py-12">
               <Boxes className="w-8 h-8 mx-auto text-muted-foreground/40" />
-              <p className="text-sm text-muted-foreground mt-3">Select a node to inspect</p>
+              <p className="text-sm text-muted-foreground mt-3">
+                Select a node to inspect
+              </p>
               <p className="text-xs text-muted-foreground/60 mt-1 font-mono">
                 {services.length} nodes · {links.length} links
               </p>
@@ -342,10 +373,15 @@ export default function Architecture() {
             <div className="animate-in-up">
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <Badge variant="outline" className="text-[10px] uppercase font-mono mb-2">
+                  <Badge
+                    variant="outline"
+                    className="text-[10px] uppercase font-mono mb-2"
+                  >
                     {selected.kind}
                   </Badge>
-                  <h3 className="font-display font-semibold">{selected.name}</h3>
+                  <h3 className="font-display font-semibold">
+                    {selected.name}
+                  </h3>
                   <Link
                     to={`/services/${selected.name}`}
                     className="text-[11px] text-primary hover:underline"
@@ -390,7 +426,11 @@ export default function Architecture() {
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {selected.dependsOn.map((d) => (
-                      <Badge key={d} variant="outline" className="font-mono text-[10px]">
+                      <Badge
+                        key={d}
+                        variant="outline"
+                        className="font-mono text-[10px]"
+                      >
                         {d}
                       </Badge>
                     ))}
@@ -411,7 +451,10 @@ export default function Architecture() {
 function Legend({ color, label }: { color: string; label: string }) {
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span className="w-1.5 h-1.5 rounded-full" style={{ background: `hsl(var(--${color}))` }} />
+      <span
+        className="w-1.5 h-1.5 rounded-full"
+        style={{ background: `hsl(var(--${color}))` }}
+      />
       {label}
     </span>
   );
@@ -445,7 +488,13 @@ function Topology3D({
   const yawRef = useRef<number>(-0.6);
   const pitchRef = useRef<number>(-0.45);
   const isDraggingRef = useRef<boolean>(false);
-  const dragStartRef = useRef<{ x: number; y: number; yaw: number; pitch: number; time: number }>({
+  const dragStartRef = useRef<{
+    x: number;
+    y: number;
+    yaw: number;
+    pitch: number;
+    time: number;
+  }>({
     x: 0,
     y: 0,
     yaw: 0,
@@ -454,7 +503,11 @@ function Topology3D({
   });
   const clickStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
-  const lastPointerRef = useRef<{ x: number; y: number; time: number }>({ x: 0, y: 0, time: 0 });
+  const lastPointerRef = useRef<{ x: number; y: number; time: number }>({
+    x: 0,
+    y: 0,
+    time: 0,
+  });
   const yawVelocityRef = useRef<number>(0);
   const pitchVelocityRef = useRef<number>(0);
   const hoveredNodeIdRef = useRef<string | null>(null);
@@ -476,7 +529,15 @@ function Topology3D({
     filterRegionRef.current = filterRegion;
     selectedServicesRef.current = selectedServices;
     selectedEnvsRef.current = selectedEnvs;
-  }, [services, nodePositions, selected, filterKind, filterRegion, selectedServices, selectedEnvs]);
+  }, [
+    services,
+    nodePositions,
+    selected,
+    filterKind,
+    filterRegion,
+    selectedServices,
+    selectedEnvs,
+  ]);
 
   const project = (
     x3d: number,
@@ -485,7 +546,7 @@ function Topology3D({
     yaw: number,
     pitch: number,
     width: number,
-    height: number
+    height: number,
   ) => {
     const cosY = Math.cos(yaw);
     const sinY = Math.sin(yaw);
@@ -578,7 +639,7 @@ function Topology3D({
         yawRef.current += yawVelocityRef.current;
         pitchRef.current = Math.max(
           -1.4,
-          Math.min(1.4, pitchRef.current + pitchVelocityRef.current)
+          Math.min(1.4, pitchRef.current + pitchVelocityRef.current),
         );
 
         // Decay velocity
@@ -670,15 +731,19 @@ function Topology3D({
           currentSelectedServices.includes(s.name as ServiceName);
         const matchEnv =
           currentSelectedEnvs.length === 0 ||
-          (s.envs && s.envs.some((e) => currentSelectedEnvs.includes(e as EnvName)));
-        const matchKind = currentFilterKind === "all" || s.kind === currentFilterKind;
-        const matchRegion = currentFilterRegion === "all" || s.region === currentFilterRegion;
+          (s.envs &&
+            s.envs.some((e) => currentSelectedEnvs.includes(e as EnvName)));
+        const matchKind =
+          currentFilterKind === "all" || s.kind === currentFilterKind;
+        const matchRegion =
+          currentFilterRegion === "all" || s.region === currentFilterRegion;
         return matchService && matchEnv && matchKind && matchRegion;
       };
 
       // Project all nodes
       const nodesWithProj = currentServices.map((s) => {
-        const p2d = currentPositions[s.id] ?? defaultPositions[s.id] ?? { x: 50, y: 50 };
+        const p2d = currentPositions[s.id] ??
+          defaultPositions[s.id] ?? { x: 50, y: 50 };
         const x3d = (p2d.x - 50) * 4.8;
         const y3d = (p2d.y - 50) * 4.8;
         const z3d = getTierHeight(s.kind);
@@ -703,7 +768,9 @@ function Topology3D({
       // Hover interaction testing (closest front node hovered)
       const mouse = mouseRef.current;
       let newHoveredId: string | null = null;
-      const interactionSorted = [...nodesWithProj].sort((a, b) => a.depth - b.depth);
+      const interactionSorted = [...nodesWithProj].sort(
+        (a, b) => a.depth - b.depth,
+      );
       for (const node of interactionSorted) {
         if (!node.isActive) continue;
         const dx = mouse.x - node.screenX;
@@ -727,9 +794,11 @@ function Topology3D({
       const linksList: [string, string][] = [];
       currentServices.forEach((s) =>
         s.dependsOn?.forEach((d) => {
-          const target = currentServices.find((x) => x.id === d || x.name.includes(d));
+          const target = currentServices.find(
+            (x) => x.id === d || x.name.includes(d),
+          );
           if (target) linksList.push([s.id, target.id]);
-        })
+        }),
       );
 
       linksList.forEach(([aId, bId]) => {
@@ -758,9 +827,20 @@ function Topology3D({
           const colorB = getStatusColor(nb.status);
 
           try {
-            const grad = ctx.createLinearGradient(na.screenX, na.screenY, nb.screenX, nb.screenY);
-            grad.addColorStop(0, colorA.replace(")", ", 0.4)").replace("hsl", "hsla"));
-            grad.addColorStop(1, colorB.replace(")", ", 0.4)").replace("hsl", "hsla"));
+            const grad = ctx.createLinearGradient(
+              na.screenX,
+              na.screenY,
+              nb.screenX,
+              nb.screenY,
+            );
+            grad.addColorStop(
+              0,
+              colorA.replace(")", ", 0.4)").replace("hsl", "hsla"),
+            );
+            grad.addColorStop(
+              1,
+              colorB.replace(")", ", 0.4)").replace("hsl", "hsla"),
+            );
             ctx.strokeStyle = grad;
           } catch (e) {
             ctx.strokeStyle = `rgba(6, 182, 212, ${lineAlpha})`;
@@ -781,7 +861,8 @@ function Topology3D({
           const speed = 0.00035;
           const packetOffsets = [0, 0.5];
           packetOffsets.forEach((offset) => {
-            const progress = (timestamp * speed + offset + na.id.charCodeAt(0) * 0.07) % 1;
+            const progress =
+              (timestamp * speed + offset + na.id.charCodeAt(0) * 0.07) % 1;
 
             // Interpolate coordinates in 3D for perfect perspective acceleration
             const px3d = na.x3d + progress * (nb.x3d - na.x3d);
@@ -796,7 +877,13 @@ function Topology3D({
             ctx.shadowBlur = 8 * pProj.scale;
             ctx.shadowColor = pColor;
             ctx.beginPath();
-            ctx.arc(pProj.screenX, pProj.screenY, 2.5 * pProj.scale, 0, Math.PI * 2);
+            ctx.arc(
+              pProj.screenX,
+              pProj.screenY,
+              2.5 * pProj.scale,
+              0,
+              Math.PI * 2,
+            );
             ctx.fill();
             ctx.restore();
           });
@@ -841,12 +928,25 @@ function Topology3D({
           ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
           ctx.lineWidth = 1 * node.scale;
           ctx.beginPath();
-          ctx.arc(node.screenX, node.screenY, radius + 4 * node.scale, 0, Math.PI * 2);
+          ctx.arc(
+            node.screenX,
+            node.screenY,
+            radius + 4 * node.scale,
+            0,
+            Math.PI * 2,
+          );
           ctx.stroke();
         }
 
         // Draw node type icon
-        drawIcon(ctx, node.screenX, node.screenY, 18 * node.scale, node.kind, borderCol);
+        drawIcon(
+          ctx,
+          node.screenX,
+          node.screenY,
+          18 * node.scale,
+          node.kind,
+          borderCol,
+        );
 
         // Small pulse health status dot in the upper-right corner
         const dotAngle = -Math.PI / 4;
@@ -867,7 +967,11 @@ function Topology3D({
         ctx.fillStyle = "rgb(241, 245, 249)";
         ctx.textAlign = "center";
         ctx.font = `600 ${Math.max(9, Math.round(11 * node.scale))}px JetBrains Mono, monospace`;
-        ctx.fillText(node.name, node.screenX, node.screenY + radius + 15 * node.scale);
+        ctx.fillText(
+          node.name,
+          node.screenX,
+          node.screenY + radius + 15 * node.scale,
+        );
 
         if (node.status !== "down") {
           ctx.fillStyle = "rgb(148, 163, 184)";
@@ -875,12 +979,16 @@ function Topology3D({
           ctx.fillText(
             `${node.latency}ms · ${node.errorRate}%`,
             node.screenX,
-            node.screenY + radius + 27 * node.scale
+            node.screenY + radius + 27 * node.scale,
           );
         } else {
           ctx.fillStyle = "rgb(239, 68, 68)";
           ctx.font = `600 ${Math.max(8, Math.round(9 * node.scale))}px JetBrains Mono, monospace`;
-          ctx.fillText(`OFFLINE`, node.screenX, node.screenY + radius + 27 * node.scale);
+          ctx.fillText(
+            `OFFLINE`,
+            node.screenX,
+            node.screenY + radius + 27 * node.scale,
+          );
         }
         ctx.restore();
       });
@@ -930,7 +1038,7 @@ function Topology3D({
           ctx.fillText(
             `${hoveredNode.kind.toUpperCase()} · ${hoveredNode.region}`,
             tx + 12,
-            ty + 31
+            ty + 31,
           );
 
           ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
@@ -952,7 +1060,7 @@ function Topology3D({
               ? `OFFLINE (err: 100%)`
               : `${hoveredNode.latency}ms · err: ${hoveredNode.errorRate}% · up: ${hoveredNode.uptime}%`,
             tx + 22,
-            ty + 53
+            ty + 53,
           );
 
           ctx.restore();
@@ -1023,7 +1131,10 @@ function Topology3D({
     pitchVelocityRef.current = dy * 0.0025;
 
     yawRef.current -= dx * 0.005;
-    pitchRef.current = Math.max(-1.4, Math.min(1.4, pitchRef.current + dy * 0.005));
+    pitchRef.current = Math.max(
+      -1.4,
+      Math.min(1.4, pitchRef.current + dy * 0.005),
+    );
 
     lastPointerRef.current = {
       x: e.clientX,
@@ -1041,7 +1152,9 @@ function Topology3D({
     isDraggingRef.current = false;
 
     const drag = clickStartRef.current;
-    const dist = Math.sqrt(Math.pow(e.clientX - drag.x, 2) + Math.pow(e.clientY - drag.y, 2));
+    const dist = Math.sqrt(
+      Math.pow(e.clientX - drag.x, 2) + Math.pow(e.clientY - drag.y, 2),
+    );
 
     if (dist < 4) {
       if (hoveredNodeIdRef.current) {
@@ -1070,7 +1183,7 @@ const drawIcon = (
   y: number,
   size: number,
   kind: string,
-  color: string
+  color: string,
 ) => {
   ctx.save();
   ctx.strokeStyle = color;
@@ -1159,7 +1272,12 @@ const drawIcon = (
     const w = size * 0.7;
     const h = size * 0.7;
     const offset = 3;
-    ctx.strokeRect(x - w / 2 + offset, y - h / 2 - offset, w - offset, h - offset);
+    ctx.strokeRect(
+      x - w / 2 + offset,
+      y - h / 2 - offset,
+      w - offset,
+      h - offset,
+    );
     ctx.fillStyle = "rgba(15, 17, 23, 0.9)";
     ctx.fillRect(x - w / 2, y - h / 2, w - offset, h - offset);
     ctx.strokeRect(x - w / 2, y - h / 2, w - offset, h - offset);

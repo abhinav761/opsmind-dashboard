@@ -1,6 +1,12 @@
 import { cn } from "@/lib/utils";
 
-export function Logo({ className, withText = true }: { className?: string; withText?: boolean }) {
+export function Logo({
+  className,
+  withText = true,
+}: {
+  className?: string;
+  withText?: boolean;
+}) {
   return (
     <div className={cn("flex items-center gap-2", className)}>
       <div className="relative">
@@ -12,7 +18,11 @@ export function Logo({ className, withText = true }: { className?: string; withT
             stroke="currentColor"
             strokeWidth="2.5"
           >
-            <path d="M4 17 L9 12 L13 16 L20 7" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M4 17 L9 12 L13 16 L20 7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
             <circle cx="20" cy="7" r="1.5" fill="currentColor" />
           </svg>
         </div>

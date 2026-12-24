@@ -12,19 +12,28 @@ import { toast } from "sonner";
 import { FileText, Loader2, Save, Sparkles } from "lucide-react";
 
 const RANGES = ["15m", "1h", "6h", "24h", "7d"] as const;
-type Counts = Record<"metrics" | "traces" | "logs" | "deploys" | "health" | "agents", number>;
+type Counts = Record<
+  "metrics" | "traces" | "logs" | "deploys" | "health" | "agents",
+  number
+>;
 
 export default function IncidentBrief() {
   const [params] = useSearchParams();
   const { current } = useWorkspace();
-  const [serviceList, setServiceList] = useState<string[]>(staticServices.map((s) => s.name));
+  const [serviceList, setServiceList] = useState<string[]>(
+    staticServices.map((s) => s.name),
+  );
   const [service, setService] = useState(params.get("service") ?? "api-core");
-  const [range, setRange] = useState<string>(RANGES.includes(params.get("range") as never) ? params.get("range")! : "1h");
+  const [range, setRange] = useState<string>(
+    RANGES.includes(params.get("range") as never) ? params.get("range")! : "1h",
+  );
   const [brief, setBrief] = useState("");
   const [thinking, setThinking] = useState("");
   const [counts, setCounts] = useState<Counts | null>(null);
   const [running, setRunning] = useState(false);
-  const [saved, setSaved] = useState<{ id: string; title: string } | null>(null);
+  const [saved, setSaved] = useState<{ id: string; title: string } | null>(
+    null,
+  );
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -35,7 +44,9 @@ export default function IncidentBrief() {
       .eq("workspace_id", current.id)
       .then(({ data }) => {
         const mine = (data ?? []).map((r) => r.name as string);
-        setServiceList(Array.from(new Set([...mine, ...staticServices.map((s) => s.name)])));
+        setServiceList(
+          Array.from(new Set([...mine, ...staticServices.map((s) => s.name)])),
+        );
       });
   }, [current]);
 
@@ -49,15 +60,20 @@ export default function IncidentBrief() {
     abortRef.current = controller;
     try {
       const { data: s } = await supabase.auth.getSession();
-      const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rca-analyze`, {
-        method: "POST",
-        signal: controller.signal,
-        headers: {
-          "content-type": "application/json",
-          ...(s.session ? { authorization: `Bearer ${s.session.access_token}` } : {}),
+      const res = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rca-analyze`,
+        {
+          method: "POST",
+          signal: controller.signal,
+          headers: {
+            "content-type": "application/json",
+            ...(s.session
+              ? { authorization: `Bearer ${s.session.access_token}` }
+              : {}),
+          },
+          body: JSON.stringify({ mode: "brief", service, timeRange: range }),
         },
-        body: JSON.stringify({ mode: "brief", service, timeRange: range }),
-      });
+      );
       if (!res.ok || !res.body) {
         const p = await res.json().catch(() => null);
         throw new Error(p?.error ?? "The brief could not be generated.");
@@ -80,7 +96,8 @@ export default function IncidentBrief() {
             continue;
           }
           if (evt.t === "text") setBrief((p) => p + (evt.v as string));
-          else if (evt.t === "reason") setThinking((p) => p + (evt.v as string));
+          else if (evt.t === "reason")
+            setThinking((p) => p + (evt.v as string));
           else if (evt.t === "meta") setCounts(evt.v as Counts);
           else if (evt.t === "error") toast.error(String(evt.v));
         }
@@ -99,7 +116,14 @@ export default function IncidentBrief() {
     const title = `Brief: ${service} · last ${range}`;
     const { data, error } = await supabase
       .from("rca_reports")
-      .insert({ title, service, time_range: range, analysis: brief, inputs: { kind: "brief", counts }, user_id: u.user?.id })
+      .insert({
+        title,
+        service,
+        time_range: range,
+        analysis: brief,
+        inputs: { kind: "brief", counts },
+        user_id: u.user?.id,
+      })
       .select("id")
       .single();
     if (error || !data) return toast.error("Could not save the brief.");
@@ -124,7 +148,9 @@ export default function IncidentBrief() {
             className="block h-9 rounded-md border border-border bg-background px-2 font-mono text-sm"
           >
             {serviceList.map((s) => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s}>
+                {s}
+              </option>
             ))}
           </select>
         </label>
@@ -143,7 +169,11 @@ export default function IncidentBrief() {
           </div>
         </div>
         {running ? (
-          <Button variant="outline" onClick={() => abortRef.current?.abort()} className="gap-1.5">
+          <Button
+            variant="outline"
+            onClick={() => abortRef.current?.abort()}
+            className="gap-1.5"
+          >
             <Loader2 className="h-4 w-4 animate-spin" /> Stop
           </Button>
         ) : (
@@ -161,7 +191,11 @@ export default function IncidentBrief() {
       {counts && (
         <div className="mt-3 flex flex-wrap gap-2">
           {Object.entries(counts).map(([k, v]) => (
-            <Badge key={k} variant="outline" className={`font-mono text-[10px] ${v === 0 ? "text-muted-foreground" : ""}`}>
+            <Badge
+              key={k}
+              variant="outline"
+              className={`font-mono text-[10px] ${v === 0 ? "text-muted-foreground" : ""}`}
+            >
               {k}: {v}
             </Badge>
           ))}
@@ -169,7 +203,8 @@ export default function IncidentBrief() {
       )}
       {empty && (
         <p className="mt-2 text-xs text-warning">
-          No stored telemetry for this service in this window — connect an integration on the service page first.
+          No stored telemetry for this service in this window — connect an
+          integration on the service page first.
         </p>
       )}
 
@@ -181,16 +216,22 @@ export default function IncidentBrief() {
           {brief ? (
             <Markdown content={brief} />
           ) : running ? (
-            <p className="whitespace-pre-wrap text-xs text-muted-foreground">{thinking || "Gathering telemetry…"}</p>
+            <p className="whitespace-pre-wrap text-xs text-muted-foreground">
+              {thinking || "Gathering telemetry…"}
+            </p>
           ) : (
-            <p className="text-xs text-muted-foreground">Pick a service and range, then generate a brief.</p>
+            <p className="text-xs text-muted-foreground">
+              Pick a service and range, then generate a brief.
+            </p>
           )}
         </div>
         <div className="lg:col-span-4">
           {saved ? (
             <ReportFollowUp reportId={saved.id} title={saved.title} />
           ) : (
-            <p className="text-xs text-muted-foreground">Save the brief to ask follow-up questions about it.</p>
+            <p className="text-xs text-muted-foreground">
+              Save the brief to ask follow-up questions about it.
+            </p>
           )}
         </div>
       </div>

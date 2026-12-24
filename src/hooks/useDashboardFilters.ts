@@ -53,8 +53,10 @@ export function useDashboardFilters() {
     return saved === "true";
   };
 
-  const [selectedServices, setSelectedServicesState] = useState<ServiceName[]>(getInitialServices);
-  const [selectedEnvs, setSelectedEnvsState] = useState<EnvName[]>(getInitialEnvs);
+  const [selectedServices, setSelectedServicesState] =
+    useState<ServiceName[]>(getInitialServices);
+  const [selectedEnvs, setSelectedEnvsState] =
+    useState<EnvName[]>(getInitialEnvs);
   const [paused, setPausedState] = useState<boolean>(getInitialPaused);
 
   // Sync state changes to URL and localStorage
@@ -74,7 +76,10 @@ export function useDashboardFilters() {
       newParams.delete("services");
       newParams.delete("service");
     }
-    localStorage.setItem("opsmind_selected_services", JSON.stringify(selectedServices));
+    localStorage.setItem(
+      "opsmind_selected_services",
+      JSON.stringify(selectedServices),
+    );
 
     // Sync Envs
     if (selectedEnvs.length > 0) {
@@ -109,10 +114,14 @@ export function useDashboardFilters() {
 
     let nextServices: ServiceName[] = [];
     if (servicesUrl !== null) {
-      nextServices = servicesUrl ? (servicesUrl.split(",") as ServiceName[]) : [];
+      nextServices = servicesUrl
+        ? (servicesUrl.split(",") as ServiceName[])
+        : [];
     } else if (singleServiceUrl !== null) {
       nextServices =
-        singleServiceUrl && singleServiceUrl !== "all" ? [singleServiceUrl as ServiceName] : [];
+        singleServiceUrl && singleServiceUrl !== "all"
+          ? [singleServiceUrl as ServiceName]
+          : [];
     } else {
       const saved = localStorage.getItem("opsmind_selected_services");
       if (saved) {

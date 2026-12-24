@@ -39,7 +39,13 @@ export function ConnectionStatus({
   const remainingMs = nextRetryAt ? Math.max(0, nextRetryAt - now) : 0;
   const remainingSec = Math.ceil(remainingMs / 1000);
 
-  const tone = paused ? "muted" : state === "open" ? "ok" : state === "connecting" ? "warn" : "err";
+  const tone = paused
+    ? "muted"
+    : state === "open"
+      ? "ok"
+      : state === "connecting"
+        ? "warn"
+        : "err";
 
   const toneClass =
     tone === "ok"
@@ -76,15 +82,20 @@ export function ConnectionStatus({
       className={cn(
         "flex items-center gap-1.5 shrink-0 select-none",
         compact ? "w-[110px]" : "w-[145px]",
-        compact && "gap-1"
+        compact && "gap-1",
       )}
     >
-      <Badge variant="outline" className={cn("font-mono text-[10px] shrink-0", toneClass)}>
+      <Badge
+        variant="outline"
+        className={cn("font-mono text-[10px] shrink-0", toneClass)}
+      >
         <span
           className={cn(
             "pulse-dot w-1.5 h-1.5 rounded-full mr-1.5",
             dotClass,
-            (state === "open" || state === "connecting") && !paused && "animate-pulse"
+            (state === "open" || state === "connecting") &&
+              !paused &&
+              "animate-pulse",
           )}
         />
         {text}
@@ -99,7 +110,7 @@ export function ConnectionStatus({
             "h-7 w-7 rounded-md shrink-0",
             showReconnect
               ? "text-destructive hover:text-destructive hover:bg-destructive/10"
-              : "text-muted-foreground hover:text-foreground"
+              : "text-muted-foreground hover:text-foreground",
           )}
           title={showReconnect ? "Reconnect now" : "Force reconnect"}
         >
@@ -110,7 +121,9 @@ export function ConnectionStatus({
       {state === "error" && !paused && (
         <WifiOff className="w-3 h-3 text-destructive sr-only" aria-hidden />
       )}
-      {state === "open" && !paused && <Wifi className="w-3 h-3 text-primary sr-only" aria-hidden />}
+      {state === "open" && !paused && (
+        <Wifi className="w-3 h-3 text-primary sr-only" aria-hidden />
+      )}
     </div>
   );
 }

@@ -47,7 +47,8 @@ export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const { pathname } = useLocation();
-  const isActive = (p: string) => pathname === p || pathname.startsWith(p + "/");
+  const isActive = (p: string) =>
+    pathname === p || pathname.startsWith(p + "/");
   const auth = useAuth() as ReturnType<typeof useAuth> & { isLeader?: boolean };
   const isLeader = auth.isLeader ?? true;
 
@@ -59,7 +60,10 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <SidebarHeader className="border-b border-sidebar-border h-14 px-3 flex items-center justify-center">
-        <Link to="/" className="w-full flex justify-center hover:opacity-80 transition-opacity">
+        <Link
+          to="/"
+          className="w-full flex justify-center hover:opacity-80 transition-opacity"
+        >
           {collapsed ? <Logo withText={false} /> : <Logo />}
         </Link>
       </SidebarHeader>
@@ -80,7 +84,7 @@ export function AppSidebar() {
                     className={cn(
                       "h-9 transition-colors",
                       isActive(item.url) &&
-                        "bg-sidebar-accent text-foreground border-l-2 border-primary rounded-l-none"
+                        "bg-sidebar-accent text-foreground border-l-2 border-primary rounded-l-none",
                     )}
                   >
                     <NavLink to={item.url}>
@@ -106,7 +110,10 @@ export function AppSidebar() {
                     asChild
                     isActive={isActive(item.url)}
                     tooltip={item.title}
-                    className={cn("h-9", isActive(item.url) && "bg-sidebar-accent text-foreground")}
+                    className={cn(
+                      "h-9",
+                      isActive(item.url) && "bg-sidebar-accent text-foreground",
+                    )}
                   >
                     <NavLink to={item.url}>
                       <item.icon className="w-4 h-4" />

@@ -5,16 +5,32 @@ import { supabaseForUser } from "../supabase";
 export default defineTool({
   name: "list_incidents",
   title: "List incidents",
-  description: "List OpsMind incidents, newest first, optionally filtered by status or severity.",
+  description:
+    "List OpsMind incidents, newest first, optionally filtered by status or severity.",
   inputSchema: {
-    status: z.enum(["open", "ack", "resolved"]).nullable().describe("Filter by incident status."),
-    severity: z.enum(["sev1", "sev2", "sev3"]).nullable().describe("Filter by severity."),
-    limit: z.number().int().min(1).max(100).nullable().describe("Max rows to return (default 20)."),
+    status: z
+      .enum(["open", "ack", "resolved"])
+      .nullable()
+      .describe("Filter by incident status."),
+    severity: z
+      .enum(["sev1", "sev2", "sev3"])
+      .nullable()
+      .describe("Filter by severity."),
+    limit: z
+      .number()
+      .int()
+      .min(1)
+      .max(100)
+      .nullable()
+      .describe("Max rows to return (default 20)."),
   },
   annotations: { readOnlyHint: true, openWorldHint: false },
   handler: async ({ status, severity, limit }, ctx) => {
     if (!ctx.isAuthenticated())
-      return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
+      return {
+        content: [{ type: "text", text: "Not authenticated" }],
+        isError: true,
+      };
     let query = supabaseForUser(ctx)
       .from("telemetry_incidents")
       .select("id,title,severity,status,service,at")

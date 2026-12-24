@@ -7,7 +7,8 @@ import recentLogs from "./tools/recent-logs";
 import recentDeploys from "./tools/recent-deploys";
 import metricsSummary from "./tools/metrics-summary";
 
-const projectRef = import.meta.env.VITE_SUPABASE_PROJECT_ID ?? "project-ref-unset";
+const projectRef =
+  import.meta.env.VITE_SUPABASE_PROJECT_ID ?? "project-ref-unset";
 
 export default defineMcp({
   name: "opsmind-dashboard",

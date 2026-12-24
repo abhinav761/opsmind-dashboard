@@ -30,11 +30,22 @@ function inline(text: string, keyBase: string) {
   });
 }
 
-export function Markdown({ content, className }: { content: string; className?: string }) {
+export function Markdown({
+  content,
+  className,
+}: {
+  content: string;
+  className?: string;
+}) {
   const lines = content.split("\n");
 
   return (
-    <div className={cn("space-y-2 text-sm leading-relaxed text-muted-foreground", className)}>
+    <div
+      className={cn(
+        "space-y-2 text-sm leading-relaxed text-muted-foreground",
+        className,
+      )}
+    >
       {lines.map((line, i) => {
         const key = `l-${i}`;
         const trimmed = line.trim();
@@ -42,21 +53,30 @@ export function Markdown({ content, className }: { content: string; className?: 
 
         if (trimmed.startsWith("### ")) {
           return (
-            <h4 key={key} className="pt-2 font-display text-sm font-semibold text-foreground">
+            <h4
+              key={key}
+              className="pt-2 font-display text-sm font-semibold text-foreground"
+            >
               {inline(trimmed.slice(4), key)}
             </h4>
           );
         }
         if (trimmed.startsWith("## ")) {
           return (
-            <h3 key={key} className="pt-3 font-display text-base font-semibold text-foreground">
+            <h3
+              key={key}
+              className="pt-3 font-display text-base font-semibold text-foreground"
+            >
               {inline(trimmed.slice(3), key)}
             </h3>
           );
         }
         if (trimmed.startsWith("# ")) {
           return (
-            <h2 key={key} className="pt-3 font-display text-lg font-semibold text-foreground">
+            <h2
+              key={key}
+              className="pt-3 font-display text-lg font-semibold text-foreground"
+            >
               {inline(trimmed.slice(2), key)}
             </h2>
           );
@@ -73,7 +93,9 @@ export function Markdown({ content, className }: { content: string; className?: 
         if (numbered) {
           return (
             <div key={key} className="flex gap-2 pl-1">
-              <span className="font-mono text-xs text-primary">{numbered[1]}.</span>
+              <span className="font-mono text-xs text-primary">
+                {numbered[1]}.
+              </span>
               <span>{inline(numbered[2], key)}</span>
             </div>
           );

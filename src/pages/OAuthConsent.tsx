@@ -31,7 +31,8 @@ export default function OAuthConsent() {
         window.location.href = "/login?next=" + encodeURIComponent(next);
         return;
       }
-      const { data, error } = await oauth().getAuthorizationDetails(authorizationId);
+      const { data, error } =
+        await oauth().getAuthorizationDetails(authorizationId);
       if (!active) return;
       if (error) return setError(error.message);
       const immediate = data?.redirect_url ?? data?.redirect_to;
@@ -63,7 +64,8 @@ export default function OAuthConsent() {
     window.location.href = target;
   }
 
-  const clientName = details?.client?.name ?? details?.client?.client_name ?? "an app";
+  const clientName =
+    details?.client?.name ?? details?.client?.client_name ?? "an app";
 
   return (
     <main className="min-h-screen flex items-center justify-center p-8 bg-background relative">
@@ -72,22 +74,27 @@ export default function OAuthConsent() {
         <Logo />
         {error ? (
           <>
-            <h1 className="text-xl font-display font-bold">Authorization request failed</h1>
+            <h1 className="text-xl font-display font-bold">
+              Authorization request failed
+            </h1>
             <p className="text-sm text-muted-foreground">{error}</p>
           </>
         ) : !details ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" /> Loading authorization request…
+            <Loader2 className="h-4 w-4 animate-spin" /> Loading authorization
+            request…
           </div>
         ) : (
           <>
             <div className="flex items-center gap-2 text-primary text-xs font-mono uppercase tracking-widest">
               <ShieldCheck className="h-4 w-4" /> Authorize access
             </div>
-            <h1 className="text-2xl font-display font-bold">Connect {clientName} to OpsMind</h1>
+            <h1 className="text-2xl font-display font-bold">
+              Connect {clientName} to OpsMind
+            </h1>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              {clientName} will be able to read your OpsMind metrics, logs and deploys, and open or
-              update incidents, acting as you.
+              {clientName} will be able to read your OpsMind metrics, logs and
+              deploys, and open or update incidents, acting as you.
             </p>
             <div className="flex gap-3 pt-2">
               <Button
@@ -95,7 +102,8 @@ export default function OAuthConsent() {
                 onClick={() => decide(true)}
                 className="flex-1 bg-gradient-primary text-primary-foreground hover:opacity-90"
               >
-                {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}Approve
+                {busy && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                Approve
               </Button>
               <Button
                 disabled={busy}

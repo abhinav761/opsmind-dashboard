@@ -56,18 +56,26 @@ export default function LeaderConsole() {
         const saved = localStorage.getItem("om_settings_members");
         if (saved && user?.email) {
           const list = JSON.parse(saved);
-          const current = list.find((m: any) => m.email.toLowerCase() === user.email.toLowerCase());
+          const current = list.find(
+            (m: any) => m.email.toLowerCase() === user.email.toLowerCase(),
+          );
           if (current) {
-            const hasAccess = current.role === "Owner" || current.role === "Admin";
+            const hasAccess =
+              current.role === "Owner" || current.role === "Admin";
             if (!hasAccess) {
-              toast.error("Access Denied: Only Owners and Admins can access the Leader Console.");
+              toast.error(
+                "Access Denied: Only Owners and Admins can access the Leader Console.",
+              );
               navigate("/dashboard");
             }
           } else {
             // Default check for initial dev logins
-            const isDefaultLeader = user.email.toLowerCase() === "sravanthi@opsmind.io";
+            const isDefaultLeader =
+              user.email.toLowerCase() === "sravanthi@opsmind.io";
             if (!isDefaultLeader) {
-              toast.error("Access Denied: Access is restricted to team leaders.");
+              toast.error(
+                "Access Denied: Access is restricted to team leaders.",
+              );
               navigate("/dashboard");
             }
           }
@@ -156,11 +164,12 @@ export default function LeaderConsole() {
         }
 
         return { ...m, projectAccess: updatedAccess };
-      })
+      }),
     );
 
     const memberName = members.find((m) => m.id === memberId)?.name || "Member";
-    const projectTitle = projects.find((p) => p.slug === projectSlug)?.name || projectSlug;
+    const projectTitle =
+      projects.find((p) => p.slug === projectSlug)?.name || projectSlug;
     toast.success(`Updated assignment: ${memberName} ➜ ${projectTitle}`);
   };
 
@@ -188,15 +197,19 @@ export default function LeaderConsole() {
         }
 
         return { ...m, envAccess: updatedEnvs };
-      })
+      }),
     );
 
     const memberName = members.find((m) => m.id === memberId)?.name || "Member";
-    toast.success(`Updated ${env.toUpperCase()} environment access for ${memberName}`);
+    toast.success(
+      `Updated ${env.toUpperCase()} environment access for ${memberName}`,
+    );
   };
 
   const handleChangeRole = (memberId: string, role: TeamMemberRole) => {
-    setMembers((prev) => prev.map((m) => (m.id === memberId ? { ...m, role } : m)));
+    setMembers((prev) =>
+      prev.map((m) => (m.id === memberId ? { ...m, role } : m)),
+    );
     const memberName = members.find((m) => m.id === memberId)?.name || "Member";
     toast.success(`Role for ${memberName} updated to ${role}`);
   };
@@ -208,8 +221,10 @@ export default function LeaderConsole() {
   // Project coverage: percentage of projects that have at least one team member explicitly assigned
   const assignedSlugs = new Set(
     members.flatMap((m) =>
-      m.projectAccess.includes("*") ? projects.map((p) => p.slug) : m.projectAccess
-    )
+      m.projectAccess.includes("*")
+        ? projects.map((p) => p.slug)
+        : m.projectAccess,
+    ),
   );
   const coveragePercent = projects.length
     ? Math.round((assignedSlugs.size / projects.length) * 100)
@@ -247,7 +262,9 @@ export default function LeaderConsole() {
             <span className="text-[10px] text-muted-foreground uppercase font-semibold">
               Active Members
             </span>
-            <h3 className="text-2xl font-bold text-foreground mt-1">{activeCount}</h3>
+            <h3 className="text-2xl font-bold text-foreground mt-1">
+              {activeCount}
+            </h3>
             {pendingCount > 0 && (
               <span className="text-[10px] text-muted-foreground">
                 +{pendingCount} pending acceptance
@@ -264,8 +281,12 @@ export default function LeaderConsole() {
             <span className="text-[10px] text-muted-foreground uppercase font-semibold">
               Total Projects
             </span>
-            <h3 className="text-2xl font-bold text-foreground mt-1">{projects.length}</h3>
-            <span className="text-[10px] text-muted-foreground">in active repository</span>
+            <h3 className="text-2xl font-bold text-foreground mt-1">
+              {projects.length}
+            </h3>
+            <span className="text-[10px] text-muted-foreground">
+              in active repository
+            </span>
           </div>
           <div className="w-10 h-10 rounded-full bg-primary/10 border border-primary/20 grid place-items-center">
             <FolderKanban className="w-5 h-5 text-primary" />
@@ -277,7 +298,9 @@ export default function LeaderConsole() {
             <span className="text-[10px] text-muted-foreground uppercase font-semibold">
               Project Coverage
             </span>
-            <h3 className="text-2xl font-bold text-foreground mt-1">{coveragePercent}%</h3>
+            <h3 className="text-2xl font-bold text-foreground mt-1">
+              {coveragePercent}%
+            </h3>
             <span className="text-[10px] text-muted-foreground">
               {assignedSlugs.size} of {projects.length} staffed
             </span>
@@ -295,13 +318,17 @@ export default function LeaderConsole() {
             <h3
               className={cn(
                 "text-2xl font-bold mt-1",
-                auditAlerts.length > 0 ? "text-warning animate-pulse" : "text-emerald-400"
+                auditAlerts.length > 0
+                  ? "text-warning animate-pulse"
+                  : "text-emerald-400",
               )}
             >
               {auditAlerts.length}
             </h3>
             <span className="text-[10px] text-muted-foreground">
-              {auditAlerts.length > 0 ? "Viewers with Prod Access" : "Zero access risks"}
+              {auditAlerts.length > 0
+                ? "Viewers with Prod Access"
+                : "Zero access risks"}
             </span>
           </div>
           <div
@@ -309,7 +336,7 @@ export default function LeaderConsole() {
               "w-10 h-10 rounded-full grid place-items-center border",
               auditAlerts.length > 0
                 ? "bg-warning/10 border-warning/20"
-                : "bg-emerald-500/10 border-emerald-500/20"
+                : "bg-emerald-500/10 border-emerald-500/20",
             )}
           >
             {auditAlerts.length > 0 ? (
@@ -330,8 +357,9 @@ export default function LeaderConsole() {
               Security Audit Warning: Access Policies Violated
             </p>
             <p className="mt-1">
-              The following team members are set to **Viewer** role but have access to the
-              **Production (prod)** environment. Consider removing their production scopes below:
+              The following team members are set to **Viewer** role but have
+              access to the **Production (prod)** environment. Consider removing
+              their production scopes below:
             </p>
             <ul className="list-disc list-inside mt-2 font-medium">
               {auditAlerts.map((a) => (
@@ -352,8 +380,8 @@ export default function LeaderConsole() {
             Project & Environment Access Matrix
           </h3>
           <p className="text-xs text-muted-foreground mt-1">
-            Map project scopes and environment accesses directly to team members. Changes persist in
-            local storage.
+            Map project scopes and environment accesses directly to team
+            members. Changes persist in local storage.
           </p>
         </header>
 
@@ -371,14 +399,19 @@ export default function LeaderConsole() {
               {members.map((m) => {
                 const isOwner = m.isOwner === true;
                 return (
-                  <tr key={m.id} className="hover:bg-muted/10 transition-colors">
+                  <tr
+                    key={m.id}
+                    className="hover:bg-muted/10 transition-colors"
+                  >
                     {/* User info */}
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
                         <UserCircle2 className="w-8 h-8 text-primary/70 shrink-0" />
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-semibold text-foreground truncate">{m.name}</span>
+                            <span className="font-semibold text-foreground truncate">
+                              {m.name}
+                            </span>
                             {m.status === "pending" && (
                               <Badge
                                 variant="outline"
@@ -404,7 +437,9 @@ export default function LeaderConsole() {
                       ) : (
                         <Select
                           value={m.role}
-                          onValueChange={(val) => handleChangeRole(m.id, val as TeamMemberRole)}
+                          onValueChange={(val) =>
+                            handleChangeRole(m.id, val as TeamMemberRole)
+                          }
                         >
                           <SelectTrigger className="h-8 bg-muted/30 border-border text-[11px] font-mono w-28">
                             <SelectValue />
@@ -422,13 +457,15 @@ export default function LeaderConsole() {
                     <td className="px-5 py-4">
                       {isOwner ? (
                         <span className="text-muted-foreground text-[11px] font-medium flex items-center gap-1">
-                          <Check className="w-3.5 h-3.5 text-primary" /> Full Project Access (*)
+                          <Check className="w-3.5 h-3.5 text-primary" /> Full
+                          Project Access (*)
                         </span>
                       ) : (
                         <div className="flex flex-wrap gap-x-4 gap-y-2">
                           {projects.map((p) => {
                             const hasAccess =
-                              m.projectAccess.includes("*") || m.projectAccess.includes(p.slug);
+                              m.projectAccess.includes("*") ||
+                              m.projectAccess.includes(p.slug);
                             return (
                               <label
                                 key={p.id}
@@ -436,12 +473,14 @@ export default function LeaderConsole() {
                                   "flex items-center gap-2 cursor-pointer select-none transition-colors py-1 px-2 rounded-md border",
                                   hasAccess
                                     ? "border-primary/20 bg-primary/5 text-primary"
-                                    : "border-transparent hover:bg-muted/20 text-muted-foreground"
+                                    : "border-transparent hover:bg-muted/20 text-muted-foreground",
                                 )}
                               >
                                 <Checkbox
                                   checked={hasAccess}
-                                  onCheckedChange={() => handleToggleProjectAccess(m.id, p.slug)}
+                                  onCheckedChange={() =>
+                                    handleToggleProjectAccess(m.id, p.slug)
+                                  }
                                   className="h-3.5 w-3.5 border-muted-foreground/30 data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
                                 />
                                 <span className="flex items-center gap-1 text-[11px] font-medium">
@@ -459,13 +498,15 @@ export default function LeaderConsole() {
                     <td className="px-5 py-4">
                       {isOwner ? (
                         <span className="text-muted-foreground text-[11px] font-medium flex items-center gap-1">
-                          <Check className="w-3.5 h-3.5 text-primary" /> Full Env Access (*)
+                          <Check className="w-3.5 h-3.5 text-primary" /> Full
+                          Env Access (*)
                         </span>
                       ) : (
                         <div className="flex gap-2">
                           {(["prod", "staging", "dev"] as const).map((env) => {
                             const isEnvAllowed =
-                              m.envAccess.includes("*") || m.envAccess.includes(env);
+                              m.envAccess.includes("*") ||
+                              m.envAccess.includes(env);
                             return (
                               <button
                                 key={env}
@@ -479,7 +520,7 @@ export default function LeaderConsole() {
                                       : env === "staging"
                                         ? "border-warning/20 bg-warning/10 text-warning-foreground"
                                         : "border-primary/20 bg-primary/10 text-primary"
-                                    : "border-border text-muted-foreground hover:bg-muted/40"
+                                    : "border-border text-muted-foreground hover:bg-muted/40",
                                 )}
                               >
                                 {env}
@@ -514,7 +555,10 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="card-surface rounded-lg p-5 border border-border/50 relative">
+    <section
+      id={id}
+      className="card-surface rounded-lg p-5 border border-border/50 relative"
+    >
       <header className="flex items-start justify-between gap-4 mb-5 flex-wrap">
         <div>
           <h3 className="font-display font-semibold text-base text-foreground flex items-center gap-1.5">

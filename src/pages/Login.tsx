@@ -21,7 +21,10 @@ export default function Login() {
 
   // Where to go after sign-in: a same-origin relative path, or the dashboard.
   const rawNext = params.get("next") ?? "";
-  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/dashboard";
+  const next =
+    rawNext.startsWith("/") && !rawNext.startsWith("//")
+      ? rawNext
+      : "/dashboard";
 
   // If already logged in, continue to the intended destination
   if (!isLoading && session) {
@@ -49,7 +52,10 @@ export default function Login() {
         });
         setMode("login");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
         if (error) throw error;
         toast.success("Welcome back");
         navigate(next);
@@ -117,8 +123,9 @@ export default function Login() {
             for <span className="glow-text">engineering teams.</span>
           </h2>
           <p className="text-muted-foreground max-w-md leading-relaxed">
-            OpsMind unifies realtime infrastructure monitoring, deploy intelligence, and workflow
-            analytics into one dark, fast, and beautifully designed command surface.
+            OpsMind unifies realtime infrastructure monitoring, deploy
+            intelligence, and workflow analytics into one dark, fast, and
+            beautifully designed command surface.
           </p>
           <div className="flex gap-2 font-mono text-xs">
             <span className="px-3 py-1 rounded-full border border-primary/20 bg-primary/5 text-primary">
@@ -204,7 +211,8 @@ export default function Login() {
           </div>
 
           <div className="flex items-center gap-3 text-xs font-mono text-muted-foreground">
-            <div className="h-px flex-1 bg-border" /> or <div className="h-px flex-1 bg-border" />
+            <div className="h-px flex-1 bg-border" /> or{" "}
+            <div className="h-px flex-1 bg-border" />
           </div>
 
           <form className="space-y-4" onSubmit={onSubmit}>
@@ -259,7 +267,6 @@ export default function Login() {
           <div className="text-xs text-muted-foreground text-center font-mono">
             Secure sign-in · email confirmation required
           </div>
-
         </div>
       </div>
     </div>
