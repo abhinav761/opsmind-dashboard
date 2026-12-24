@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from "react";
 import { useDashboardFilters } from "@/hooks/useDashboardFilters";
-import { DashboardLayout } from "@/components/app/DashboardLayout";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -19,14 +19,14 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { ConnectionStatus } from "@/components/app/ConnectionStatus";
+import { ConnectionStatus } from "@/components/monitoring/ConnectionStatus";
 import {
   MultiSelect,
   ALL_SERVICES,
   ALL_ENVS,
   type ServiceName,
   type EnvName,
-} from "@/components/app/TargetSelector";
+} from "@/components/monitoring/TargetSelector";
 import { useAgentActivity, type AgentEvent } from "@/hooks/useAgentActivity";
 import { Bot } from "lucide-react";
 

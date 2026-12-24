@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { DashboardLayout } from "@/components/app/DashboardLayout";
-import { MetricCard } from "@/components/app/MetricCard";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { MetricCard } from "@/components/monitoring/MetricCard";
 import {
   Activity,
   AlertTriangle,
@@ -29,7 +29,7 @@ import {
 } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { StatusDot } from "@/components/app/StatusDot";
+import { StatusDot } from "@/components/monitoring/StatusDot";
 import { genSeries, services } from "@/lib/mock";
 import { useTelemetryStream } from "@/hooks/useTelemetryStream";
 import type { TelemetryIncident, TelemetryLog, TelemetryDeploy } from "@/types/telemetry";
@@ -50,15 +50,15 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
-import { ConnectionStatus } from "@/components/app/ConnectionStatus";
-import { AgentActivityPanel } from "@/components/app/AgentActivityPanel";
+import { ConnectionStatus } from "@/components/monitoring/ConnectionStatus";
+import { AgentActivityPanel } from "@/components/agents/AgentActivityPanel";
 import {
   MultiSelect,
   ALL_SERVICES,
   ALL_ENVS,
   type ServiceName,
   type EnvName,
-} from "@/components/app/TargetSelector";
+} from "@/components/monitoring/TargetSelector";
 import { useDashboardFilters } from "@/hooks/useDashboardFilters";
 
 const chartTooltip = {

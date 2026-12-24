@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { DashboardLayout } from "@/components/app/DashboardLayout";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ALL_SERVICES } from "@/components/app/TargetSelector";
+import { ALL_SERVICES } from "@/components/monitoring/TargetSelector";
 import { services as staticServices } from "@/lib/mock";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";

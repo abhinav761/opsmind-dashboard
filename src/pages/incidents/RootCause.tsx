@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { DashboardLayout } from "@/components/app/DashboardLayout";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ReportFollowUp } from "@/components/app/ReportFollowUp";
-import { Markdown } from "@/components/app/Markdown";
-import { ALL_SERVICES, ALL_ENVS } from "@/components/app/TargetSelector";
+import { ReportFollowUp } from "@/components/incidents/ReportFollowUp";
+import { Markdown } from "@/components/shared/Markdown";
+import { ALL_SERVICES, ALL_ENVS } from "@/components/monitoring/TargetSelector";
 import { useAgentActivity } from "@/hooks/useAgentActivity";
 import { supabase, supabaseUrl } from "@/lib/supabase";
 import { services as staticServices } from "@/lib/mock";

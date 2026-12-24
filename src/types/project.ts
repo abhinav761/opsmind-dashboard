@@ -1,6 +1,6 @@
 /**
  * Project and service types. Was spread across `src/lib/mock.ts`,
- * `src/components/app/TargetSelector.tsx`, and inline in `pages/Dashboard.tsx`.
+ * `src/components/monitoring/TargetSelector.tsx`, and inline in `pages/Dashboard.tsx`.
  */
 
 export type ServiceStatus = "healthy" | "degraded" | "down";

@@ -58,10 +58,12 @@ Start with [the router](src/App.tsx) for the page map and [the session provider]
 | Directory | Contents |
 | --- | --- |
 | `src/pages/` | Routes grouped into public, account, monitoring, incidents and projects |
-| `src/components/app/` and `src/components/ui/` | Dashboard components and reusable controls |
+| `src/components/layout/` | Dashboard shell, navigation, branding and route guard |
+| `src/components/monitoring/`, `incidents/`, `agents/`, `workspace/` | Feature-specific components |
+| `src/components/ui/`, `shared/`, `seo/` | UI primitives, shared content rendering and page metadata |
 | `src/contexts/` and `src/hooks/` | Shared state and data subscriptions |
-| `src/integrations/supabase/` | Browser client and generated database types |
-| `src/lib/` and `src/types/` | Utilities, MCP tools and shared types |
+| `src/integrations/supabase/` | Generated client, preview adapter and database types |
+| `src/lib/` and `src/types/` | [Active browser client](src/lib/supabase.ts), utilities, MCP tools and shared types |
 | `src/test/` | Vitest setup and route tests |
 | `supabase/` and `drizzle/` | Edge Functions, database configuration and migrations |
 | `docs/` | [Local setup](docs/setup.md) |

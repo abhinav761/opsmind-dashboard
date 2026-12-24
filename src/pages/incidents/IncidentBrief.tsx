@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { DashboardLayout } from "@/components/app/DashboardLayout";
-import { Markdown } from "@/components/app/Markdown";
-import { ReportFollowUp } from "@/components/app/ReportFollowUp";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { Markdown } from "@/components/shared/Markdown";
+import { ReportFollowUp } from "@/components/incidents/ReportFollowUp";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/lib/supabase";

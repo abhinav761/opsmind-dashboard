@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { DashboardLayout } from "@/components/app/DashboardLayout";
+import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
@@ -38,10 +38,10 @@ import {
   Send,
 } from "lucide-react";
 import { toast } from "sonner";
-import { AgentConnectionCard } from "@/components/app/AgentConnectionCard";
+import { AgentConnectionCard } from "@/components/agents/AgentConnectionCard";
 import { cn } from "@/lib/utils";
 import { getStoredProjects } from "@/lib/mock";
-import { WorkspaceTeam } from "@/components/app/WorkspaceTeam";
+import { WorkspaceTeam } from "@/components/workspace/WorkspaceTeam";
 import type { TeamMemberRole, TeamMemberStatus } from "@/types/team";
 
 interface TeamMember {
